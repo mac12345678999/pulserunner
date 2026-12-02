@@ -1,0 +1,86 @@
+Pulse Runner on Cloudflare Pages (with online accounts)
+
+1. In the Cloudflare dashboard go to Storage & Databases > KV and create a namespace called pulserunner.
+2. Go to Workers & Pages > Create > Pages > Upload assets. Upload this folder (index.html and _worker.js).
+3. Open the new Pages project > Settings > Bindings (or Functions) > add a KV namespace binding.
+   Variable name must be exactly: PR_KV   Namespace: pulserunner
+4. Deploy again (upload the folder once more) so the binding takes effect.
+5. Open your site, go to Profile. You should see Log in / Create account.
+
+Without the binding or _worker.js the game still works, but accounts stay on this device only.
+Cloudflare's dashboard changes sometimes, so check their Pages and KV docs if a menu has moved.
+
+New in this version: real-player leaderboards (Time Trials, Speedruns, Cube Quest) use the same KV
+namespace and need no extra setup. Ghosts you race come from the #1 real player; if nobody has posted yet,
+the bot record is used. Times are submitted by the browser, so a determined cheater could fake one.
+
+Trading: uses the same KV namespace, no extra setup. Offers are held on the server until accepted or cancelled.
+Inventories and shards live in each player's browser save, so a player who edits their own save can still cheat.
+
+Player profiles and search: public /api/player and /api/players routes read the leaderboard entry each account syncs.
+Shown stats (shards, progress) are reported by each player's own game, so treat them as unverified.
+
+New leaderboards (shards, items, messages, secrets, tower, quest, story, clicker) read the same synced profile data.
+These numbers are reported by each player's own browser, so they can be faked.
+
+Weekly Lane Rush: the server hands out the track (seed) and replays every submitted run to verify it, so times
+cannot be typed in. The week ends Sunday 23:59 Tokyo time; the winner gets shards equal to their metres,
+claimed automatically the next time they open Lane Rush (within 3 weeks). Needs the same KV namespace.
+
+Redeem codes: the account named "mac" can create codes (shards and/or items, max uses, optional expiry) from the Codes screen.
+Everyone else can redeem each code once. Codes are checked on the server. Register the "mac" account on your live site first.
+
+Admin account: the server treats the name "mac" with the password "canada" as the admin. A wrong password gets a warning,
+a second wrong attempt bans that IP address from signing in or registering for 5 minutes. Nobody else can take the name "mac".
+
+FRIENDS AND FOLLOWING
+- Menu > Friends (needs the online version and an account).
+- Follow: one-way, no approval. Friend: needs the other player to accept (if they already asked you, adding them makes you friends at once).
+- Limits: 300 following, 100 friends, 50 pending requests; 80 actions per 10 minutes.
+- Profiles show followers / following / friends counts plus Follow and Add friend buttons.
+- "Active ... ago" is the player's last stats sync, not live presence (avoids heavy KV writes).
+- Stored in KV keys rl:<name> and rf:<name>.
+
+GLOBAL MESSAGE POP-UPS (BROADCASTS)
+- In Global chat, the "📢 1000" button next to the message box turns on Broadcast. Sending then costs 1000 shards and the message pops up as a banner at the top of every screen for everyone who has the game open. Normal Global chat messages stay free and do not pop up.
+- Only broadcasts under 30 seconds old pop up (no replay on reconnect). Players can switch pop-ups off with the checkbox in the Chat sidebar.
+- Note: chat runs through the public relay and shards are stored on each player's device, so a modified client could skip the payment.
+
+DAILY GOALS + STREAK
+- The Challenges screen now draws 3 daily goals from 10 (adds Lane Rush runs/distance, Cube Quest clears, chat messages). Claiming at least one goal a day keeps a streak: +10 shards per streak day (max 200), plus 250 on every 7th day.
+
+SEASON PASS (free)
+- Menu > Season Pass. 20 tiers per calendar month, 120 XP each. XP comes from level wins, Lane Rush runs, Cube Quest clears, tower/story wins and daily goals. Tiers give shards, and every 5th tier unlocks a cosmetic you don't own yet (300 shards if you own them all). Nothing is random.
+
+BADGES
+- 16 badges, earned once and kept. They show on your profile (stored in the board entry field "bd").
+
+LEVEL SHARING
+- Play > My levels: "Share" copies a code (PRL1-...). Paste a code into the Import box to add the level to your list. Codes are validated before they are added.
+
+FRIEND CHALLENGES AND GHOST RACES
+- Friends > Challenge sends a level challenge as a DM. After a Lane Rush run, "Challenge a friend" sends the same course (seed) and your distance; the friend's result is replied back automatically.
+- Friends > Race ghost replays a friend's best run on a level as the gray cube. The server now stores each player's own best ghost (KV keys pg:<board>:<name>); only runs recorded after this update exist.
+
+MODERATION
+- Players: Report button on profiles and a flag next to chat messages. Reports go to the admin account.
+- Admin (account "mac"): Admin screen > Moderation lists reports with Mute 1h / Ban 24h / Dismiss / Delete level, shows active mutes and bans, and has a manual mute/ban/disband form.
+- Bans are enforced by the server (login and all account features). Mutes block sending in the sender's game and hide that player's messages in other players' games. Chat itself runs on the public relay, so a modified client could still post; the server cannot stop that.
+- KV keys: rp (reports), bn:<name>, bni, mdi.
+
+WEEKLY TOURNAMENT
+- Community > Weekly tournament. One built-in level per week (rotates through the 16 levels), fewest clicks wins, week resets Monday 00:00 Tokyo time. Next week: #1 600, #2 400, #3 300, top 10 150, other entrants 50 (claim button). Clicks are client-reported (a recorded run is required but not replayed on the server).
+
+TEAMS
+- Community > Teams. Up to 20 players, unique names, owner can remove players or disband. Team power = sum of member profile scores. Each team gets a chat room (shown in Chat as a group).
+- KV keys: tm:<team>, tmi, ut:<name>.
+
+COMMUNITY LEVELS
+- Publish from Play > My levels (you must have cleared it 100% in your game; max 5 a day). Browse, play, rate 1-5 and report in Community > Levels. Server validates the level code format. Latest 150 levels are kept. KV keys: cli, cl:<id>.
+
+PRACTICE MODE, ACCESSIBILITY, SHARE IMAGE, BOSS RUSH
+- Practice (P or the Practice button in a runner level): C places a checkpoint, X clears it, dying returns to it, optional half speed. Practice runs never count for records.
+- Accessibility screen: reduce flashing/motion, high-contrast view, extra jump key.
+- "Share image" on level complete, Lane Rush crash and Boss Rush screens saves or shares a PNG.
+- Boss Rush (Story screen): the five chapter bosses with 3 lives, 100/150/200/250/300 shards per boss and 1000 for finishing.
+- Badges now pay shards, and four hard ones also unlock a hatch-only cosmetic.
