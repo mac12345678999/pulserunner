@@ -264,3 +264,27 @@ EASIER SHIP SECTIONS IN THE MAIN LEVELS
   +8 points drop chance and +35% score. In a damage test its level-1 version out-damaged every other buddy at level 5.
 * Equip one at a time. Upgrade up to level 5 (cost = half the price x current level): ~15% stronger and timers ~6% quicker per level.
 * Purchases of 2000+ ask you to confirm. Stored on this device only. Buddies are in Galaxy Attack only.
+
+--- ORGANIZED HOME SCREEN ---
+* Home tiles are now grouped under headings: Play, Create, Rewards and shops, Compete and friends, You.
+* The two "Records" tiles are renamed to tell them apart: "Leaderboards" (online top scores) and "My Records" (your stars and best runs).
+
+--- GALAXY ATTACK: CAMPAIGN, ENDLESS, LEADERBOARD ---
+* The Galaxy Attack menu now has: Campaign (12 levels), Endless (the original wave-after-wave run) and Leaderboard.
+* Campaign: levels 1-12 (3 to 8 waves each, a mothership at the end of levels 4, 8 and 12). Clear one to unlock the next.
+  Stars: 3 = no lives lost, 2 = one lost, 1 = more. First clear pays 100 + 20 x level shards, plus 40 per newly earned star.
+* Leaderboard: top 10 runs on this device (Endless) and your best score per level (Campaign), plus an ONLINE board
+  (Endless score, Campaign total) when the server part is running and you are signed in.
+  UPLOAD THE NEW _worker.js for the online board (it adds a "ga" board type). Scores are sent by the game, so they can be faked.
+
+GALAXY ATTACK: 12 BUDDIES, STEEPER PRICES
+- Buddies now cost 300 / 600 / 1,200 / 2,200 / 3,800 / 6,000 / 9,500 / 15,000 / 24,000 / 38,000 / 60,000 / 100,000 shards (each at least 1.3x the last).
+- New: Frost (slows enemy bullets near it) and Laser (constant beam up the column).
+- Overlord (100,000) now has everything: homing triple shots, laser, slow field, shield, heal, magnet, bombs.
+- Upgrade cost = half the base price x current level, so top buddies are a long grind. Buddies already owned stay owned.
+
+POLISH + BUG SWEEP
+- Pop-up windows are now nearly opaque with a darker backdrop (text no longer shows through) and scroll if tall.
+- Header is more compact on phones.
+- Galaxy Attack menu no longer overflows onto the Hangar on small screens.
+- Random-click fuzz test (350 clicks x 6 setups incl. corrupt/garbage/old saves, 320px wide) found no errors.

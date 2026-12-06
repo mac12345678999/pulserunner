@@ -257,7 +257,25 @@ hr{border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255
 .scr .grid>.card:nth-child(-n+12){animation:tileIn .4s cubic-bezier(.2,.8,.2,1) both}
 body.calm .scr .grid>.card,body.calm .prog i{animation:none!important}
 @media (prefers-reduced-motion:reduce){.scr .grid>.card,#modal>*,#theater>*{animation:none!important}}
+.ov{background:rgba(5,4,12,.82)}
+.ov .box{background:rgba(16,18,31,.97)}
+#modal>*{max-height:88vh;overflow:auto;overscroll-behavior:contain}
+#gaov{overflow:auto;align-items:flex-start;padding:10px}
+#gaov .box{margin:auto;max-width:100%}
+@media (max-width:700px){div:has(>#gaov:not([hidden])){min-height:min(560px,78vh)}}
+@media (max-width:560px){
+ header{padding:6px 10px;gap:6px;border-radius:16px;top:6px}
+ header button,header .pill,header .chip{padding:5px 9px;font-size:12.5px;min-height:0}
+ header h1,header .logo{font-size:20px}
+}
 @media (hover:none){.card:hover{transform:none}.menu button[data-go]::after{display:none}}
+
+/* ---------- organized home groups ---------- */
+.menu .mg{grid-column:1/-1;margin:18px 0 -2px;font:700 12px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:12px;-webkit-text-fill-color:currentColor;background:none}
+.menu .mg:first-child{margin-top:2px}
+.menu .mg::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.18),transparent)}
+.menu .mg::before{content:"";width:8px;height:8px;border-radius:3px;background:linear-gradient(135deg,var(--pink),var(--cyan));box-shadow:0 0 10px rgba(255,79,163,.5)}
+.menu button{min-height:108px}
 </style>
 <canvas id="bgfx" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;border:0;border-radius:0;z-index:-1;background:#07061a"></canvas>
 <div class="ov" id="lock" hidden style="position:fixed;inset:0;z-index:100;background:#07061aee"><div class="box"><h2>Pulse Runner is locked</h2><p class="muted">Enter your password to play.</p><input type="password" id="lockpw" autocomplete="current-password" placeholder="Password" aria-label="Password"><div class="row" style="justify-content:center"><button class="pri" id="lockgo">Unlock</button></div><span class="muted" id="lockmsg"></span><details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Forgot it?</summary><p class="muted">There is no way to recover it. You can erase this device's save and start fresh.</p><button id="lockwipe">Erase save and unlock</button></details></div></div>
@@ -271,38 +289,43 @@ body.calm .scr .grid>.card,body.calm .prog i{animation:none!important}
   <div id="srch" style="position:relative;margin:0 0 12px"><input id="sq" type="search" placeholder="Search modes, levels, skins, songs, players… (press /)" autocomplete="off" aria-label="Search" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit"><div id="sres" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div></div>
   <p class="muted" style="margin:0 0 12px">Tap, click or press Space to jump. Hold to keep jumping. Reach the end, grab the coins, spend your shards.</p>
   <div class="menu">
+   <h3 class="mg">Play</h3>
    <button class="pri" data-go="levels">Play<small>39 levels and your own</small></button>
    <button data-go="story">Story Mode<small>5 chapters with bosses</small></button>
    <button data-go="adventure">Adventure<small>Climb the tower, 24 floors</small></button>
    <button data-go="quest">Cube Quest<small>Steer the cube yourself</small></button>
-   <button data-go="records">Records<small>Online leaderboards</small></button>
    <button data-go="speedrun">Speedruns<small>Race the clock through a set</small></button>
    <button data-go="trial">Time Trials<small>Race the record cube</small></button>
+   <button data-go="lane">Lane Rush<small>Dodge spikes in 3 lanes, first or third person</small></button>
+   <button data-go="surge">Endless Surge<small>Endless stages that keep getting harder. How far can you get?</small></button>
+   <button data-go="galaxy">Galaxy Attack<small>Space shooter with waves and boss motherships</small></button>
    <button data-go="arcade">Arcade<small>Add and play web games</small></button>
-   <button data-go="clicker">Clicker<small>1 click = 1 shard, 10,000 max</small></button>
-   <button data-go="bots">Bot Workshop<small>Bots build levels for you</small></button>
-   <button data-go="custom">Customize<small>Shape, colors, face, trail</small></button>
-   <button data-go="shop">Shop<small>Spend shards on unlocks</small></button>
-   <button data-go="hatch">Egg Shop<small>10 eggs: skins, trails, songs</small></button>
-   <button data-go="gamble">Gamble<small>50/50 on your shards</small></button>
-   <button data-go="daily">Daily Rewards<small id="dailysub">Chest and wheel</small></button>
-   <button data-go="chal">Challenges<small>Daily and lifetime goals</small></button>
+   <h3 class="mg">Create</h3>
    <button data-go="editor">Level Maker<small>Build, test, share a code</small></button>
    <button id="aibtn">AI Level Maker<small>Describe it, a test bot proves it can be beaten</small></button>
-   <button data-go="board">Records<small>Stars, best runs, fewest clicks</small></button>
-   <button data-go="admin" id="adminbtn" hidden>Admin<small>Owner tools</small></button>
-   <button data-go="trade">Trade<small>Swap items and shards with players</small></button>
-   <button data-go="galaxy">Galaxy Attack<small>Space shooter with waves and boss motherships</small></button>
-   <button data-go="surge">Endless Surge<small>Endless stages that keep getting harder. How far can you get?</small></button>
-   <button data-go="lane">Lane Rush<small>Dodge spikes in 3 lanes, first or third person</small></button>
-   <button data-go="codes">Codes<small>Redeem a code for rewards</small></button>
-   <button data-go="community">Community<small>Levels, tournament, teams</small></button>
-   <button data-go="access">Accessibility<small>Comfort and controls</small></button>
+   <button data-go="bots">Bot Workshop<small>Bots build levels for you</small></button>
+   <button data-go="custom">Customize<small>Shape, colors, face, trail</small></button>
+   <h3 class="mg">Rewards and shops</h3>
+   <button data-go="daily">Daily Rewards<small id="dailysub">Chest and wheel</small></button>
+   <button data-go="chal">Challenges<small>Daily and lifetime goals</small></button>
    <button data-go="season">Season Pass<small>Tiers, rewards and badges</small></button>
+   <button data-go="shop">Shop<small>Spend shards on unlocks</small></button>
+   <button data-go="hatch">Egg Shop<small>10 eggs: skins, trails, songs</small></button>
+   <button data-go="codes">Codes<small>Redeem a code for rewards</small></button>
+   <button data-go="clicker">Clicker<small>1 click = 1 shard, 10,000 max</small></button>
+   <button data-go="gamble">Gamble<small>50/50 on your shards</small></button>
+   <button data-go="trade">Trade<small>Swap items and shards with players</small></button>
+   <h3 class="mg">Compete and friends</h3>
+   <button data-go="records">Leaderboards<small>Online top scores</small></button>
+   <button data-go="board">My Records<small>Stars, best runs, fewest clicks</small></button>
+   <button data-go="community">Community<small>Levels, tournament, teams</small></button>
    <button data-go="friends">Friends<small>Add friends and follow players</small></button>
    <button data-go="chat">Chat<small>DMs, groups, photos, envelopes</small></button>
+   <h3 class="mg">You</h3>
    <button data-go="account">Profile<small>Pick a name, no sign-in</small></button>
+   <button data-go="access">Accessibility<small>Comfort and controls</small></button>
    <button data-go="eggs">Secrets<small id="eggcount">0 of 6 found</small></button>
+   <button data-go="admin" id="adminbtn" hidden>Admin<small>Owner tools</small></button>
   </div>
   <p style="text-align:center;margin-top:14px"><button id="introbtn">Movie theater</button> <button id="pwabtn">Install as an app</button></p>
  </section>
@@ -4024,16 +4047,18 @@ function gaSpin(){
   requestAnimationFrame(tick);setTimeout(()=>{if($("#gawx")&&$("#gawx").disabled)fin()},dur+1500)}
 /* ---------- Galaxy Attack: buddies (little helper bots, bought and upgraded with shards) ---------- */
 const GA_BUD=[
- {id:"pebble",n:"Pebble",role:"Plinker",cost:200,col:"#8fa0b8",shoot:{cd:.60,dmg:1,n:1},d:"Fires one slow shot. A basic helper."},
- {id:"spark",n:"Spark",role:"Stream",cost:450,col:"#ffe27a",shoot:{cd:.11,dmg:.55,n:1,spd:900},d:"Rapid stream of weak shots. Does not block or heal."},
- {id:"twin",n:"Twin",role:"Pair",cost:800,col:"#7affc9",shoot:{cd:.38,dmg:1,n:1},twin:1,d:"You get TWO bots, one each side, each firing."},
- {id:"guard",n:"Guard",role:"Shield bot",cost:1300,col:"#7fd7ff",block:58,d:"Does not shoot. A big bubble that destroys enemy bullets."},
- {id:"seeker",n:"Seeker",role:"Missiles",cost:2000,col:"#ff9b5e",shoot:{cd:.75,dmg:3,n:1,home:1,spd:520},d:"Slow, hard-hitting homing missiles. Nothing else."},
- {id:"medic",n:"Medic",role:"Support",cost:3000,col:"#ff6b8b",heal:32,shieldT:22,d:"Does not shoot. Heals a life every ~30s and gives a shield every ~22s."},
- {id:"magnet",n:"Magnet",role:"Looter",cost:4200,col:"#c05cff",magnet:260,drop:.06,score:.25,d:"Does not shoot. Pulls power-ups in from far away, +6 points drop chance, +25% score."},
- {id:"blaster",n:"Blaster",role:"Shotgun",cost:6000,col:"#ff7ad9",shoot:{cd:.9,dmg:.8,n:5,spread:.18,life:.5,spd:800},d:"Five-pellet shotgun blast at short range. Great up close."},
- {id:"nova",n:"Nova",role:"Bomber",cost:8500,col:"#ffc83d",bomb:22,bombDmg:5,d:"Does not shoot. Detonates a mini bomb every ~22s that hurts every enemy and wipes bullets nearby."},
- {id:"overlord",n:"Overlord",role:"Best of all",cost:12000,col:"#ffffff",shoot:{cd:.2,dmg:2,n:3,spread:.12,home:1},twin:1,block:50,heal:28,shieldT:18,magnet:300,drop:.08,score:.35,bomb:18,bombDmg:6,d:"Two bots, each firing fast homing triple shots, plus bullet shield, healing, shield, magnet, bombs and +35% score. Clearly the strongest."}];
+ {id:"pebble",n:"Pebble",role:"Plinker",cost:300,col:"#8fa0b8",shoot:{cd:.60,dmg:1,n:1},d:"Fires one slow shot. A basic helper."},
+ {id:"spark",n:"Spark",role:"Stream",cost:600,col:"#ffe27a",shoot:{cd:.11,dmg:.55,n:1,spd:900},d:"Rapid stream of weak shots. Does not block or heal."},
+ {id:"twin",n:"Twin",role:"Pair",cost:1200,col:"#7affc9",shoot:{cd:.38,dmg:1,n:1},twin:1,d:"You get TWO bots, one each side, each firing."},
+ {id:"guard",n:"Guard",role:"Shield bot",cost:2200,col:"#7fd7ff",block:58,d:"Does not shoot. A big bubble that destroys enemy bullets."},
+ {id:"frost",n:"Frost",role:"Slow field",cost:3800,col:"#b8f0ff",frost:{r:130,k:.4},d:"Does not shoot. Enemy bullets near it slow down to 40% speed."},
+ {id:"seeker",n:"Seeker",role:"Missiles",cost:6000,col:"#ff9b5e",shoot:{cd:.75,dmg:3,n:1,home:1,spd:520},d:"Slow, hard-hitting homing missiles. Nothing else."},
+ {id:"laser",n:"Laser",role:"Beam",cost:9500,col:"#ff4d6d",laser:{dps:7},d:"Does not fire shots. A constant beam straight up that burns anything in its line."},
+ {id:"medic",n:"Medic",role:"Support",cost:15000,col:"#ff6b8b",heal:32,shieldT:22,d:"Does not shoot. Heals a life every ~30s and gives a shield every ~22s."},
+ {id:"magnet",n:"Magnet",role:"Looter",cost:24000,col:"#c05cff",magnet:260,drop:.06,score:.25,d:"Does not shoot. Pulls power-ups in from far away, +6 points drop chance, +25% score."},
+ {id:"blaster",n:"Blaster",role:"Shotgun",cost:38000,col:"#ff7ad9",shoot:{cd:.9,dmg:.8,n:5,spread:.18,life:.5,spd:800},d:"Five-pellet shotgun blast at short range. Great up close."},
+ {id:"nova",n:"Nova",role:"Bomber",cost:60000,col:"#ffc83d",bomb:22,bombDmg:5,d:"Does not shoot. Detonates a mini bomb every ~22s that hurts every enemy and wipes bullets nearby."},
+ {id:"overlord",n:"Overlord",role:"Best of all",cost:100000,col:"#ffffff",shoot:{cd:.2,dmg:2,n:3,spread:.12,home:1},twin:1,block:50,frost:{r:140,k:.4},laser:{dps:7},heal:28,shieldT:18,magnet:300,drop:.08,score:.35,bomb:18,bombDmg:6,d:"Two bots, each with fast homing triple shots, a laser, a slow field, bullet shield, healing, shield, magnet, bombs and +35% score. Clearly the strongest."}];
 const GA_BUD_MAX=5;
 function gaBudUp(id,lv){const b=GA_BUD.find(x=>x.id===id);return Math.round(b.cost*.5*lv)}
 function gaBud(){const b=gaInfo();b.buddies=b.buddies||{};const d=GA_BUD.find(x=>x.id===b.bud);return d&&b.buddies[d.id]?{d,lv:b.buddies[d.id]}:null}
@@ -4054,6 +4079,7 @@ function gaBudStep(s,dt){
   for(const b of u.bots){b.x+=(s.x+b.ox-b.x)*Math.min(1,9*dt);b.y+=(s.y+10-b.y)*Math.min(1,9*dt)}
   if(d.shoot){const q=d.shoot;for(const b of u.bots){b.cd-=dt;if(b.cd<=0&&s.en.length){b.cd=q.cd*Math.pow(.9,lv-1);const sp=q.spd||760,n=q.n;
     for(let i=0;i<n;i++){const off=i-(n-1)/2,a=off*(q.spread||0);s.pb.push({x:b.x,y:b.y-10,vx:Math.sin(a)*sp,vy:-Math.cos(a)*sp,c:d.col,dmg:q.dmg*sc,home:q.home?1:0,b:1,life:q.life})}}}}
+  if(d.laser){for(const b of u.bots)for(const e of s.en){if(e.dead)continue;if(Math.abs(e.x-b.x)<e.w/2+6&&e.y<b.y){e.hp-=d.laser.dps*sc*dt*(e.type==="boss"?.6:1);e.hit=.05;if(e.hp<=0)e.dead=true}}}
   if(d.block){const r=d.block*(1+.1*(lv-1));u.br=r;for(const b of u.bots)for(const e of s.eb)if(!e.dead&&Math.hypot(e.x-b.x,e.y-b.y)<r){e.dead=true;gaBoom(s,e.x,e.y,3,d.col,80)}}
   if(d.magnet){const r=d.magnet*(1+.1*(lv-1));for(const p of s.pu){const dx=s.x-p.x,dy=s.y-p.y,m=Math.hypot(dx,dy);if(m<r&&m>1){p.x+=dx/m*300*dt;p.y+=dy/m*300*dt}}}
   if(d.heal){u.heal=(u.heal||0)+dt;if(u.heal>=d.heal*tm){u.heal=0;if(s.lives<5&&s.lives>0){s.lives++;gaMsg(s,"+1 LIFE (buddy)",1.2);beep(700,.12,"triangle",.05,300)}}}
@@ -4071,9 +4097,9 @@ function gaApply(s){const sh=gaShip();s.ship=sh;s.lives=sh.lives||3;s.wl=sh.wl||
 function gaMult(s){return Math.min(5,1+Math.floor(s.combo/5))}
 function gaMsg(s,t,d=2){s.msg=t;s.msgT=d}
 function gaWave(s){
-  s.wave++;const n=s.wave,R=s.R;s.q=[];
+  s.wave++;const n=s.camp?s.camp.k+s.wave-1:s.wave,R=s.R;s.q=[];
   const pts=(t,x,y,o)=>s.q.push(Object.assign({t,x,y},o));
-  if(n%5===0){const hp=34+n*8;pts(.8,GAW/2,-90,{type:"boss",hp,mhp:hp,w:130,h:76,bx:GAW/2,ph:0,ty:110,fire:2});gaMsg(s,"WARNING: MOTHERSHIP",2.4);s.shield=Math.max(s.shield,4);return}
+  if(s.camp?(s.camp.boss&&s.wave===s.camp.total):n%5===0){const hp=34+n*8;pts(.8,GAW/2,-90,{type:"boss",hp,mhp:hp,w:130,h:76,bx:GAW/2,ph:0,ty:110,fire:2});gaMsg(s,"WARNING: MOTHERSHIP",2.4);s.shield=Math.max(s.shield,4);return}
   const kinds=["drone"];if(n>=2)kinds.push("zig");if(n>=3)kinds.push("shooter");if(n>=4)kinds.push("diver");if(n>=6)kinds.push("tank");
   const pat=n%4,count=Math.min(26,6+n*2),pick=()=>kinds[Math.floor(R()*kinds.length)];
   for(let i=0;i<count;i++){
@@ -4085,7 +4111,7 @@ function gaWave(s){
     const o={type,bx:x,ph:R()*6.28,ty,fire:1.5+R()*2.2};
     if(type==="tank"){o.hp=4+Math.floor(n/2);o.w=46;o.h=40}else if(type==="shooter"){o.hp=2;o.w=34;o.h=34}else{o.hp=type==="diver"?2:1;o.w=30;o.h=30}
     o.mhp=o.hp;pts(t,x,-40,o)}
-  gaMsg(s,"WAVE "+n,1.6)}
+  gaMsg(s,s.camp?"WAVE "+s.wave+" / "+s.camp.total:"WAVE "+n,1.6)}
 function gaDrop(s,x,y,force){
   if(!force&&s.R()>=GA_DROP+((s.bud&&s.bud.d.drop)||0))return;let r=s.R(),k="weapon";for(const [t,p] of GA_ODDS){if(r<p){k=t;break}r-=p}
   s.pu.push({x,y,k,t:0})}
@@ -4099,7 +4125,7 @@ function gaKill(s,e){
 function gaHurt(s){
   if(s.inv>0)return;
   if(s.shield>0){s.shield=0;s.inv=1;gaBoom(s,s.x,s.y,16,"#7fd7ff",220);beep(300,.1,"triangle",.05,-120);return}
-  s.lives--;s.inv=2.2;s.wl=Math.max(1,s.wl-1);s.shake=10;s.flash=.35;gaBoom(s,s.x,s.y,30,"#ff5577",300);beep(90,.25,"sawtooth",.07,-60);
+  s.lives--;s.lost=(s.lost||0)+1;s.inv=2.2;s.wl=Math.max(1,s.wl-1);s.shake=10;s.flash=.35;gaBoom(s,s.x,s.y,30,"#ff5577",300);beep(90,.25,"sawtooth",.07,-60);
   s.eb=s.eb.filter(b=>Math.hypot(b.x-s.x,b.y-s.y)>150);
   if(s.lives<=0)gaEnd(s)}
 function gaBomb(s){
@@ -4159,7 +4185,8 @@ function gaStep(s,dt){
   for(const e of s.en)if(e.dead&&!e.gone){gaKill(s,e);e.gone=true}
   s.en=s.en.filter(e=>!e.gone&&!(e.dead));
   // enemy bullets
-  for(const b of s.eb){b.x+=b.vx*dt;b.y+=b.vy*dt;if(Math.hypot(b.x-s.x,b.y-s.y)<b.r+7*s.hb){b.dead=true;gaHurt(s)}}
+  const fz=s.bud&&s.bud.d.frost&&s.bud.bots?s.bud.d.frost:null,fr=fz?fz.r*(1+.1*(s.bud.lv-1)):0;
+  for(const b of s.eb){let f=1;if(fz)for(const q of s.bud.bots)if(Math.hypot(b.x-q.x,b.y-q.y)<fr){f=fz.k;break}b.x+=b.vx*dt*f;b.y+=b.vy*dt*f;if(Math.hypot(b.x-s.x,b.y-s.y)<b.r+7*s.hb){b.dead=true;gaHurt(s)}}
   s.eb=s.eb.filter(b=>!b.dead&&b.y<GAH+30&&b.y>-30&&b.x>-30&&b.x<GAW+30);
   // power-ups
   for(const p of s.pu){p.y+=90*dt;p.t+=dt;if(Math.hypot(p.x-s.x,p.y-s.y)<30){p.got=true;
@@ -4177,10 +4204,14 @@ function gaStep(s,dt){
   for(const n of s.neb){n.y+=n.v*dt;if(n.y-n.r>GAH){n.y=-n.r;n.x=R()*GAW}}
   // wave flow
   if(!s.q.length&&!s.en.length){if(!s.next){s.next=1.8;const bonus=500+s.wave*100;s.score+=bonus;if(s.wave>0){gaMsg(s,"WAVE "+s.wave+" CLEAR  +"+bonus,1.8);if(s.wave%3===0)s.bombs=Math.min(3,s.bombs+1)}}
+    if(s.camp&&s.wave>=s.camp.total){s.next-=dt;if(s.next<=0){s.next=0;gaLevelWin(s)}return}
     s.next-=dt;if(s.next<=0){s.next=0;gaWave(s)}}}
 function gaEnd(s){
-  if(s.over)return;s.over=true;s.state="over";const b=gaInfo();b.runs++;b.kills+=s.kills;const nb=s.score>b.best;if(nb)b.best=s.score;if(s.wave>b.wave)b.wave=s.wave;
+  if(s.over)return;
+  if(s.camp){s.over=true;s.state="over";const b=gaInfo();b.runs++;b.kills+=s.kills;s.got=Math.floor(s.score/1000);S.shards+=s.got;save();setTimeout(()=>gaOver(s),600);return}
+  s.over=true;s.state="over";const b=gaInfo();gaLbAdd(s);b.runs++;b.kills+=s.kills;const nb=s.score>b.best;if(nb)b.best=s.score;if(s.wave>b.wave)b.wave=s.wave;
   s.got=Math.min(400,Math.floor(s.score/500)+s.wave*4);S.shards+=s.got;addXp(Math.min(60,s.wave*5));save();s.nb=nb;
+  recSubmit("ga:end",GA_LBMAX-s.score).catch(()=>{});
   setTimeout(()=>gaOver(s),600)}
 function gaDraw(s,c){
   c.save();c.clearRect(0,0,GAW,GAH);
@@ -4222,11 +4253,13 @@ function gaDraw(s,c){
     c.fillStyle=c1;c.strokeStyle=c2;c.lineWidth=2;c.beginPath();c.moveTo(x,y-22);c.lineTo(x+16,y+14);c.lineTo(x+7,y+9);c.lineTo(x,y+15);c.lineTo(x-7,y+9);c.lineTo(x-16,y+14);c.closePath();c.fill();c.stroke();
     c.fillStyle="#0b0a1a";c.beginPath();c.ellipse(x,y-2,3.5,7,0,0,7);c.fill();
     if(s.shield>0){c.strokeStyle=`rgba(127,215,255,${.5+.3*Math.sin(s.t*10)})`;c.lineWidth=3;c.beginPath();c.arc(x,y,30,0,7);c.stroke();glowDot(c,x,y,34,"#7fd7ff",.25)}}
-  if(s.bud&&s.bud.bots&&!s.over){const u=s.bud,d=u.d;for(const b of u.bots){glowDot(c,b.x,b.y,26,d.col,.5);if(d.block){c.strokeStyle=d.col;c.globalAlpha=.35;c.lineWidth=1.5;c.beginPath();c.arc(b.x,b.y,u.br||d.block,0,7);c.stroke();c.globalAlpha=1}
+  if(s.bud&&s.bud.bots&&!s.over){const u=s.bud,d=u.d;for(const b of u.bots){if(d.laser){c.globalCompositeOperation="lighter";const lg=c.createLinearGradient(0,b.y,0,0);lg.addColorStop(0,"rgba(255,77,109,.85)");lg.addColorStop(1,"rgba(255,77,109,.25)");c.fillStyle=lg;c.fillRect(b.x-2.5,0,5,b.y-10);c.fillStyle="rgba(255,220,225,.9)";c.fillRect(b.x-.8,0,1.6,b.y-10);c.globalCompositeOperation="source-over"}
+    if(d.frost){c.strokeStyle=d.col;c.globalAlpha=.3;c.setLineDash([5,5]);c.lineWidth=1.5;c.beginPath();c.arc(b.x,b.y,d.frost.r*(1+.1*(u.lv-1)),0,7);c.stroke();c.setLineDash([]);c.globalAlpha=1}
+    glowDot(c,b.x,b.y,26,d.col,.5);if(d.block){c.strokeStyle=d.col;c.globalAlpha=.35;c.lineWidth=1.5;c.beginPath();c.arc(b.x,b.y,u.br||d.block,0,7);c.stroke();c.globalAlpha=1}
     c.fillStyle="#0b0a1a";c.strokeStyle=d.col;c.lineWidth=2;c.beginPath();c.moveTo(b.x,b.y-10);c.lineTo(b.x+9,b.y);c.lineTo(b.x,b.y+10);c.lineTo(b.x-9,b.y);c.closePath();c.fill();c.stroke();c.fillStyle=d.col;c.beginPath();c.arc(b.x,b.y,2.6+Math.sin(u.t*6)*.6,0,7);c.fill();for(let i=0;i<u.lv;i++)c.fillRect(b.x-u.lv*2+i*4,b.y+13,3,3)}}
   // HUD
   c.textBaseline="top";c.textAlign="left";c.fillStyle="#fff";c.font="700 20px system-ui";c.fillText(String(s.score).padStart(7,"0"),16,12);
-  c.font="600 13px system-ui";c.fillStyle="#aab";c.fillText("WAVE "+s.wave+"   BEST "+gaInfo().best,16,38);
+  c.font="600 13px system-ui";c.fillStyle="#aab";c.fillText(s.camp?"LEVEL "+s.camp.k+"   WAVE "+Math.min(s.wave,s.camp.total)+"/"+s.camp.total:"ENDLESS   WAVE "+s.wave+"   BEST "+gaInfo().best,16,38);
   const mu=gaMult(s);if(mu>1){c.fillStyle="#ffe27a";c.font="800 18px system-ui";c.fillText("x"+mu+" COMBO",16,58)}
   c.textAlign="right";c.fillStyle="#ff6b8b";c.font="700 20px system-ui";c.fillText("♥".repeat(Math.max(0,s.lives)),GAW-16,10);
   c.fillStyle="#ff9b5e";c.font="700 15px system-ui";c.fillText("BOMBS "+s.bombs+"   WEAPON "+s.wl+(s.shield>0?"   SHIELD "+Math.ceil(s.shield):""),GAW-16,36);
@@ -4243,19 +4276,48 @@ function gaLoop(ts){
     const cv=$("#gacv");if(cv){gaFit();const c=cv.getContext("2d");c.setTransform(GA.sc,0,0,GA.sc,0,0);gaDraw(s,c)}}
   GA.raf=requestAnimationFrame(gaLoop)}
 function gaShow(html){const o=$("#gaov");if(!o)return;o.innerHTML='<div class="box">'+html+'</div>';o.hidden=!html}
-function gaStart(){const s=GA.s=gaNew();gaApply(s);s.keys=GA.keys;s.state="play";GA.acc=0;gaShow("");const b=$("#gapause");if(b)b.hidden=false;const bb=$("#gabomb");if(bb)bb.hidden=false;gaMsg(s,"GET READY",1.2);gaWave(s);s.msg="WAVE 1";s.msgT=1.6;const cv=$("#gacv");if(cv)cv.focus()}
+const GA_LBMAX=10000000;
+const GA_LV=["First Contact","Asteroid Alley","Pirate Raid","Mothership Alpha","Nebula Run","Crossfire","Hive Gate","Mothership Beta","Black Hole","Swarm Season","Last Light","Mothership Prime"].map((n,i)=>({k:i+1,n,total:3+Math.floor(i/2),boss:(i+1)%4===0}));
+function gaCamp(){const b=gaInfo();b.camp=b.camp||{stars:{},best:{}};return b.camp}
+function gaCampOpen(k){return k===1||!!gaCamp().stars[k-1]}
+function gaCampTotal(){const c=gaCamp();return Object.values(c.best).reduce((a,v)=>a+v,0)}
+function gaLbAdd(s){const b=gaInfo();b.lbe=b.lbe||[];b.lbe.push({s:s.score,w:s.wave,t:Date.now()});b.lbe.sort((x,y)=>y.s-x.s);b.lbe=b.lbe.slice(0,10)}
+function gaStart(mode,k){
+  const s=GA.s=gaNew();if(mode==="camp"){const L=GA_LV[k-1];s.camp={k,total:L.total,boss:L.boss,n:L.n}}
+  gaApply(s);s.keys=GA.keys;s.state="play";GA.acc=0;gaShow("");const b=$("#gapause");if(b)b.hidden=false;const bb=$("#gabomb");if(bb)bb.hidden=false;gaMsg(s,"GET READY",1.2);gaWave(s);s.msg=s.camp?"LEVEL "+k+": "+s.camp.n:"WAVE 1";s.msgT=1.6;const cv=$("#gacv");if(cv)cv.focus()}
+function gaLevelWin(s){
+  if(s.over)return;s.over=true;s.state="over";const c=gaCamp(),k=s.camp.k,lost=s.lost||0,stars=lost===0?3:lost<=1?2:1,old=c.stars[k]||0;
+  let got=0;if(!old)got+=100+20*k;if(stars>old)got+=40*(stars-old);c.stars[k]=Math.max(old,stars);c.best[k]=Math.max(c.best[k]||0,s.score);S.shards+=got;s.got=got;s.rating=stars;addXp(20+k*3);gaInfo().kills+=s.kills;save();
+  recSubmit("ga:camp",GA_LBMAX-gaCampTotal()).catch(()=>{});setTimeout(()=>gaOver(s),600)}
+function gaLevels(){
+  const c=gaCamp(),tot=Object.values(c.stars).reduce((a,v)=>a+v,0);
+  gaShow(`<h2>Campaign</h2><p class="muted">12 levels. Clear a level to unlock the next. Stars: 3 for no lives lost, 2 for one, 1 for more. Total stars ${tot}/36.</p>
+   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0">${GA_LV.map(L=>{const open=gaCampOpen(L.k),st=c.stars[L.k]||0;return`<button data-gl="${L.k}" ${open?"":"disabled"} style="padding:8px;text-align:left;font-size:13px"><b>${L.k}. ${L.n}</b><br><small class="muted">${L.total} waves${L.boss?" · mothership":""}</small><br><span style="color:var(--gold)">${"★".repeat(st)}${"☆".repeat(3-st)}</span>${open?"":' <small class="muted">locked</small>'}</button>`}).join("")}</div>
+   <div class="row" style="justify-content:center"><button id="gabk">Back</button></div>`);
+  document.querySelectorAll("[data-gl]").forEach(x=>x.onclick=()=>gaStart("camp",+x.dataset.gl));$("#gabk").onclick=gaMenu}
+async function gaLb(tab){
+  tab=tab||"end";const b=gaInfo(),c=gaCamp();let loc="",on="";
+  if(tab==="end")loc=(b.lbe||[]).map((r,i)=>`<li>${i+1}. <b>${r.s}</b> <small class="muted">wave ${r.w}</small></li>`).join("")||'<li class="muted">No runs yet</li>';
+  else loc=GA_LV.filter(L=>c.best[L.k]).map(L=>`<li>${L.k}. ${L.n}: <b>${c.best[L.k]}</b> <small class="muted">${"★".repeat(c.stars[L.k]||0)}</small></li>`).join("")+`<li class="muted">Campaign total: ${gaCampTotal()}</li>`;
+  modal(`<h2>Galaxy leaderboard</h2><div class="row" style="justify-content:center"><button data-lt="end" ${tab==="end"?"disabled":""}>Endless</button><button data-lt="camp" ${tab==="camp"?"disabled":""}>Campaign</button></div><b>On this device</b><ol style="text-align:left;margin:6px 0 10px 18px">${loc}</ol><b>Online</b><div id="galb" class="muted" style="text-align:left">Loading…</div><div class="row" style="justify-content:center;margin-top:8px"><button class="pri" id="galx">Close</button></div>`);
+  $("#galx").onclick=modalClose;document.querySelectorAll("[data-lt]").forEach(x=>x.onclick=()=>gaLb(x.dataset.lt));
+  const el=()=>document.getElementById("galb");
+  if(!API){el()&&(el().textContent="The online board needs the server part and a signed-in account. It is off right now.");return}
+  try{const L=await recList("ga:"+(tab==="end"?"end":"camp"));if(el())el().innerHTML=L.length?'<ol style="margin:6px 0 0 18px">'+L.slice(0,15).map(r=>`<li>${esc(r.name)}: <b>${GA_LBMAX-r.v}</b></li>`).join("")+"</ol>":"Nobody yet. Be the first."}catch(e){if(el())el().textContent="Could not load the online board."}}
 function gaMenu(){
-  GA.s=null;const b=gaInfo(),pb=$("#gapause"),bb=$("#gabomb");if(pb)pb.hidden=true;if(bb)bb.hidden=true;
-  gaShow(`<h2>Galaxy Attack</h2><p class="muted">Survive wave after wave. Every fifth wave is a mothership. Your ship fires on its own.</p>
-   <p class="muted"><b>Move:</b> drag or move the mouse, or arrow keys / WASD. <b>Bomb:</b> Space, B or the Bomb button. <b>Pause:</b> P or Esc.</p>
+  GA.s=null;const b=gaInfo(),c=gaCamp(),tot=Object.values(c.stars).reduce((a,v)=>a+v,0),pb=$("#gapause"),bb=$("#gabomb");if(pb)pb.hidden=true;if(bb)bb.hidden=true;
+  gaShow(`<h2>Galaxy Attack</h2><p class="muted">Your ship fires on its own. <b>Move:</b> drag or mouse, arrow keys or WASD. <b>Bomb:</b> Space, B or the button. <b>Pause:</b> P or Esc.</p>
+   <div class="row" style="justify-content:center"><button class="pri" id="gacamp">Campaign<br><small>12 levels · ${tot}/36 stars</small></button><button class="pri" id="gago">Endless<br><small>Best ${b.best} · wave ${b.wave}</small></button><button id="galb2">Leaderboard</button></div>
    <p class="muted"><b>Power-up drops:</b> each enemy has a ${Math.round(GA_DROP*100)}% chance to drop one (bosses always drop three; the Magnet buddy adds 6 points and Overlord 8 points to that chance). When one drops: ${GA_ODDS.map(([k,p])=>Math.round(p*100)+"% "+({weapon:"weapon upgrade",shield:"shield",bomb:"bomb",heal:"extra life"}[k])).join(", ")}.</p>
-   <p class="muted">Best score ${b.best} · best wave ${b.wave} · runs ${b.runs}. Shards at the end: score / 500 plus 4 per wave (max 400).</p>
-   <div class="row" style="justify-content:center"><button class="pri" id="gago">Launch</button></div>`);
-  $("#gago").onclick=gaStart;const g=$("#gago");if(g)g.focus()}
+   <p class="muted">Endless: survive wave after wave, a mothership every fifth wave. Shards at the end: score / 500 plus 4 per wave (max 400). Runs: ${b.runs}.</p>`);
+  $("#gago").onclick=()=>gaStart("end");$("#gacamp").onclick=gaLevels;$("#galb2").onclick=()=>gaLb("end");const g=$("#gago");if(g)g.focus()}
 function gaOver(s){
   if(GA.s!==s)return;gaHangar();gaBuddies();const b=gaInfo();
-  gaShow(`<h2>${s.nb?"New best!":"Game over"}</h2><p>Score <b>${s.score}</b> · wave <b>${s.wave}</b> · ${s.kills} ships down</p><p class="pill" style="align-self:center">+${s.got} ◆</p><p class="muted">Best ${b.best} · best wave ${b.wave}</p><div class="row" style="justify-content:center"><button class="pri" id="gaag">Fly again</button><button id="gash">Share image</button><button id="gamn">Menu</button></div>`);
-  $("#gaag").onclick=gaStart;$("#gamn").onclick=gaMenu;$("#gash").onclick=()=>shareImage("Galaxy Attack","Score "+s.score+" · wave "+s.wave,["Ships down "+s.kills,"Best "+b.best,"Shards earned "+s.got])}
+  if(s.camp){const k=s.camp.k,won=!!s.rating,nxt=k<12;
+    gaShow(`<h2>${won?"Level clear!":"Level failed"}</h2><p>${s.camp.n} · score <b>${s.score}</b></p>${won?`<p style="color:var(--gold);font-size:24px">${"★".repeat(s.rating)}${"☆".repeat(3-s.rating)}</p>`:""}<p class="pill" style="align-self:center">+${s.got} ◆</p><div class="row" style="justify-content:center">${won&&nxt?'<button class="pri" id="gann">Next level</button>':""}<button class="${won&&nxt?"":"pri"}" id="gaag">${won?"Replay":"Try again"}</button><button id="gamn">Levels</button></div>`);
+    $("#gaag").onclick=()=>gaStart("camp",k);$("#gamn").onclick=gaLevels;const nn=$("#gann");if(nn)nn.onclick=()=>gaStart("camp",k+1);return}
+  gaShow(`<h2>${s.nb?"New best!":"Game over"}</h2><p>Score <b>${s.score}</b> · wave <b>${s.wave}</b> · ${s.kills} ships down</p><p class="pill" style="align-self:center">+${s.got} ◆</p><p class="muted">Best ${b.best} · best wave ${b.wave}</p><div class="row" style="justify-content:center"><button class="pri" id="gaag">Fly again</button><button id="gash">Share image</button><button id="galbo">Leaderboard</button><button id="gamn">Menu</button></div>`);
+  $("#gaag").onclick=()=>gaStart("end");$("#gamn").onclick=gaMenu;$("#galbo").onclick=()=>gaLb("end");$("#gash").onclick=()=>shareImage("Galaxy Attack","Score "+s.score+" · wave "+s.wave,["Ships down "+s.kills,"Best "+b.best,"Shards earned "+s.got])}
 function gaPause(on){const s=GA.s;if(!s||s.state!=="play"||s.over)return;s.paused=on===undefined?!s.paused:on;
   if(s.paused)gaShow('<h2>Paused</h2><div class="row" style="justify-content:center"><button class="pri" id="gares">Resume</button><button id="gaqt">Quit run</button></div>');else gaShow("");
   const r=$("#gares");if(r)r.onclick=()=>gaPause(false);const q=$("#gaqt");if(q)q.onclick=()=>{s.lives=0;s.paused=false;gaShow("");gaEnd(s)}}

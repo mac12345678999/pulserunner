@@ -191,7 +191,7 @@ export default {
     }
 
     // ---- public records (time trials and speedruns) ----
-    const REC_RE = /^(tl|tp|sr|sp):[A-Za-z0-9_-]{1,24}$/;
+    const REC_RE = /^(tl|tp|sr|sp|ga):[A-Za-z0-9_-]{1,24}$/;
     if (route === "recs" && req.method === "GET") {
       const k = url.searchParams.get("k") || "";
       if (!REC_RE.test(k)) return J({ error: "Bad board" }, 400);
@@ -647,6 +647,7 @@ export default {
       let v = Number(body.v);
       if (!Number.isFinite(v)) return J({ error: "Bad value" }, 400);
       if (kind === "tl") { v = Math.floor(v); if (v < 1 || v > 5000) return J({ error: "Bad value" }, 400); }
+      else if (kind === "ga") { v = Math.floor(v); if (v < 1 || v > 10000000) return J({ error: "Bad value" }, 400); }
       else { v = Math.round(v * 100) / 100; if (v < 1 || v > 86400) return J({ error: "Bad value" }, 400); }
       let g = null;
       if (body.g !== undefined && body.g !== null) {
