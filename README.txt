@@ -310,3 +310,16 @@ BUG SWEEP (round 2)
 - Fixed: sound-preview buttons (Customize) and Story level buttons shared data-sp, so one screen's handler overwrote the other's.
 - Neon Depths: point-blank enemies could not be hit, pillars could trap enemies, turrets/ranged stragglers could stall a room. All fixed.
 - Fuzz test: random clicks, keys, mouse drags and touch across all screens at 6 screen sizes, no errors; no game loops left running on the home screen.
+
+- Service worker cache bumped to v3 so installed/cached copies pick up Neon Depths.
+
+SWITCHABLE AUTO-FIRE (Galaxy Attack and Neon Depths)
+- Button under each game screen ("Auto-fire: ON/OFF") or press T. Saved in your settings.
+- Off = you shoot only while holding: J, Z or K, the on-screen Fire button, or (Galaxy) holding the mouse/finger; in Neon Depths a mouse click-and-hold aims at the cursor, J/Z/K and the Fire button aim at the nearest enemy.
+
+NEON DEPTHS UPDATE: PILOTS, SHIP CUSTOMIZING, FIRST-PERSON, HD, LEADERBOARD
+- Pilots (Forge > Pilots): 8 companions (Rookie 300 ... Ace 60,000 shards), each upgradable to level 5. One flies with you per run. Ace is the strongest.
+- Ship (Forge > Ship): attack colour (8 colours, weapon default, Rainbow 600 shards), ship colour, 4 hull shapes, Blast strength slider (light = faster/weaker, heavy = slower/stronger/bigger shots).
+- First-person view: View button or V. Real raycast 3D room; WASD relative to where you look, mouse look (click to capture), Q/E or arrows to turn, touch: left half moves, right half looks. Auto-fire shoots what is in front of you.
+- HD: canvas always renders at 2x or more (supersampled) with a soft glow pass; a quality governor lowers it automatically on slow devices.
+- Leaderboard: local top runs plus online board ("nd:run"). _worker.js was updated to accept the new "nd" board kind, so re-upload it if you use the KV features.

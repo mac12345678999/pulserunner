@@ -1,6 +1,6 @@
 /* Pulse Runner service worker: lets the game open offline and be installed as an app.
    Safe by design: it never hands the browser a redirected or error response for a page, and any problem falls back to the network. Bump V to force an update. */
-const V = "pulserunner-v2";
+const V = "pulserunner-v3";
 const SHELL = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png","apple-touch-icon.png"];
 const clean = async (r) => { // a copy that is not marked as redirected (browsers refuse redirected responses for page loads)
   if (!r || !r.ok) return null;

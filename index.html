@@ -299,7 +299,7 @@ body.calm .scr .grid>.card,body.calm .prog i{animation:none!important}
    <button data-go="lane">Lane Rush<small>Dodge spikes in 3 lanes, first or third person</small></button>
    <button data-go="surge">Endless Surge<small>Endless stages that keep getting harder. How far can you get?</small></button>
    <button data-go="galaxy">Galaxy Attack<small>Space shooter with waves and boss motherships</small></button>
-   <button data-go="depths">Neon Depths<small>Roguelite: rooms, upgrades, 5 bosses and a forge</small></button>
+   <button data-go="depths">Neon Depths<small>Roguelite in top-down or first-person, pilots and a forge</small></button>
    <button data-go="arcade">Arcade<small>Add and play web games</small></button>
    <h3 class="mg">Create</h3>
    <button data-go="editor">Level Maker<small>Build, test, share a code</small></button>
@@ -445,7 +445,7 @@ body.calm .scr .grid>.card,body.calm .prog i{animation:none!important}
  </section>
 
  <section id="s-depths" class="scr" hidden>
-  <div class="bar"><h2>Neon Depths</h2><span class="muted">A top-down roguelite. Clear rooms, pick upgrades, beat the bosses.</span></div>
+  <div class="bar"><h2>Neon Depths</h2><span class="muted">A roguelite in top-down or first-person view. Clear rooms, pick upgrades, beat the bosses.</span></div>
   <div id="ndbox" style="margin-top:12px"></div>
  </section>
 
@@ -4158,7 +4158,7 @@ function gaStep(s,dt){
   s.x=Math.max(20,Math.min(GAW-20,s.x));s.y=Math.max(80,Math.min(GAH-24,s.y));
   s.inv=Math.max(0,s.inv-dt);s.shield=Math.max(0,s.shield-dt);s.comboT-=dt;if(s.comboT<=0)s.combo=0;
   s.msgT-=dt;s.shake*=Math.max(0,1-8*dt);s.flash=Math.max(0,s.flash-dt*2);
-  s.cd-=dt;if(s.cd<=0)gaFire(s);
+  s.cd-=dt;if(s.cd<=0&&(!S.manual||GA.down||GA.keys.fire||GA.fireBtn))gaFire(s);
   // spawning
   for(let i=0;i<s.q.length;){const q=s.q[i];q.t-=dt;if(q.t<=0){s.en.push(Object.assign({},q,{age:0,hit:0,dead:false,vy:0,mode:"in"}));s.q.splice(i,1)}else i++}
   // enemies
@@ -4307,7 +4307,7 @@ function gaCampTotal(){const c=gaCamp();return Object.values(c.best).reduce((a,v
 function gaLbAdd(s){const b=gaInfo();b.lbe=b.lbe||[];b.lbe.push({s:s.score,w:s.wave,t:Date.now()});b.lbe.sort((x,y)=>y.s-x.s);b.lbe=b.lbe.slice(0,10)}
 function gaStart(mode,k){
   const s=GA.s=gaNew();if(mode==="camp"){const L=GA_LV[k-1];s.camp={k,total:L.total,boss:L.boss,n:L.n}}
-  gaApply(s);s.keys=GA.keys;s.state="play";GA.acc=0;gaShow("");const b=$("#gapause");if(b)b.hidden=false;const bb=$("#gabomb");if(bb)bb.hidden=false;gaMsg(s,"GET READY",1.2);gaWave(s);s.msg=s.camp?"LEVEL "+k+": "+s.camp.n:"WAVE 1";s.msgT=1.6;const cv=$("#gacv");if(cv)cv.focus()}
+  gaApply(s);s.keys=GA.keys;s.state="play";GA.acc=0;GA.fireBtn=false;gaShow("");const b=$("#gapause");if(b)b.hidden=false;const bb=$("#gabomb");if(bb)bb.hidden=false;afSync();gaMsg(s,"GET READY",1.2);gaWave(s);s.msg=s.camp?"LEVEL "+k+": "+s.camp.n:"WAVE 1";s.msgT=1.6;const cv=$("#gacv");if(cv)cv.focus()}
 function gaLevelWin(s){
   if(s.over)return;s.over=true;s.state="over";const c=gaCamp(),k=s.camp.k,lost=s.lost||0,stars=lost===0?3:lost<=1?2:1,old=c.stars[k]||0;
   let got=0;if(!old)got+=100+20*k;if(stars>old)got+=40*(stars-old);c.stars[k]=Math.max(old,stars);c.best[k]=Math.max(c.best[k]||0,s.score);S.shards+=got;s.got=got;s.rating=stars;addXp(20+k*3);gaInfo().kills+=s.kills;save();
@@ -4328,8 +4328,8 @@ async function gaLb(tab){
   if(!API){el()&&(el().textContent="The online board needs the server part and a signed-in account. It is off right now.");return}
   try{const L=await recList("ga:"+(tab==="end"?"end":"camp"));if(el())el().innerHTML=L.length?'<ol style="margin:6px 0 0 18px">'+L.slice(0,15).map(r=>`<li>${esc(r.name)}: <b>${GA_LBMAX-r.v}</b></li>`).join("")+"</ol>":"Nobody yet. Be the first."}catch(e){if(el())el().textContent="Could not load the online board."}}
 function gaMenu(){
-  GA.s=null;const b=gaInfo(),c=gaCamp(),tot=Object.values(c.stars).reduce((a,v)=>a+v,0),pb=$("#gapause"),bb=$("#gabomb");if(pb)pb.hidden=true;if(bb)bb.hidden=true;
-  gaShow(`<h2>Galaxy Attack</h2><p class="muted">Your ship fires on its own. <b>Move:</b> drag or mouse, arrow keys or WASD. <b>Bomb:</b> Space, B or the button. <b>Pause:</b> P or Esc.</p>
+  GA.s=null;const b=gaInfo(),c=gaCamp(),tot=Object.values(c.stars).reduce((a,v)=>a+v,0),pb=$("#gapause"),bb=$("#gabomb");if(pb)pb.hidden=true;if(bb)bb.hidden=true;afSync();
+  gaShow(`<h2>Galaxy Attack</h2><p class="muted">Your ship fires on its own (switch it with the Auto-fire button or <b>T</b>; with it off, hold J, Z, K, the Fire button or the mouse/finger to shoot). <b>Move:</b> drag or mouse, arrow keys or WASD. <b>Bomb:</b> Space, B or the button. <b>Pause:</b> P or Esc.</p>
    <div class="row" style="justify-content:center"><button class="pri" id="gacamp">Campaign<br><small>12 levels · ${tot}/36 stars</small></button><button class="pri" id="gago">Endless<br><small>Best ${b.best} · wave ${b.wave}</small></button><button id="galb2">Leaderboard</button></div>
    <p class="muted"><b>Power-up drops:</b> each enemy has a ${Math.round(GA_DROP*100)}% chance to drop one (bosses always drop three; the Magnet buddy adds 6 points and Overlord 8 points to that chance). When one drops: ${GA_ODDS.map(([k,p])=>Math.round(p*100)+"% "+({weapon:"weapon upgrade",shield:"shield",bomb:"bomb",heal:"extra life"}[k])).join(", ")}.</p>
    <p class="muted">Endless: survive wave after wave, a mothership every fifth wave. Shards at the end: score / 500 plus 4 per wave (max 400). Runs: ${b.runs}.</p>`);
@@ -4349,6 +4349,15 @@ function gaPause(on){const s=GA.s;if(!s||s.state!=="play"||s.over)return;s.pause
    Fight through rooms, pick upgrades, beat a boss at the end of each
    of 5 floors. Spend shards in the Forge for permanent perks.
    ===================================================================== */
+/* Auto-fire switch shared by Galaxy Attack and Neon Depths (S.manual = you hold to shoot) */
+function afLabel(){return S.manual?"Auto-fire: OFF":"Auto-fire: ON"}
+function afSync(){
+  {const v=$("#ndview");if(v)v.textContent="View: "+(S.nd&&S.nd.fp?"First-person":"Top-down")}
+  for(const id of ["gaauto","ndauto"]){const b=$("#"+id);if(b)b.textContent=afLabel()}
+  const gf=$("#gafire"),nf=$("#ndfire");
+  if(gf)gf.hidden=!(S.manual&&GA.s&&GA.s.state==="play"&&!GA.s.over);
+  if(nf)nf.hidden=!(S.manual&&ND.s&&ND.s.state==="play")}
+function afToggle(){S.manual=!S.manual;save();GA.fireBtn=false;ND.fireB=false;ND.fireM=false;afSync();toast(S.manual?"Auto-fire off: hold to shoot (J, Z, K, click or the Fire button)":"Auto-fire on")}
 const NDW=960,NDH=540,NDA={x:70,y:80,w:820,h:410},NDDOOR=46;
 const ND_THEME=[
   {n:"Static Sewers",h:190,boss:"Warden"},
@@ -4431,8 +4440,9 @@ function ndInfo(){
   S.nd=S.nd||{};const n=S.nd;
   n.best=n.best||0;n.runs=n.runs||0;n.kills=n.kills||0;n.wins=n.wins||0;n.perk=n.perk||{};
   n.wep=n.wep||{blaster:1};n.wep.blaster=1;if(!n.sel||!n.wep[n.sel])n.sel="blaster";n.lb=n.lb||[];
+  n.cust=n.cust||{};n.cust.bullet=n.cust.bullet||"auto";n.cust.hull=n.cust.hull||"#7fe9ff";n.cust.shape=n.cust.shape||"dart";n.cust.blast=Math.max(-2,Math.min(2,+n.cust.blast||0));n.pl=n.pl||{};n.pilot=n.pilot||"";n.fp=!!n.fp;
   return n}
-const ND={s:null,raf:0,last:0,acc:0,keys:{},stick:null,bot:null,sc:1,dashq:false,ui:""};
+const ND={yawD:0,ft:"perks",cap:3,ft2:0,fc:0,s:null,raf:0,last:0,acc:0,keys:{},stick:null,bot:null,sc:1,dashq:false,ui:"",fireB:false,fireM:false,mouse:null,mouseOn:false};
 const ndR=(a,b)=>a+Math.random()*(b-a);
 const ndPick=a=>a[Math.floor(Math.random()*a.length)];
 const ndDist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -4449,8 +4459,9 @@ function ndNew(){
     en:[],pb:[],eb:[],pk:[],pt:[],dn:[],sp:[],zones:[],fx:[],walls:[],
     bits:0,kills:0,bossKills:0,got:[],cnt:{},hits:0,taken:0,
     shake:0,flash:0,msg:"",msgT:0,fade:0,tt:0,fin:0,hitT:0,time:0,
-    wave:0,waves:1,clear:false,clearing:0,bossDown:false};
-  s.hp=s.maxhp;s.rooms=ndFloorRooms(1);
+    wave:0,waves:1,clear:false,clearing:0,bossDown:false,yaw:-Math.PI/2,lock:null,heartc:0,pil:null};
+  {const bl=nd.cust.blast||0;s.st.dmg*=1+.18*bl;s.st.rate*=1-.12*bl;if(bl>0)s.st.size*=1+.15*bl}
+  s.hp=s.maxhp;s.rooms=ndFloorRooms(1);s.pil=ndPilotMake(s);
   s.shield=pk.shield?1:0;
   ndEnter(s);
   s.msg=ND_THEME[0].n;s.msgT=2.2;
@@ -4476,7 +4487,7 @@ function ndEnter(s){
   const type=s.rooms[s.room];
   s.type=type;s.en=[];s.pb=[];s.eb=[];s.pk=[];s.sp=[];s.zones=[];s.fx=[];s.dn=[];s.pt=[];s.trail=[];
   s.clear=false;s.clearing=0;s.wave=0;s.bossDown=false;s.state="play";s.auto=0;s.rt=0;
-  s.x=NDW/2;s.y=NDA.y+NDA.h-34;s.inv=.9;
+  s.x=NDW/2;s.y=NDA.y+NDA.h-34;s.inv=.9;s.yaw=-Math.PI/2;s.lock=null;if(s.pil){s.pil.x=s.x;s.pil.y=s.y}
   s.walls=ndWalls(type);
   if(s.st.shieldRoom)s.shield=Math.max(s.shield,s.st.shieldRoom);
   if(type==="fight"){s.waves=2;ndWave(s)}
@@ -4520,16 +4531,23 @@ function ndSpawnBoss(s){s.sp.push({x:NDW/2,y:NDA.y+110,id:"boss",t:1.3,dur:1.3})
 /* ---------- input ---------- */
 function ndInput(s){
   if(ND.bot)return ND.bot(s);
-  const K=ND.keys;let x=0,y=0;
-  if(K.a||K.arrowleft)x--;if(K.d||K.arrowright)x++;if(K.w||K.arrowup)y--;if(K.s||K.arrowdown)y++;
+  const K=ND.keys,fp=ndFP();let x=0,y=0,turn=0;
+  if(fp){
+    // first person: x = strafe right, y = move backwards, relative to where you look
+    if(K.a)x--;if(K.d)x++;if(K.w||K.arrowup)y--;if(K.s||K.arrowdown)y++;
+    if(K.arrowleft||K.q)turn--;if(K.arrowright||K.e)turn++}
+  else{if(K.a||K.arrowleft)x--;if(K.d||K.arrowright)x++;if(K.w||K.arrowup)y--;if(K.s||K.arrowdown)y++}
   const st=ND.stick;
   if(st){const dx=st.x-st.ox,dy=st.y-st.oy,m=Math.hypot(dx,dy);if(m>6){const k=Math.min(1,m/46)/m;x+=dx*k;y+=dy*k}}
   let dash=!!(K[" "]||K.shift||ND.dashq);ND.dashq=false;
   try{const pads=navigator.getGamepads?navigator.getGamepads():[];
     for(const p of pads||[])if(p&&p.connected){
       const gx=p.axes[0]||0,gy=p.axes[1]||0;if(Math.hypot(gx,gy)>.2){x+=gx;y+=gy}
+      if(fp&&Math.abs(p.axes[2]||0)>.2)turn+=p.axes[2]*1.2;
       if(p.buttons[0]&&p.buttons[0].pressed||p.buttons[5]&&p.buttons[5].pressed)dash=true;break}}catch(_){}
-  return {x,y,dash}}
+  if(fp){const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}
+    const cy=Math.cos(s.yaw),sy=Math.sin(s.yaw),f=-y,r=x;x=f*cy-r*sy;y=f*sy+r*cy}
+  return {x,y,dash,turn}}
 
 /* ---------- movement and collision ---------- */
 function ndPush(o,w,r){
@@ -4564,7 +4582,8 @@ function ndNearest(s,x,y,maxd,los){
 
 /* ---------- player ---------- */
 function ndPlayer(s,dt){
-  const inp=ndInput(s);let mx=inp.x,my=inp.y;const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
+  const inp=ndInput(s),fp=ndFP();let mx=inp.x,my=inp.y;const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
+  if(fp){s.yaw+=(inp.turn||0)*2.5*dt+ND.yawD;ND.yawD=0;s.face=s.yaw;s.lock=ndConeTarget(s,.5)}
   s.fireT-=dt;s.inv-=dt;s.dash.cd-=dt;s.hitT-=dt;s.orb+=dt*3.2;
   if(inp.dash&&s.dash.cd<=0&&s.dash.t<=0){
     let dx=mx,dy=my;if(!m){dx=Math.cos(s.face);dy=Math.sin(s.face)}
@@ -4575,10 +4594,16 @@ function ndPlayer(s,dt){
   if(s.dash.t>0){s.dash.t-=dt;vx=s.dash.dx*830;vy=s.dash.dy*830;s.trail.push({x:s.x,y:s.y,t:.22})}
   else{vx=mx*232*s.st.spd;vy=my*232*s.st.spd}
   ndMove(s,s,vx*dt,vy*dt,10,true);
-  if(m>.2&&s.dash.t<=0&&!ndNearest(s,s.x,s.y,9999))s.face=Math.atan2(my,mx);
+  if(!fp&&m>.2&&s.dash.t<=0&&!ndNearest(s,s.x,s.y,9999))s.face=Math.atan2(my,mx);
   for(const t of s.trail)t.t-=dt;s.trail=s.trail.filter(t=>t.t>0);
-  // auto fire at the nearest enemy
-  if(s.fireT<=0&&s.dash.t<=0){const tg=ndNearest(s,s.x,s.y,1e9,true);if(tg)ndFire(s,tg)}
+  // shooting: automatic, or only while you hold fire when Auto-fire is off
+  if(s.fireT<=0&&s.dash.t<=0){
+    if(fp&&!ND.bot){
+      const held=ND.fireB||ND.fireM||ND.keys.j||ND.keys.z||ND.keys.k;
+      if(!S.manual){if(s.lock)ndFire(s,s.lock)}                         // auto: shoots whatever is in front of you
+      else if(held){if(ND_WEP[s.wep].arc){const t=ndConeTarget(s,.7);if(t)ndFire(s,t)}else{const t=ndConeTarget(s,.12);ndFire(s,null,t?Math.atan2(t.y-s.y,t.x-s.x):s.yaw)}}}
+    else if(!S.manual||ND.bot){const tg=ndNearest(s,s.x,s.y,1e9,true);if(tg)ndFire(s,tg)}
+    else if(ND.fireB||ND.fireM||ND.keys.j||ND.keys.z||ND.keys.k)ndManualFire(s,mx,my)}
   // orbit blades
   const nb=s.st.orbit;
   for(let i=0;i<nb;i++){
@@ -4588,8 +4613,20 @@ function ndPlayer(s,dt){
   // exit through the door once the room is cleared
   if(s.clear&&s.y<NDA.y-14&&s.state==="play"){s.state="trans";s.tt=.45;beep(660,.12,"triangle",.05,200)}}
 
-function ndFire(s,tg){
-  const w=ND_WEP[s.wep],st=s.st,ang=Math.atan2(tg.y-s.y,tg.x-s.x);
+function ndManualFire(s,mx,my){
+  let ang;
+  if(ND.mouseOn&&ND.mouse)ang=Math.atan2(ND.mouse.y-s.y,ND.mouse.x-s.x);
+  else{const t=ndNearest(s,s.x,s.y,1e9,true);ang=t?Math.atan2(t.y-s.y,t.x-s.x):(Math.hypot(mx,my)>.2?Math.atan2(my,mx):s.face)}
+  if(ND_WEP[s.wep].arc){                       // the arc weapon needs a target: pick the enemy nearest your aim line
+    let best=null,bd=.7;
+    for(const e of s.en){if(e.dead)continue;const d=Math.hypot(e.x-s.x,e.y-s.y);if(d>440)continue;
+      let da=Math.abs(Math.atan2(Math.sin(Math.atan2(e.y-s.y,e.x-s.x)-ang),Math.cos(Math.atan2(e.y-s.y,e.x-s.x)-ang)));
+      if(da<bd&&ndLos(s,s.x,s.y,e.x,e.y)){bd=da;best=e}}
+    if(best)ndFire(s,best,ang);return}
+  ndFire(s,null,ang)}
+
+function ndFire(s,tg,aim){
+  const w=ND_WEP[s.wep],st=s.st,ang=aim!==undefined?aim:Math.atan2(tg.y-s.y,tg.x-s.x);
   s.face=ang;s.fireT=w.cd/st.rate;
   if(w.arc){ndArc(s,tg,w.dmg*st.dmg,w.arc+st.chain);beep(900,.05,"sawtooth",.03,-500);return}
   const n=w.n0+st.multi*(w.n0>2?2:1);
@@ -4599,13 +4636,13 @@ function ndFire(s,tg){
     else a+=(Math.random()-.5)*w.spread*.3;
     const sp=w.spd*(w.n0>2?ndR(.9,1.1):1);
     s.pb.push({x:s.x+Math.cos(ang)*3,y:s.y+Math.sin(ang)*3,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg:w.dmg*st.dmg,r:w.r*st.size,
-      life:w.life,pierce:(w.pierce||0)+st.pierce,bounce:st.bounce,col:w.col,hit:[],dead:false})}
+      life:w.life,pierce:(w.pierce||0)+st.pierce,bounce:st.bounce,col:ndBulletCol(s),hit:[],dead:false})}
   beep(s.wep==="rail"?180:s.wep==="scatter"?220:700,.04,s.wep==="rail"?"sawtooth":"square",.03,-200)}
 
 function ndArc(s,start,dmg,jumps){
   const hit=[start];let cur=start,px=s.x,py=s.y,d=dmg;
   for(let j=0;j<=jumps;j++){
-    s.fx.push({k:"bolt",x1:px,y1:py,x2:cur.x,y2:cur.y,t:.16,dur:.16,col:"#c9b8ff"});
+    s.fx.push({k:"bolt",x1:px,y1:py,x2:cur.x,y2:cur.y,t:.16,dur:.16,col:ndBulletCol(s)});
     ndDmg(s,cur,d);
     px=cur.x;py=cur.y;d*=.82;
     let nx=null,bd=180;
@@ -4644,7 +4681,7 @@ function ndKill(s,e){
   beep(e.id==="boss"?90:200,e.id==="boss"?.6:.1,"sawtooth",.06,-100);
   const nb=e.id==="boss"?14:d.bits;
   for(let i=0;i<nb;i++){const a=Math.random()*6.283,sp=ndR(60,200);s.pk.push({k:"bit",x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,v:s.st.bitsm,t:0})}
-  if(e.id!=="mini"&&Math.random()<(e.id==="boss"?0:.05))s.pk.push({k:"heart",x:e.x,y:e.y,vx:ndR(-60,60),vy:ndR(-60,60),v:2,t:0});
+  if(e.id!=="mini"&&Math.random()<(e.id==="boss"?0:.05+(s.heartc||0)))s.pk.push({k:"heart",x:e.x,y:e.y,vx:ndR(-60,60),vy:ndR(-60,60),v:2,t:0});
   if(e.id==="splitter"){for(let i=0;i<2;i++){const m=ndMake(s,"mini",e.x+(i?10:-10),e.y);m.kx=(i?1:-1)*160}}
   if(e.id==="bomber")ndExplode(s,e.x,e.y,66,2);
   if(s.st.boom&&e.id!=="boss"){
@@ -4772,6 +4809,7 @@ function ndStep(s,dt){
   if(s.fin>0){s.fin-=dt;s.fade=Math.max(0,s.fin/.4)}else s.fade=0;
   ndPlayer(s,dt);
   if(s.state!=="play")return;
+  ndPilotStep(s,dt);
   if(s.auto>0){s.auto-=dt;if(s.auto<=0&&!s.clear){if(s.type==="rest")ndCards(s,false,"Rest stop: pick a free upgrade");else if(s.type==="shop")ndShop(s);return}}
   // spawn telegraphs
   for(const p of s.sp){p.t-=dt;if(p.t<=0){p.done=true;const e=ndMake(s,p.id,p.x,p.y);
@@ -4791,6 +4829,8 @@ function ndStep(s,dt){
   // player bullets
   for(const b of s.pb){
     b.life-=dt;if(b.life<=0){b.dead=true;continue}
+    if(b.home){let t=null,bd=1e9;for(const e of s.en)if(!e.dead&&!b.hit.includes(e)){const q=Math.hypot(e.x-b.x,e.y-b.y);if(q<bd){bd=q;t=e}}
+      if(t){const sp=Math.hypot(b.vx,b.vy),a=Math.atan2(b.vy,b.vx),ta=Math.atan2(t.y-b.y,t.x-b.x),da=Math.atan2(Math.sin(ta-a),Math.cos(ta-a)),na=a+Math.max(-1,Math.min(1,da))*dt*7;b.vx=Math.cos(na)*sp;b.vy=Math.sin(na)*sp}}
     b.x+=b.vx*dt;b.y+=b.vy*dt;
     let hitWall=false;
     for(const w of s.walls)if(b.x>w.x-b.r&&b.x<w.x+w.w+b.r&&b.y>w.y-b.r&&b.y<w.y+w.h+b.r){
@@ -4950,22 +4990,16 @@ function ndDrawEnemy(c,e,s){
 
 function ndDrawPlayer(c,s){
   if(s.hp<=0&&s.state==="over")return;
-  for(const t of s.trail){c.globalAlpha=t.t*1.6;glowDot(c,t.x,t.y,16,"#7fe9ff",.6)}
+  const hull=ndInfo().cust.hull,shape=ndInfo().cust.shape;
+  for(const t of s.trail){c.globalAlpha=t.t*1.6;glowDot(c,t.x,t.y,16,hull,.6)}
   c.globalAlpha=1;
   if(s.inv>0&&s.dash.t<=0&&Math.floor(s.t*16)%2)c.globalAlpha=.4;
   const x=s.x,y=s.y,a=s.face;
-  glowDot(c,x,y,34,"#7fe9ff",.35);
-  c.save();c.translate(x,y);c.rotate(a);
-  c.fillStyle="#0e1630";c.strokeStyle="#7fe9ff";c.lineWidth=2.4;
-  c.beginPath();c.moveTo(14,0);c.lineTo(-9,9);c.lineTo(-4,0);c.lineTo(-9,-9);c.closePath();c.fill();
-  c.globalAlpha=(c.globalAlpha)*.3;c.fillStyle="#7fe9ff";c.fill();c.globalAlpha=1;c.stroke();
-  c.fillStyle="#fff";c.beginPath();c.arc(1,0,2.6,0,7);c.fill();
-  c.restore();
-  if(s.shield>0){c.strokeStyle=`rgba(127,215,255,${.55+.25*Math.sin(s.t*9)})`;c.lineWidth=2.5;c.beginPath();c.arc(x,y,19,0,7);c.stroke()}
+  glowDot(c,x,y,34,hull,.35);
+  c.save();c.translate(x,y);c.rotate(a);ndShipShape(c,shape,hull,1);c.restore();
   c.globalAlpha=1;
-  // dash meter
-  if(s.dash.cd>0){const k=1-s.dash.cd/(1.15*s.st.dashcd);c.fillStyle="rgba(255,255,255,.2)";c.fillRect(x-12,y+16,24,3);c.fillStyle="#7fe9ff";c.fillRect(x-12,y+16,24*Math.max(0,k),3)}
-  // orbit blades
+  if(s.shield>0){c.strokeStyle=`rgba(127,215,255,${.55+.25*Math.sin(s.t*9)})`;c.lineWidth=2.5;c.beginPath();c.arc(x,y,19,0,7);c.stroke()}
+  if(s.dash.cd>0){const k=1-s.dash.cd/(1.15*s.st.dashcd);c.fillStyle="rgba(255,255,255,.2)";c.fillRect(x-12,y+16,24,3);c.fillStyle=hull;c.fillRect(x-12,y+16,24*Math.max(0,k),3)}
   const nb=s.st.orbit;
   for(let i=0;i<nb;i++){const o=s.orb+i*6.283/nb,bx=x+Math.cos(o)*48,by=y+Math.sin(o)*48;
     glowDot(c,bx,by,18,"#c9b8ff",.5);c.save();c.translate(bx,by);c.rotate(o+1.57);c.fillStyle="#e8e0ff";c.beginPath();c.moveTo(0,-10);c.lineTo(4,0);c.lineTo(0,10);c.lineTo(-4,0);c.closePath();c.fill();c.restore()}}
@@ -4994,12 +5028,13 @@ function ndDrawHUD(c,s){
     if(i===s.room){c.beginPath();c.arc(x,y,t==="boss"?12:10,0,7);c.globalAlpha=.5;c.stroke();c.globalAlpha=1}}
   // boss bar
   const bo=s.en.find(e=>e.id==="boss");
-  if(bo){const w=460,f=Math.max(0,bo.hp/bo.mhp),x=NDW/2-w/2,y=NDH-30;
+  if(bo){const w=420,f=Math.max(0,bo.hp/bo.mhp),x=NDW/2-w/2,y=NDH-62;
     c.fillStyle="rgba(255,255,255,.14)";c.fillRect(x,y,w,10);c.fillStyle=bo.ph2?"#ff7a4a":bo.col;c.fillRect(x,y,w*f,10);
     c.strokeStyle="rgba(255,255,255,.35)";c.lineWidth=1;c.strokeRect(x,y,w,10);
     c.fillStyle="#fff";c.font="700 12px system-ui";c.fillText(ND_THEME[s.floor-1].boss.toUpperCase(),NDW/2,y-9)}}
 
 function ndDraw(s,c){
+  if(ndFP()){ndDrawFP(s,c);return}
   const h=ND_THEME[s.floor-1].h;
   c.save();c.clearRect(0,0,NDW,NDH);
   ndDrawBG(c,h,s.t);
@@ -5025,7 +5060,7 @@ function ndDraw(s,c){
     if(p.k==="bit"){glowDot(c,p.x,p.y,12,"#ffd23f",.5);c.fillStyle="#ffe27a";c.save();c.translate(p.x,p.y);c.rotate(p.t*4);c.fillRect(-3,-3,6,6);c.restore()}
     else{glowDot(c,p.x,p.y,18,"#ff4d6d",.5);c.fillStyle="#ff4d6d";ndHeart(c,p.x,p.y+Math.sin(p.t*5)*2,6);c.fill()}}
   for(const e of s.en)ndDrawEnemy(c,e,s);
-  ndDrawPlayer(c,s);
+  ndDrawPlayer(c,s);ndDrawPilot(c,s);
   // bullets
   c.globalCompositeOperation="lighter";
   for(const b of s.pb){
@@ -5045,6 +5080,7 @@ function ndDraw(s,c){
     c.globalAlpha=1}
   for(const p of s.pt){c.globalAlpha=Math.max(0,p.l/p.m);c.fillStyle=p.c;c.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)}
   c.globalAlpha=1;c.globalCompositeOperation="source-over";
+  if(S.manual&&ND.mouseOn&&ND.mouse&&!s.paused){const m=ND.mouse;c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=1.5;c.beginPath();c.arc(m.x,m.y,9,0,7);c.moveTo(m.x-15,m.y);c.lineTo(m.x-5,m.y);c.moveTo(m.x+5,m.y);c.lineTo(m.x+15,m.y);c.moveTo(m.x,m.y-15);c.lineTo(m.x,m.y-5);c.moveTo(m.x,m.y+5);c.lineTo(m.x,m.y+15);c.stroke()}
   // damage numbers
   c.textAlign="center";c.textBaseline="middle";
   for(const d of s.dn){c.globalAlpha=Math.min(1,d.t*2.5);c.font=(d.c?"800 20px":"700 14px")+" system-ui";c.fillStyle=d.heal?"#7affc9":d.c?"#ffe27a":"#fff";c.fillText(d.v,d.x,d.y)}
@@ -5066,24 +5102,25 @@ function ndDrawIdle(c,t){
 
 /* ---------- overlays, menus and run flow ---------- */
 function ndShow(html){const o=$("#ndov");if(!o)return;o.innerHTML=html?'<div class="box" style="max-width:min(640px,96%);max-height:96%;overflow:auto">'+html+'</div>':"";o.hidden=!html}
-function ndBtns(play){const d=$("#nddash"),p=$("#ndpause");if(d)d.hidden=!play;if(p)p.hidden=!play}
+function ndBtns(play){const d=$("#nddash"),p=$("#ndpause");if(d)d.hidden=!play;if(p)p.hidden=!play;ND.fireB=false;ND.fireM=false;afSync()}
 const ndEsc=t=>String(t).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 
 function ndMenu(){
   const nd=ndInfo(),w=ND_WEP[nd.sel];
   ND.s=null;ndBtns(false);
   ndShow(`<h2 style="margin:0">Neon Depths</h2>
-    <p class="muted" style="margin:6px 0 10px">Fight room by room through 5 floors. Pick upgrades after every fight, beat a boss at the end of each floor, then spend shards in the Forge.</p>
+    <p class="muted" style="margin:6px 0 10px">Auto-fire is switchable (button below the screen or T). Fight room by room through 5 floors. Pick upgrades after every fight, beat a boss at the end of each floor, then spend shards in the Forge.</p>
     <div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px">
-      <button class="pri" id="ndgo">Start run</button><button id="ndforge">Forge</button><button id="ndhow">How to play</button><button id="ndlb">Records</button></div>
-    <p class="muted" style="margin:10px 0 0">Weapon: <b>${ndEsc(w.n)}</b> (change it in the Forge). Best: ${nd.best} rooms · Runs: ${nd.runs} · Wins: ${nd.wins}</p>`);
-  $("#ndgo").onclick=ndStartRun;$("#ndforge").onclick=ndForge;$("#ndhow").onclick=ndHow;$("#ndlb").onclick=ndRecords}
+      <button class="pri" id="ndgo">Start run</button><button id="ndforge">Forge</button><button id="ndhow">How to play</button><button id="ndlb">Leaderboard</button><button id="ndviewm">View: ${nd.fp?"First-person":"Top-down"}</button></div>
+    <p class="muted" style="margin:10px 0 0">Weapon: <b>${ndEsc(w.n)}</b> · Pilot: <b>${nd.pilot&&nd.pl[nd.pilot]?ndEsc(ND_PILOT.find(x=>x.id===nd.pilot).n)+" lv"+nd.pl[nd.pilot]:"none"}</b> (change both in the Forge). Best: ${nd.best} rooms · Runs: ${nd.runs} · Wins: ${nd.wins}</p>`);
+  $("#ndgo").onclick=ndStartRun;$("#ndforge").onclick=()=>ndForge();$("#ndhow").onclick=ndHow;$("#ndlb").onclick=ndRecords;$("#ndviewm").onclick=ndToggleView}
 
 function ndHow(){
   ndShow(`<h2 style="margin:0">How to play</h2>
    <div style="text-align:left;line-height:1.5" class="muted">
     <p><b>Move:</b> WASD or arrow keys, or drag on the screen (touch/mouse). A gamepad stick works too.</p>
-    <p><b>Shoot:</b> automatic. You always aim at the nearest enemy.</p>
+    <p><b>Shoot:</b> automatic by default (aims at the nearest enemy). Turn Auto-fire off with the button or T, then hold J, Z or K (aims at the nearest enemy), click and hold with the mouse (aims at the cursor), or hold the Fire button on touch.</p>
+    <p><b>First-person view:</b> press V or use the View button. Move with WASD (relative to where you look), turn with the mouse (click the screen to capture it), Q/E or the arrow keys; on touch drag the left half to move and the right half to look. Auto-fire shoots what is in front of you; with it off, aim with the crosshair.</p>
     <p><b>Dash:</b> Space or Shift (or the Dash button). You cannot be hurt while dashing.</p>
     <p><b>Rooms:</b> clear every wave, pick 1 of 3 upgrades, then walk out of the glowing door at the top. Some rooms are shops (spend bits) or rest stops (heal).</p>
     <p><b>Bosses:</b> every fifth room. Watch the red telegraphs: lines mean a charge, circles mean a slam.</p>
@@ -5091,34 +5128,297 @@ function ndHow(){
    <button class="pri" id="ndback">Back</button>`);
   $("#ndback").onclick=ndMenu}
 
-function ndRecords(){
-  const nd=ndInfo();
-  ndShow(`<h2 style="margin:0">Records</h2>
-    <p class="muted">Best: ${nd.best} rooms deep · ${nd.runs} runs · ${nd.wins} wins · ${nd.kills} kills total</p>
-    <div style="text-align:left">${nd.lb.length?nd.lb.map((r,i)=>`<div class="row" style="justify-content:space-between"><span>${i+1}. ${r.win?"Victory":"Floor "+r.f+" room "+(r.r+1)}</span><span class="muted">${r.k} kills · ${ND_WEP[r.w]?ND_WEP[r.w].n:""}</span></div>`).join(""):'<span class="muted">No runs yet.</span>'}</div>
-    <button class="pri" id="ndback">Back</button>`);
-  $("#ndback").onclick=ndMenu}
 
-function ndForge(msg){
+/* =====================================================================
+   NEON DEPTHS - ship customization, pilots, first-person view,
+   higher definition and leaderboard
+   ===================================================================== */
+const ndFP=()=>!!(S.nd&&S.nd.fp);
+const ND_PAL=["#7fe9ff","#ff4d6d","#ffd23f","#7affc9","#c05cff","#ff7ad9","#ff9b5e","#ffffff"];
+const ND_SHAPES=[["dart","Dart"],["wing","Wing"],["orb","Orb"],["shard","Shard"]];
+const ND_RAINBOW_COST=600;
+
+/* ---------- pilots: companions you buy, upgrade and equip (one flies with you) ---------- */
+const ND_PILOT=[
+ {id:"rookie",n:"Rookie",role:"Plinker",cost:300,col:"#8fa0b8",shoot:{cd:.7,dmg:.8,spd:560,n:1},d:"A small drone that fires slow, weak shots at the nearest enemy."},
+ {id:"gunner",n:"Gunner",role:"Stream",cost:900,col:"#ffe27a",shoot:{cd:.14,dmg:.45,spd:760,n:1},d:"A rapid stream of weak shots. Does nothing else."},
+ {id:"warden",n:"Warden",role:"Shield bot",cost:2200,col:"#7fd7ff",deflect:56,d:"Does not shoot. A bubble that erases enemy bullets."},
+ {id:"medic",n:"Medic",role:"Support",cost:4500,col:"#ff6b8b",heal:28,shieldT:40,d:"Does not shoot. Heals half a heart every ~28s and gives a shield every ~40s."},
+ {id:"sniper",n:"Sniper",role:"Piercer",cost:8000,col:"#ff7ad9",shoot:{cd:1.5,dmg:4,spd:1300,n:1,pierce:99},d:"One slow shot that pierces everything in a line."},
+ {id:"tinker",n:"Tinker",role:"Looter",cost:14000,col:"#c05cff",magnet:200,bitsm:.25,heartc:.03,d:"Does not shoot. Pulls bits from far away, +25% bits and more heart drops."},
+ {id:"bomber",n:"Bomber",role:"Artillery",cost:26000,col:"#ffc83d",bomb:6,bombDmg:5,bombR:78,d:"Does not shoot. Lobs an explosive at the thickest group of enemies every ~6s."},
+ {id:"ace",n:"Ace",role:"Best of all",cost:60000,col:"#ffffff",shoot:{cd:.22,dmg:1.6,spd:720,n:2,home:1},deflect:44,heal:24,shieldT:32,magnet:240,bitsm:.3,heartc:.04,bomb:5,bombDmg:6,bombR:80,d:"Fast homing double shots, bullet shield, healing, shield, magnet, bomb strikes. Clearly the strongest."}];
+const ND_PIL_MAX=5;
+const ndPilCost=(d,lv)=>Math.round(d.cost*.5*lv);
+
+function ndPilotMake(s){
+  const nd=ndInfo(),d=ND_PILOT.find(x=>x.id===nd.pilot),lv=d&&nd.pl[d.id];
+  if(!d||!lv)return null;
+  const sc=1+.1*(lv-1);
+  if(d.magnet)s.st.magnet+=d.magnet*sc;
+  if(d.bitsm)s.st.bitsm+=d.bitsm*sc;
+  if(d.heartc)s.heartc=d.heartc*sc;
+  return {d,lv,x:s.x,y:s.y,a:0,fireT:.8,healT:0,shT:0,bT:3,flash:0}}
+
+function ndPilotStep(s,dt){
+  const p=s.pil;if(!p)return;
+  const d=p.d,lv=p.lv,pw=1+.28*(lv-1),ts=1+.12*(lv-1);
+  p.a+=dt*1.6;p.flash-=dt;
+  const tx=s.x+Math.cos(p.a)*40,ty=s.y+Math.sin(p.a)*40;
+  p.x+=(tx-p.x)*Math.min(1,dt*9);p.y+=(ty-p.y)*Math.min(1,dt*9);
+  if(d.shoot){
+    p.fireT-=dt;
+    if(p.fireT<=0){
+      const tg=ndNearest(s,p.x,p.y,1e9,true);
+      if(tg){
+        const a0=Math.atan2(tg.y-p.y,tg.x-p.x),n=d.shoot.n||1;
+        for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.16;
+          s.pb.push({x:p.x,y:p.y,vx:Math.cos(a)*d.shoot.spd,vy:Math.sin(a)*d.shoot.spd,dmg:d.shoot.dmg*pw,r:4,life:1.1,pierce:d.shoot.pierce||0,bounce:0,col:d.col,hit:[],dead:false,home:d.shoot.home?1:0})}
+        p.fireT=d.shoot.cd/Math.sqrt(pw);p.flash=.08;beep(d.id==="sniper"?160:820,.03,"square",.015,-100)}
+      else p.fireT=.1}}
+  if(d.deflect){const r=d.deflect*sc2(lv);for(const b of s.eb)if(Math.hypot(b.x-p.x,b.y-p.y)<r+b.r){b.dead=true;if(Math.random()<.4)ndBurst(s,b.x,b.y,d.col,2,90)}}
+  if(d.heal){p.healT+=dt;if(p.healT>=d.heal/ts){if(s.hp<s.maxhp){p.healT=0;s.hp=Math.min(s.maxhp,s.hp+1);s.dn.push({x:s.x,y:s.y-18,t:.8,v:"+",c:false,heal:true});beep(660,.1,"triangle",.04,300)}else p.healT=d.heal/ts*.85}}
+  if(d.shieldT){p.shT+=dt;if(p.shT>=d.shieldT/ts){if(s.shield<2){p.shT=0;s.shield++;s.fx.push({k:"ring",x:s.x,y:s.y,r:8,mr:36,t:.3,dur:.3,col:"#7fd7ff"})}else p.shT=d.shieldT/ts*.85}}
+  if(d.bomb){
+    p.bT-=dt;
+    if(p.bT<=0&&s.en.length){
+      let best=null,bn=-1;
+      for(const e of s.en){if(e.dead)continue;let n=0;for(const o of s.en)if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<d.bombR)n++;if(n>bn){bn=n;best=e}}
+      if(best){
+        const r=d.bombR*sc2(lv),dm=d.bombDmg*pw;
+        s.fx.push({k:"ring",x:best.x,y:best.y,r:8,mr:r,t:.35,dur:.35,col:d.col});s.fx.push({k:"bolt",x1:p.x,y1:p.y,x2:best.x,y2:best.y,t:.2,dur:.2,col:d.col});
+        ndBurst(s,best.x,best.y,d.col,16,260);s.shake=Math.max(s.shake,5);beep(120,.2,"sawtooth",.05,-80);
+        for(const o of s.en)if(!o.dead&&Math.hypot(o.x-best.x,o.y-best.y)<r+o.r)ndDmg(s,o,dm);
+        p.bT=d.bomb/ts}
+      else p.bT=.5}}}
+const sc2=lv=>1+.1*(lv-1);
+
+/* ---------- ship look and shape ---------- */
+function ndBulletCol(s){
+  const c=ndInfo().cust;
+  if(c.bullet==="rainbow"&&c.rb)return "hsl("+Math.floor((s.t*260)%360)+",95%,65%)";
+  if(c.bullet&&c.bullet!=="auto"&&c.bullet!=="rainbow")return c.bullet;
+  return ND_WEP[s.wep].col}
+
+function ndShipShape(c,shape,col,k){
+  c.fillStyle="#0e1630";c.strokeStyle=col;c.lineWidth=2.4;c.lineJoin="round";c.beginPath();
+  if(shape==="wing"){c.moveTo(15*k,0);c.lineTo(-3*k,6*k);c.lineTo(-12*k,15*k);c.lineTo(-8*k,0);c.lineTo(-12*k,-15*k);c.lineTo(-3*k,-6*k)}
+  else if(shape==="orb"){c.arc(0,0,10*k,0,7);c.moveTo(10*k,0);c.lineTo(16*k,0)}
+  else if(shape==="shard"){c.moveTo(14*k,0);c.lineTo(2*k,8*k);c.lineTo(-10*k,5*k);c.lineTo(-6*k,0);c.lineTo(-10*k,-5*k);c.lineTo(2*k,-8*k)}
+  else{c.moveTo(14*k,0);c.lineTo(-9*k,9*k);c.lineTo(-4*k,0);c.lineTo(-9*k,-9*k)}
+  if(shape!=="orb")c.closePath();
+  c.fill();c.save();c.globalAlpha=.3;c.fillStyle=col;c.fill();c.restore();c.stroke();
+  c.fillStyle="#fff";c.beginPath();c.arc(1*k,0,2.6*k,0,7);c.fill()}
+
+function ndDrawPilot(c,s){
+  const p=s.pil;if(!p||s.state==="over")return;
+  const d=p.d;
+  if(d.deflect){c.strokeStyle=d.col;c.globalAlpha=.25+.1*Math.sin(s.t*6);c.lineWidth=2;c.beginPath();c.arc(p.x,p.y,d.deflect*sc2(p.lv),0,7);c.stroke();c.globalAlpha=1}
+  glowDot(c,p.x,p.y,p.flash>0?30:20,d.col,p.flash>0?.8:.45);
+  c.save();c.translate(p.x,p.y);c.rotate(p.a*2);c.fillStyle="#0e1630";c.strokeStyle=d.col;c.lineWidth=2;
+  ndPoly(c,4,7,0);c.fill();c.stroke();c.fillStyle=d.col;c.beginPath();c.arc(0,0,2.2,0,7);c.fill();c.restore()}
+
+/* ---------- first person ---------- */
+function ndConeTarget(s,cone){
+  let best=null,bd=1e9;
+  for(const e of s.en){if(e.dead)continue;
+    const a=Math.atan2(e.y-s.y,e.x-s.x),da=Math.abs(Math.atan2(Math.sin(a-s.yaw),Math.cos(a-s.yaw))),d=Math.hypot(e.x-s.x,e.y-s.y);
+    if(da<cone&&d<760&&d<bd&&ndLos(s,s.x,s.y,e.x,e.y)){bd=d;best=e}}
+  return best}
+
+function ndRay(s,ox,oy,dx,dy){
+  let best=1e9,kind=1,u=0;
+  const x0=NDA.x,x1=NDA.x+NDA.w,y0=NDA.y,y1=NDA.y+NDA.h;
+  if(dx>1e-9){const t=(x1-ox)/dx;if(t>.001&&t<best){best=t;kind=1;u=oy+dy*t}}
+  else if(dx<-1e-9){const t=(x0-ox)/dx;if(t>.001&&t<best){best=t;kind=1;u=oy+dy*t}}
+  if(dy>1e-9){const t=(y1-oy)/dy;if(t>.001&&t<best){best=t;kind=1;u=ox+dx*t}}
+  else if(dy<-1e-9){const t=(y0-oy)/dy;if(t>.001&&t<best){best=t;kind=Math.abs(ox+dx*t-NDW/2)<NDDOOR?3:1;u=ox+dx*t}}
+  for(const w of s.walls){
+    let tmin=-1e9,tmax=1e9;
+    if(Math.abs(dx)<1e-9){if(ox<w.x||ox>w.x+w.w)continue}else{let a=(w.x-ox)/dx,b=(w.x+w.w-ox)/dx;if(a>b){const q=a;a=b;b=q}if(a>tmin)tmin=a;if(b<tmax)tmax=b}
+    if(Math.abs(dy)<1e-9){if(oy<w.y||oy>w.y+w.h)continue}else{let a=(w.y-oy)/dy,b=(w.y+w.h-oy)/dy;if(a>b){const q=a;a=b;b=q}if(a>tmin)tmin=a;if(b<tmax)tmax=b}
+    if(tmax>=tmin&&tmin>.001&&tmin<best){best=tmin;kind=2;u=ox+dx*tmin+oy+dy*tmin}}
+  return {d:best,kind,u}}
+
+function ndDrawFP(s,c){
+  const W=NDW,H=NDH,h=ND_THEME[s.floor-1].h,yaw=s.yaw,cy=Math.cos(yaw),sy=Math.sin(yaw);
+  const F=W/2/Math.tan(.6109),hor=H/2,EYE=22,WH=74,cols=480,cw=W/cols;
+  c.save();c.clearRect(0,0,W,H);
+  const shk=(S.acc&&S.acc.calm)?0:s.shake;if(shk>.3)c.translate((Math.random()-.5)*shk*.6,(Math.random()-.5)*shk*.6);
+  // ceiling and floor
+  let g=c.createLinearGradient(0,0,0,hor);g.addColorStop(0,`hsl(${h},55%,2%)`);g.addColorStop(1,`hsl(${h},60%,11%)`);c.fillStyle=g;c.fillRect(0,0,W,hor+1);
+  g=c.createLinearGradient(0,hor,0,H);g.addColorStop(0,`hsl(${h},45%,13%)`);g.addColorStop(1,`hsl(${h},40%,4%)`);c.fillStyle=g;c.fillRect(0,hor,W,H-hor);
+  // floor grid lines (perpendicular to the view) that slide as you move
+  const pos=s.x*cy+s.y*sy;c.lineWidth=1;
+  for(let k=1;k<26;k++){const d=k*41-(((pos%41)+41)%41)+1;if(d<14)continue;const y=hor+EYE*F/d;if(y>H)continue;c.strokeStyle=`hsla(${h},85%,60%,${Math.min(.22,40/d)})`;c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+  // walls (ray casting)
+  const zb=new Float32Array(cols);
+  for(let i=0;i<cols;i++){
+    const ang=yaw+Math.atan(((i+.5)-cols/2)*cw/F),r=ndRay(s,s.x,s.y,Math.cos(ang),Math.sin(ang)),perp=Math.max(4,r.d*Math.cos(ang-yaw));
+    zb[i]=perp;
+    const top=hor-(WH-EYE)*F/perp,bot=hor+EYE*F/perp,fog=1/(1+perp/520),x=i*cw;
+    if(r.kind===3){
+      const open=s.clear,pu=.6+.4*Math.sin(s.t*5);
+      c.fillStyle=open?`rgba(122,255,201,${.55*pu})`:"rgba(255,77,109,.35)";c.fillRect(x,top,cw+.5,bot-top);
+      c.fillStyle=open?"#7affc9":"#ff4d6d";c.fillRect(x,top,cw+.5,2);c.fillRect(x,bot-2,cw+.5,2);continue}
+    const L=(r.kind===2?30:20)*fog+4,stripe=((r.u%82)+82)%82<3;
+    c.fillStyle=`hsl(${h},${r.kind===2?60:50}%,${stripe?L+14:L}%)`;c.fillRect(x,top,cw+.5,bot-top);
+    c.fillStyle=`hsla(${h},95%,68%,${.85*fog+.1})`;c.fillRect(x,top,cw+.5,2);c.fillRect(x,bot-2,cw+.5,2)}
+  // helper: project a world point
+  const proj=(wx,wy)=>{const dx=wx-s.x,dy=wy-s.y,fw=dx*cy+dy*sy,rg=-dx*sy+dy*cy;return fw>6?{fw,sx:W/2+rg/fw*F}:null};
+  const vis=(sx,fw)=>{const i=Math.floor(sx/cw);return i<0||i>=cols||zb[i]>fw-3};
+  // danger zones lie on the floor
+  for(const z of s.zones){const p=proj(z.x,z.y);if(!p)continue;const k=1-z.t/z.dur,rx=z.r*F/p.fw,fy=hor+EYE*F/p.fw;
+    c.globalAlpha=.18+.3*k;c.fillStyle=z.col;c.beginPath();c.ellipse(p.sx,fy,rx,rx*.22,0,0,7);c.fill();c.globalAlpha=.9;c.strokeStyle=z.col;c.lineWidth=2;c.stroke();c.globalAlpha=1}
+  for(const t of s.sp){const p=proj(t.x,t.y);if(!p)continue;const k=t.t/t.dur,rx=(t.id==="boss"?60:22)*(.4+k)*F/p.fw,fy=hor+EYE*F/p.fw;
+    c.globalAlpha=.9-.4*k;c.strokeStyle=ND_EN[t.id].col;c.lineWidth=2;c.beginPath();c.ellipse(p.sx,fy,rx,rx*.22,0,0,7);c.stroke();c.globalAlpha=1}
+  // sprites, far to near
+  const sp=[];
+  for(const e of s.en){const p=proj(e.x,e.y);if(p)sp.push({k:0,o:e,fw:p.fw,sx:p.sx})}
+  for(const b of s.pb){const p=proj(b.x,b.y);if(p)sp.push({k:1,o:b,fw:p.fw,sx:p.sx})}
+  for(const b of s.eb){const p=proj(b.x,b.y);if(p)sp.push({k:2,o:b,fw:p.fw,sx:p.sx})}
+  for(const q of s.pk){const p=proj(q.x,q.y);if(p)sp.push({k:3,o:q,fw:p.fw,sx:p.sx})}
+  if(s.pil){const p=proj(s.pil.x,s.pil.y);if(p)sp.push({k:4,o:s.pil,fw:p.fw,sx:p.sx})}
+  for(let i=0;i<s.pt.length;i+=2){const q=s.pt[i],p=proj(q.x,q.y);if(p)sp.push({k:5,o:q,fw:p.fw,sx:p.sx})}
+  sp.sort((a,b)=>b.fw-a.fw);
+  for(const q of sp){
+    const fw=q.fw,sx=q.sx,k=F/fw,fy=hor+EYE*k;
+    if(sx<-200||sx>W+200)continue;
+    if(q.k===0){
+      const e=q.o,R=e.r*1.25*k,cyy=fy-e.r*1.3*k,col=e.fl>0?"#fff":e.col,x0=sx-R*1.4,x1=sx+R*1.4,runs=[];
+      let a=Math.max(0,Math.floor(x0/cw)),b=Math.min(cols-1,Math.floor(x1/cw)),st=-1;
+      for(let i=a;i<=b;i++){const v=zb[i]>fw-3;if(v&&st<0)st=i;if(!v&&st>=0){runs.push([st,i]);st=-1}}
+      if(st>=0)runs.push([st,b+1]);
+      for(const r of runs){
+        c.save();c.beginPath();c.rect(r[0]*cw,0,(r[1]-r[0])*cw,H);c.clip();
+        glowDot(c,sx,cyy,R*2.3,col,.34);
+        c.translate(sx,cyy);c.fillStyle="#120a26";c.strokeStyle=col;c.lineWidth=Math.max(1.5,R*.09);
+        const sides={grunt:6,mini:6,splitter:6,shooter:4,charger:3,spitter:8,bomber:0,summoner:5,turret:4,boss:8}[e.id];
+        if(sides)ndPoly(c,sides,R,e.t*(e.id==="turret"?.5:1.6));else{c.beginPath();c.arc(0,0,R,0,7)}
+        c.fill();c.save();c.globalAlpha=.3;c.fillStyle=col;c.fill();c.restore();c.stroke();
+        c.fillStyle=col;c.beginPath();c.arc(0,0,R*.28,0,7);c.fill();
+        // eyes so it feels like it faces you
+        c.fillStyle="#fff";c.fillRect(-R*.38,-R*.12,R*.2,R*.12);c.fillRect(R*.18,-R*.12,R*.2,R*.12);
+        c.restore()}
+      if(runs.length){
+        const warn=(e.id==="charger"&&e.mode===1)||(e.id==="boss"&&e.chg&&e.chg.t>0)||(e.id==="bomber"&&e.mode===1);
+        if(warn){c.fillStyle=Math.floor(s.t*14)%2?"#ff4d6d":"#ffd23f";c.font="800 "+Math.max(14,R*.8)+"px system-ui";c.textAlign="center";c.fillText("!",sx,cyy-R-8)}
+        if(e.mhp>4&&e.hp<e.mhp||e.id==="boss"){const w=Math.max(30,R*2);c.fillStyle="rgba(255,255,255,.25)";c.fillRect(sx-w/2,cyy-R-6,w,4);c.fillStyle=col;c.fillRect(sx-w/2,cyy-R-6,w*Math.max(0,e.hp/e.mhp),4)}}}
+    else if(!vis(sx,fw))continue;
+    else if(q.k===1){const b=q.o,y=hor+(EYE-16)*k;c.globalCompositeOperation="lighter";glowDot(c,sx,y,b.r*5*k,b.col,.7);c.fillStyle="#fff";c.beginPath();c.arc(sx,y,Math.max(1,b.r*.8*k),0,7);c.fill();c.globalCompositeOperation="source-over"}
+    else if(q.k===2){const b=q.o,y=hor+(EYE-14)*k;c.globalCompositeOperation="lighter";glowDot(c,sx,y,b.r*5.5*k,b.col,.8);c.fillStyle="#fff";c.beginPath();c.arc(sx,y,Math.max(1,b.r*.7*k),0,7);c.fill();c.globalCompositeOperation="source-over"}
+    else if(q.k===3){const o=q.o,y=fy-8*k;if(o.k==="bit"){glowDot(c,sx,y,10*k,"#ffd23f",.6);c.fillStyle="#ffe27a";c.fillRect(sx-3*k,y-3*k,6*k,6*k)}else{glowDot(c,sx,y,16*k,"#ff4d6d",.6);c.fillStyle="#ff4d6d";ndHeart(c,sx,y,7*k);c.fill()}}
+    else if(q.k===4){const o=q.o,y=hor+(EYE-12)*k;glowDot(c,sx,y,22*k,o.d.col,.55);c.fillStyle="#0e1630";c.strokeStyle=o.d.col;c.lineWidth=2;c.save();c.translate(sx,y);ndPoly(c,4,7*k,o.a*2);c.fill();c.stroke();c.restore()}
+    else{const o=q.o;c.globalCompositeOperation="lighter";c.globalAlpha=Math.max(0,o.l/o.m);c.fillStyle=o.c;const z=Math.max(1,o.s*k*.9);c.fillRect(sx-z/2,hor+(EYE-12)*k-z/2,z,z);c.globalAlpha=1;c.globalCompositeOperation="source-over"}}
+  // floating damage numbers
+  c.textAlign="center";c.textBaseline="middle";
+  for(const d of s.dn){const p=proj(d.x,d.y);if(!p)continue;const k=F/p.fw;c.globalAlpha=Math.min(1,d.t*2.5);c.font=(d.c?"800 ":"700 ")+Math.max(11,Math.min(34,(d.c?20:15)*k*1.6))+"px system-ui";c.fillStyle=d.heal?"#7affc9":d.c?"#ffe27a":"#fff";c.fillText(d.v,p.sx,hor+(EYE-30)*k-(.7-d.t)*30)}
+  c.globalAlpha=1;
+  // held weapon
+  {const bob=Math.sin(s.t*9)*(s.dash.t>0?0:2),rec=s.fireT>0?Math.min(6,s.fireT*14):0,gx=W/2+150,gy=H-28+bob+rec;
+   c.save();c.translate(gx,gy);const cc=ndInfo().cust.hull;c.fillStyle="#0e1630";c.strokeStyle=cc;c.lineWidth=2.5;c.beginPath();c.moveTo(-26,40);c.lineTo(-14,-30);c.lineTo(14,-30);c.lineTo(26,40);c.closePath();c.fill();c.save();c.globalAlpha=.25;c.fillStyle=cc;c.fill();c.restore();c.stroke();
+   c.fillStyle=ndBulletCol(s);c.fillRect(-6,-36,12,10);c.restore()}
+  // crosshair, lock-on
+  const lk=s.lock;
+  c.strokeStyle=lk?"#ffd23f":"rgba(255,255,255,.85)";c.lineWidth=2;c.beginPath();c.arc(W/2,hor,lk?13:8,0,7);c.moveTo(W/2-20,hor);c.lineTo(W/2-12,hor);c.moveTo(W/2+12,hor);c.lineTo(W/2+20,hor);c.moveTo(W/2,hor-20);c.lineTo(W/2,hor-12);c.moveTo(W/2,hor+12);c.lineTo(W/2,hor+20);c.stroke();
+  // vignette and flashes
+  const vg=c.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*1.05);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,10,.6)");c.fillStyle=vg;c.fillRect(0,0,W,H);
+  if(s.flash>0){c.fillStyle=`rgba(255,80,110,${Math.min(.35,s.flash*.55)})`;c.fillRect(0,0,W,H)}
+  c.restore();
+  ndDrawHUD(c,s);
+  // minimap
+  {const mx=W-176,my=62,mw=160,mh=Math.round(160*NDA.h/NDA.w),k=mw/NDA.w;
+   c.fillStyle="rgba(5,5,14,.65)";c.fillRect(mx,my,mw,mh);c.strokeStyle=`hsla(${h},90%,60%,.8)`;c.lineWidth=1.5;c.strokeRect(mx,my,mw,mh);
+   c.fillStyle=`hsla(${h},70%,50%,.4)`;for(const w of s.walls)c.fillRect(mx+(w.x-NDA.x)*k,my+(w.y-NDA.y)*k,w.w*k,w.h*k);
+   c.fillStyle=s.clear?"#7affc9":"#ff4d6d";c.fillRect(mx+(NDW/2-NDDOOR-NDA.x)*k,my-1,NDDOOR*2*k,3);
+   for(const e of s.en){c.fillStyle=e.id==="boss"?"#ff4fa3":"#ff7a7a";c.fillRect(mx+(e.x-NDA.x)*k-1.5,my+(e.y-NDA.y)*k-1.5,3,3)}
+   const px=mx+(s.x-NDA.x)*k,py=my+(s.y-NDA.y)*k;c.fillStyle="rgba(127,233,255,.18)";c.beginPath();c.moveTo(px,py);c.arc(px,py,34,yaw-.61,yaw+.61);c.closePath();c.fill();c.fillStyle="#7fe9ff";c.beginPath();c.arc(px,py,3,0,7);c.fill()}
+  ndDrawTail(s,c,h)}
+
+function ndDrawTail(s,c,h){
+  if(s.msgT>0&&s.msg){c.globalAlpha=Math.min(1,s.msgT*2);c.textAlign="center";c.textBaseline="middle";c.fillStyle="#fff";c.font="800 32px system-ui";c.shadowColor=`hsl(${h},90%,60%)`;c.shadowBlur=18;c.fillText(s.msg,NDW/2,NDH*.32);c.shadowBlur=0;c.globalAlpha=1}
+  if(s.fade>0){c.fillStyle=`rgba(0,0,0,${s.fade})`;c.fillRect(0,0,NDW,NDH)}
+  if(s.paused){c.fillStyle="rgba(0,0,10,.62)";c.fillRect(0,0,NDW,NDH);c.fillStyle="#fff";c.textAlign="center";c.font="800 40px system-ui";c.fillText("PAUSED",NDW/2,NDH/2-10);c.font="600 16px system-ui";c.fillStyle="#aab";c.fillText("Press P, Esc or tap Resume",NDW/2,NDH/2+26)}}
+
+/* ---------- soft glow pass (cheap bloom) ---------- */
+function ndBloom(cv,c){
+  if(S.acc&&S.acc.calm||ND.nobloom)return;
+  try{
+    if(!ND.bl){ND.bl=[document.createElement("canvas"),document.createElement("canvas")];ND.bl[0].width=192;ND.bl[0].height=108;ND.bl[1].width=64;ND.bl[1].height=36}
+    if(ND.fc%3===0||!ND.blOk){for(const b of ND.bl){const x=b.getContext("2d");x.imageSmoothingEnabled=true;x.globalCompositeOperation="copy";x.drawImage(cv,0,0,b.width,b.height)}ND.blOk=1}
+    c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation="lighter";c.imageSmoothingEnabled=true;
+    c.globalAlpha=.30;c.drawImage(ND.bl[0],0,0,cv.width,cv.height);c.globalAlpha=.22;c.drawImage(ND.bl[1],0,0,cv.width,cv.height);c.restore()}catch(_){}}
+
+/* ---------- leaderboard (local + online) ---------- */
+function ndScoreOf(progress,kills,bosses){return progress*1000+Math.min(999,kills*2+bosses*50)}
+function ndScoreLabel(sc){const p=Math.floor(sc/1000);return p>=ND_FLOORS*ND_RUN_ROOMS?"Victory":"Floor "+(Math.floor(p/ND_RUN_ROOMS)+1)+", room "+(p%ND_RUN_ROOMS+1)}
+async function ndRecords(){
   const nd=ndInfo();
-  const perks=ND_PERK.map(p=>{const lv=nd.perk[p.id]||0,max=p.cost.length,c=p.cost[lv];
-    return `<div class="card" style="display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;text-align:left">
-      <span><b>${p.n}</b> <span class="muted">${"●".repeat(lv)}${"○".repeat(max-lv)}</span><br><span class="muted">${p.d}</span></span>
-      ${lv>=max?'<span class="muted">Maxed</span>':`<button data-perk="${p.id}" ${S.shards<c?"disabled":""}>${c} ◆</button>`}</div>`}).join("");
-  const weps=Object.keys(ND_WEP).map(id=>{const w=ND_WEP[id],own=nd.wep[id],c=ND_WCOST[id];
-    return `<div class="card" style="display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;text-align:left;${nd.sel===id?"outline:2px solid #7fe9ff":""}">
-      <span><b>${w.n}</b><br><span class="muted">${w.d}</span></span>
-      ${own?`<button data-sel="${id}" ${nd.sel===id?"disabled":""}>${nd.sel===id?"Equipped":"Equip"}</button>`:`<button data-wbuy="${id}" ${S.shards<c?"disabled":""}>${c} ◆</button>`}</div>`}).join("");
-  ndShow(`<h2 style="margin:0">Forge</h2><p class="muted" style="margin:4px 0">You have <b>${S.shards} ◆</b>. Perks apply to every run.${msg?" <b>"+ndEsc(msg)+"</b>":""}</p>
-    <h3 style="margin:8px 0 4px">Perks</h3><div style="display:grid;gap:6px">${perks}</div>
-    <h3 style="margin:10px 0 4px">Weapons</h3><div style="display:grid;gap:6px">${weps}</div>
-    <div class="row" style="justify-content:center;margin-top:10px"><button class="pri" id="ndback">Back</button></div>`);
+  ndShow(`<h2 style="margin:0">Leaderboard</h2>
+    <p class="muted" style="margin:4px 0">Best: ${nd.best} rooms deep · ${nd.runs} runs · ${nd.wins} wins · ${nd.kills} kills</p>
+    <b>On this device</b>
+    <div style="text-align:left">${nd.lb.length?nd.lb.map((r,i)=>`<div class="row" style="justify-content:space-between"><span>${i+1}. <b>${r.sc!==undefined?r.sc:ndScoreOf(r.p||0,r.k,0)}</b> ${r.win?"Victory":"Floor "+r.f+", room "+(r.r+1)}</span><span class="muted">${r.k} kills · ${ND_WEP[r.w]?ND_WEP[r.w].n:""}</span></div>`).join(""):'<span class="muted">No runs yet.</span>'}</div>
+    <b style="display:block;margin-top:8px">Online</b><div id="ndlbon" class="muted" style="text-align:left">Loading…</div>
+    <div class="row" style="justify-content:center;margin-top:8px"><button class="pri" id="ndback">Back</button></div>`);
   $("#ndback").onclick=ndMenu;
-  $$("[data-perk]").forEach(b=>b.onclick=()=>{const p=ND_PERK.find(x=>x.id===b.dataset.perk),lv=nd.perk[p.id]||0,c=p.cost[lv];
-    if(c===undefined||S.shards<c)return;S.shards-=c;nd.perk[p.id]=lv+1;save();beep(700,.1,"triangle",.05,300);ndForge(p.n+" upgraded")});
-  $$("[data-wbuy]").forEach(b=>b.onclick=()=>{const id=b.dataset.wbuy,c=ND_WCOST[id];
-    if(S.shards<c||nd.wep[id])return;if(c>=1000&&!confirm("Buy "+ND_WEP[id].n+" for "+c+" shards?"))return;S.shards-=c;nd.wep[id]=1;nd.sel=id;save();beep(800,.15,"triangle",.05,400);ndForge(ND_WEP[id].n+" unlocked and equipped")});
-  $$("[data-sel]").forEach(b=>b.onclick=()=>{nd.sel=b.dataset.sel;save();ndForge()})}
+  const el=()=>document.getElementById("ndlbon");
+  if(!API){el()&&(el().textContent="The online board needs the server part and a signed-in account. It is off right now.");return}
+  try{const L=await recList("nd:run");if(el())el().innerHTML=L.length?'<ol style="margin:6px 0 0 18px">'+L.slice(0,15).map(r=>{const sc=GA_LBMAX-r.v;return`<li>${esc(r.name)}: <b>${sc}</b> <small>${ndScoreLabel(sc)}</small></li>`}).join("")+"</ol>":"Nobody yet. Be the first."}catch(e){if(el())el().textContent="Could not load the online board."}}
+
+/* ---------- forge: perks, ship, pilots ---------- */
+function ndForge(tab,msg){
+  const nd=ndInfo();
+  tab=(typeof tab==="string"&&["perks","ship","pilots"].includes(tab))?tab:(ND.ft||"perks");ND.ft=tab;
+  const tabs=`<div class="row" style="justify-content:center;gap:6px;margin:6px 0">${[["perks","Perks & weapons"],["ship","Ship"],["pilots","Pilots"]].map(([k,n])=>`<button data-ft="${k}" class="${tab===k?"pri":""}">${n}</button>`).join("")}</div>`;
+  let body="";
+  if(tab==="perks"){
+    const perks=ND_PERK.map(p=>{const lv=nd.perk[p.id]||0,max=p.cost.length,c=p.cost[lv];
+      return `<div class="card" style="display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;text-align:left"><span><b>${p.n}</b> <span class="muted">${"●".repeat(lv)}${"○".repeat(max-lv)}</span><br><span class="muted">${p.d}</span></span>${lv>=max?'<span class="muted">Maxed</span>':`<button data-perk="${p.id}" ${S.shards<c?"disabled":""}>${c} ◆</button>`}</div>`}).join("");
+    const weps=Object.keys(ND_WEP).map(id=>{const w=ND_WEP[id],own=nd.wep[id],c=ND_WCOST[id];
+      return `<div class="card" style="display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;text-align:left;${nd.sel===id?"outline:2px solid #7fe9ff":""}"><span><b>${w.n}</b><br><span class="muted">${w.d}</span></span>${own?`<button data-sel="${id}" ${nd.sel===id?"disabled":""}>${nd.sel===id?"Equipped":"Equip"}</button>`:`<button data-wbuy="${id}" ${S.shards<c?"disabled":""}>${c} ◆</button>`}</div>`}).join("");
+    body=`<h3 style="margin:8px 0 4px">Perks</h3><div style="display:grid;gap:6px">${perks}</div><h3 style="margin:10px 0 4px">Weapons</h3><div style="display:grid;gap:6px">${weps}</div>`}
+  else if(tab==="ship"){
+    const c=nd.cust,b=c.blast||0,sw=(k,col,cur,lbl)=>`<button data-${k}="${col}" title="${lbl||col}" style="width:34px;height:34px;padding:0;border-radius:50%;background:${col==="auto"?"linear-gradient(135deg,#7fe9ff,#ff7ad9)":col==="rainbow"?"conic-gradient(red,yellow,lime,cyan,blue,magenta,red)":col};border:3px solid ${cur===col?"#fff":"transparent"}"></button>`;
+    body=`<div style="display:flex;justify-content:center"><canvas id="ndpv" width="240" height="140" style="width:120px;height:70px"></canvas></div>
+      <h3 style="margin:8px 0 4px">Attack colour</h3><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center">${sw("bc","auto",c.bullet,"Weapon default")}${ND_PAL.map(x=>sw("bc",x,c.bullet)).join("")}${c.rb?sw("bc","rainbow",c.bullet,"Rainbow"):`<button data-rbuy="1" ${S.shards<ND_RAINBOW_COST?"disabled":""}>Rainbow ${ND_RAINBOW_COST} ◆</button>`}</div>
+      <h3 style="margin:8px 0 4px">Ship colour</h3><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center">${ND_PAL.map(x=>sw("hc",x,c.hull)).join("")}</div>
+      <h3 style="margin:8px 0 4px">Hull</h3><div class="row" style="gap:6px;justify-content:center">${ND_SHAPES.map(([k,n])=>`<button data-sh="${k}" class="${c.shape===k?"pri":""}">${n}</button>`).join("")}</div>
+      <h3 style="margin:8px 0 4px">Blast strength</h3>
+      <input id="ndblast" type="range" min="-2" max="2" step="1" value="${b}" style="width:min(320px,90%)" aria-label="Blast strength">
+      <div id="ndbtxt" class="muted"></div>`}
+  else{
+    const rows=ND_PILOT.map(d=>{const lv=nd.pl[d.id]||0,eq=nd.pilot===d.id,up=lv>0&&lv<ND_PIL_MAX?ndPilCost(d,lv):0;
+      return `<div class="card" style="display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;text-align:left;${eq?"outline:2px solid "+d.col:""}">
+        <span><b style="color:${d.col}">${d.n}</b> <span class="muted">${d.role}${lv?" · level "+lv+"/"+ND_PIL_MAX:""}</span><br><span class="muted">${ndEsc(d.d)}</span></span>
+        <span style="display:flex;flex-direction:column;gap:4px">${lv?`<button data-pe="${d.id}" ${eq?"disabled":""}>${eq?"Flying":"Fly with"}</button>${lv<ND_PIL_MAX?`<button data-pu="${d.id}" ${S.shards<up?"disabled":""}>Upgrade ${up} ◆</button>`:'<span class="muted">Max level</span>'}`:`<button data-pb="${d.id}" ${S.shards<d.cost?"disabled":""}>${d.cost} ◆</button>`}</span></div>`}).join("");
+    body=`<p class="muted" style="margin:4px 0">A pilot flies beside you every run. Higher prices mean a stronger pilot, and each pilot can be upgraded to level ${ND_PIL_MAX}.</p><div style="display:grid;gap:6px">${rows}</div>`}
+  ndShow(`<h2 style="margin:0">Forge</h2><p class="muted" style="margin:4px 0">You have <b>${S.shards} ◆</b>.${msg?" <b>"+ndEsc(msg)+"</b>":""}</p>${tabs}${body}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" id="ndback">Back</button></div>`);
+  $("#ndback").onclick=ndMenu;
+  $$("[data-ft]").forEach(b=>b.onclick=()=>ndForge(b.dataset.ft));
+  const pay=(c,fn,m)=>{if(S.shards<c)return;if(c>=2000&&!confirm("Spend "+c+" shards?"))return;S.shards-=c;fn();save();beep(760,.12,"triangle",.05,300);ndForge(tab,m)};
+  $$("[data-perk]").forEach(b=>b.onclick=()=>{const p=ND_PERK.find(x=>x.id===b.dataset.perk),lv=nd.perk[p.id]||0;if(p.cost[lv]!==undefined)pay(p.cost[lv],()=>{nd.perk[p.id]=lv+1},p.n+" upgraded")});
+  $$("[data-wbuy]").forEach(b=>b.onclick=()=>{const id=b.dataset.wbuy;if(!nd.wep[id])pay(ND_WCOST[id],()=>{nd.wep[id]=1;nd.sel=id},ND_WEP[id].n+" unlocked and equipped")});
+  $$("[data-sel]").forEach(b=>b.onclick=()=>{nd.sel=b.dataset.sel;save();ndForge(tab)});
+  $$("[data-bc]").forEach(b=>b.onclick=()=>{nd.cust.bullet=b.dataset.bc;save();ndForge(tab)});
+  $$("[data-hc]").forEach(b=>b.onclick=()=>{nd.cust.hull=b.dataset.hc;save();ndForge(tab)});
+  $$("[data-sh]").forEach(b=>b.onclick=()=>{nd.cust.shape=b.dataset.sh;save();ndForge(tab)});
+  $$("[data-rbuy]").forEach(b=>b.onclick=()=>pay(ND_RAINBOW_COST,()=>{nd.cust.rb=1;nd.cust.bullet="rainbow"},"Rainbow unlocked"));
+  $$("[data-pb]").forEach(b=>b.onclick=()=>{const d=ND_PILOT.find(x=>x.id===b.dataset.pb);if(d&&!nd.pl[d.id])pay(d.cost,()=>{nd.pl[d.id]=1;nd.pilot=d.id},d.n+" joined you")});
+  $$("[data-pu]").forEach(b=>b.onclick=()=>{const d=ND_PILOT.find(x=>x.id===b.dataset.pu),lv=nd.pl[d.id]||0;if(d&&lv&&lv<ND_PIL_MAX)pay(ndPilCost(d,lv),()=>{nd.pl[d.id]=lv+1},d.n+" level "+(lv+1))});
+  $$("[data-pe]").forEach(b=>b.onclick=()=>{nd.pilot=b.dataset.pe;save();ndForge(tab)});
+  if(tab==="ship"){
+    const bl=$("#ndblast"),tx=$("#ndbtxt"),show=()=>{const v=+bl.value;tx.textContent=["Feather: damage x"+(1+.18*v).toFixed(2)+", fire rate x"+(1-.12*v).toFixed(2),"Light: damage x"+(1+.18*v).toFixed(2)+", fire rate x"+(1-.12*v).toFixed(2),"Balanced: damage x1.00, fire rate x1.00","Heavy: damage x"+(1+.18*v).toFixed(2)+", fire rate x"+(1-.12*v).toFixed(2)+", bigger shots","Cannon: damage x"+(1+.18*v).toFixed(2)+", fire rate x"+(1-.12*v).toFixed(2)+", bigger shots"][v+2]};
+    show();bl.oninput=()=>{nd.cust.blast=+bl.value;show();ndPreview()};bl.onchange=()=>save();ndPreview()}}
+
+function ndPreview(){
+  const cv=$("#ndpv");if(!cv)return;const c=cv.getContext("2d"),nd=ndInfo(),cu=nd.cust;
+  c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,120,70);
+  c.fillStyle="#08081a";c.fillRect(0,0,120,70);
+  const s={t:performance.now()/1000,wep:nd.sel},bc=ndBulletCol(s),b=cu.blast||0;
+  c.save();c.translate(40,35);ndShipShape(c,cu.shape,cu.hull,1.5);c.restore();
+  c.globalCompositeOperation="lighter";
+  for(let i=0;i<3;i++){const x=66+i*18,r=3*(1+.15*b);const g=c.createRadialGradient(x,35,0,x,35,r*3);g.addColorStop(0,bc);g.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=g;c.beginPath();c.arc(x,35,r*3,0,7);c.fill()}
+  c.globalCompositeOperation="source-over"}
 
 function ndStartRun(){
   ndShow("");ND.s=ndNew();ND.acc=0;ND.keys={};ND.stick=null;ndBtns(true);
@@ -5183,17 +5483,23 @@ function ndEnd(s,win,quit){
   const earn=Math.round(progress*8+s.bossKills*60+Math.floor(s.bits/4)+(win?250:0));
   S.shards+=earn;nd.runs++;nd.kills+=s.kills;if(win)nd.wins++;
   const newBest=progress>nd.best;if(newBest)nd.best=progress;
-  nd.lb.push({win:!!win,f:s.floor,r:s.room,k:s.kills,w:s.wep,p:progress});nd.lb.sort((a,b)=>b.p-a.p||b.k-a.k);nd.lb=nd.lb.slice(0,8);
-  save();beep(win?880:130,.6,win?"triangle":"sawtooth",.07,win?400:-60);
+  const lbs=ndScoreOf(progress,s.kills,s.bossKills);
+  nd.lb.push({win:!!win,f:s.floor,r:s.room,k:s.kills,w:s.wep,p:progress,sc:lbs});nd.lb.sort((a,b)=>(b.sc||0)-(a.sc||0));nd.lb=nd.lb.slice(0,8);
+  save();if(!quit&&lbs>0)recSubmit("nd:run",GA_LBMAX-lbs).catch(()=>{});
+  beep(win?880:130,.6,win?"triangle":"sawtooth",.07,win?400:-60);
   setTimeout(()=>{if(ND.s!==s)return;
     ndShow(`<h2 style="margin:0">${win?"You beat the Overmind!":quit?"Run abandoned":"You were defeated"}</h2>
       <p class="muted" style="margin:6px 0">Reached floor ${s.floor}, room ${s.room+1} · ${s.kills} kills · ${s.got.length} upgrades · ${s.bossKills} bosses${newBest?" · <b>New best!</b>":""}</p>
       <p style="margin:6px 0">Earned <b style="color:#ffd23f">${earn} ◆</b> shards</p>
       <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="pri" id="ndagain">Run again</button><button id="ndforge">Forge</button><button id="ndmenu">Menu</button></div>`);
-    $("#ndagain").onclick=ndStartRun;$("#ndforge").onclick=ndForge;$("#ndmenu").onclick=ndMenu},win?400:quit?0:900)}
+    $("#ndagain").onclick=ndStartRun;$("#ndforge").onclick=()=>ndForge();$("#ndmenu").onclick=ndMenu},win?400:quit?0:900)}
 
 /* ---------- screen, loop and input ---------- */
-function ndFit(){const cv=$("#ndcv");if(!cv)return;const sc=Math.max(1,Math.min(3,Math.ceil((cv.clientWidth||960)*(window.devicePixelRatio||1)/960-.15)));if(cv.width!==NDW*sc){cv.width=NDW*sc;cv.height=NDH*sc}ND.sc=sc}
+function ndFit(){
+  const cv=$("#ndcv");if(!cv)return;
+  // always at least 2x (supersampled, so edges stay smooth even on 1x screens); the governor drops this if the device struggles
+  const want=Math.ceil((cv.clientWidth||960)*(window.devicePixelRatio||1)/960-.05),sc=Math.max(Math.min(2,ND.cap),Math.min(ND.cap,want));
+  if(cv.width!==NDW*sc){cv.width=NDW*sc;cv.height=NDH*sc}ND.sc=sc}
 function ndLoop(ts){
   ND.raf=0;
   if(screen!=="depths"){if(ND.s&&ND.s.state==="play"&&!ND.s.paused)ndPause(true);return}
@@ -5201,32 +5507,60 @@ function ndLoop(ts){
   const dt=Math.min(.1,Math.max(0,(ts-(ND.last||ts))/1000));ND.last=ts;
   const s=ND.s,cv=$("#ndcv");if(!cv)return;
   if(s&&!s.paused&&!document.hidden){ND.acc+=dt;let n=0;while(ND.acc>=1/120&&n++<30){ndStep(s,1/120);ND.acc-=1/120}if(n>=30)ND.acc=0}
-  ndFit();const c=cv.getContext("2d");c.setTransform(ND.sc,0,0,ND.sc,0,0);
-  if(s)ndDraw(s,c);else ndDrawIdle(c,ts/1000)}
+  const t0=performance.now();
+  ndFit();const c=cv.getContext("2d");c.setTransform(ND.sc,0,0,ND.sc,0,0);c.imageSmoothingQuality="high";
+  if(s)ndDraw(s,c);else ndDrawIdle(c,ts/1000);
+  ndBloom(cv,c);
+  // quality governor: if drawing is consistently slow, step the resolution down
+  ND.ft2=ND.ft2*.94+(performance.now()-t0)*.06;ND.fc++;
+  if(ND.fc>120&&ND.ft2>11){if(ND.cap>1){ND.cap--;ND.blOk=0}else ND.nobloom=true;ND.ft2=0;ND.fc=0}}
 
+function ndToggleView(){
+  const nd=ndInfo();nd.fp=!nd.fp;save();ND.stick=null;ND.look=null;ND.yawD=0;
+  if(!nd.fp&&document.pointerLockElement)try{document.exitPointerLock()}catch(_){}
+  afSync();toast(nd.fp?"First-person: turn with the mouse (click to capture), Q/E or the right side of the screen":"Top-down view");
+  const m=$("#ndviewm");if(m)m.textContent="View: "+(nd.fp?"First-person":"Top-down")}
+function ndPt(cv,e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*NDW,y:(e.clientY-r.top)/r.height*NDH}}
 function renderDepths(){
   const box=$("#ndbox");if(!box)return;
   if(!$("#ndcv")){
     box.innerHTML=`<div style="position:relative;max-width:960px;margin:0 auto"><canvas id="ndcv" width="960" height="540" tabindex="0" aria-label="Neon Depths" style="width:100%;border-radius:16px;display:block;touch-action:none;background:#05050c;cursor:crosshair"></canvas>
       <div id="ndov" class="ov" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,3,12,.78);border-radius:16px;text-align:center" hidden></div>
-      <div style="position:absolute;right:10px;bottom:10px;display:flex;gap:8px"><button id="nddash" hidden>Dash</button><button id="ndpause" hidden>Pause</button></div></div>`;
+      <div style="position:absolute;right:10px;bottom:10px;display:flex;gap:8px"><button id="ndfire" hidden>Fire (hold)</button><button id="ndview"></button><button id="ndauto"></button><button id="nddash" hidden>Dash</button><button id="ndpause" hidden>Pause</button></div></div>`;
     const cv=$("#ndcv");
     const pos=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX,y:e.clientY}};
-    cv.addEventListener("pointerdown",e=>{const s=ND.s;if(!s||s.state!=="play"||s.paused)return;e.preventDefault();ND.stick={ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-    cv.addEventListener("pointermove",e=>{if(ND.stick&&ND.stick.id===e.pointerId){ND.stick.x=e.clientX;ND.stick.y=e.clientY}});
-    const up=e=>{if(ND.stick&&ND.stick.id===e.pointerId)ND.stick=null};
+    cv.addEventListener("pointerdown",e=>{const s=ND.s;if(!s||s.state!=="play"||s.paused)return;e.preventDefault();
+      if(ndFP()){
+        if(e.pointerType==="mouse"){if(e.button===0){if(S.manual)ND.fireM=true;ND.look={id:e.pointerId,x:e.clientX};try{cv.requestPointerLock()}catch(_){}try{cv.setPointerCapture(e.pointerId)}catch(_){}}return}
+        const r=cv.getBoundingClientRect();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+        if(e.clientX>r.left+r.width/2){ND.look={id:e.pointerId,x:e.clientX}}else ND.stick={ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId};
+        return}
+      if(S.manual&&e.pointerType==="mouse"&&e.button===0){ND.fireM=true;ND.mouseOn=true;ND.mouse=ndPt(cv,e);try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
+      if(e.pointerType!=="mouse")ND.mouseOn=false;
+      ND.stick={ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+    cv.addEventListener("pointermove",e=>{
+      if(e.pointerType==="mouse"&&!ndFP()){ND.mouseOn=true;ND.mouse=ndPt(cv,e)}
+      if(ND.stick&&ND.stick.id===e.pointerId){ND.stick.x=e.clientX;ND.stick.y=e.clientY}
+      if(ND.look&&ND.look.id===e.pointerId&&document.pointerLockElement!==cv){ND.yawD+=(e.clientX-ND.look.x)*(e.pointerType==="mouse"?.006:.008);ND.look.x=e.clientX}});
+    const up=e=>{if(e.pointerType==="mouse")ND.fireM=false;if(ND.stick&&ND.stick.id===e.pointerId)ND.stick=null;if(ND.look&&ND.look.id===e.pointerId)ND.look=null};
+    document.addEventListener("mousemove",e=>{if(document.pointerLockElement===cv&&ND.s&&ndFP()&&ND.s.state==="play"&&!ND.s.paused)ND.yawD+=e.movementX*.0026});
+    document.addEventListener("pointerlockchange",()=>{if(!document.pointerLockElement&&ND.s&&ND.s.state==="play"&&!ND.s.paused&&screen==="depths")ndPause(true)});
     cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
     cv.addEventListener("contextmenu",e=>{e.preventDefault();ND.dashq=true});
     $("#nddash").addEventListener("pointerdown",e=>{e.preventDefault();ND.dashq=true});
-    $("#ndpause").onclick=()=>ndPause();
+    $("#ndpause").onclick=()=>ndPause();$("#ndauto").onclick=afToggle;$("#ndview").onclick=ndToggleView;
+    const nf=$("#ndfire");nf.addEventListener("pointerdown",e=>{e.preventDefault();ND.fireB=true;try{nf.setPointerCapture(e.pointerId)}catch(_){}});
+    for(const ev of ["pointerup","pointercancel","pointerleave"])nf.addEventListener(ev,()=>{ND.fireB=false});
     ndMenu()}
-  ND.last=0;ND.acc=0;
+  ND.last=0;ND.acc=0;afSync();
   if(!ND.raf)ND.raf=requestAnimationFrame(ndLoop)}
 
 addEventListener("keydown",e=>{
   if(screen!=="depths")return;if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   const k=e.key.toLowerCase();
   if(ND.ui&&(k==="1"||k==="2"||k==="3")&&ND.pickFn&&ND.ui==="card"){ND.pickFn(+k-1);e.preventDefault();return}
+  if(k==="t"){afToggle();return}
+  if(k==="v"){ndToggleView();return}
   if(k==="p"||k==="escape"){ndPause();e.preventDefault();return}
   if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
   ND.keys[k]=true});
@@ -5235,23 +5569,27 @@ addEventListener("blur",()=>{ND.keys={};ND.stick=null;if(ND.s&&ND.s.state==="pla
 
 function renderGalaxy(){
   const box=$("#gabox");
-  if(!$("#gacv")){box.innerHTML=`<div style="position:relative;max-width:960px;margin:0 auto"><canvas id="gacv" width="960" height="540" tabindex="0" aria-label="Galaxy Attack" style="width:100%;border-radius:16px;display:block;touch-action:none;background:#05050c;cursor:crosshair"></canvas><div id="gaov" class="ov" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,3,12,.72);border-radius:16px;text-align:center" hidden></div><div style="position:absolute;right:10px;bottom:10px;display:flex;gap:8px"><button id="gabomb" hidden>Bomb</button><button id="gapause" hidden>Pause</button></div></div><div id="gahangar" style="max-width:960px;margin:12px auto 0"></div><div id="gabuddies" style="max-width:960px;margin:12px auto 0"></div>`;
+  if(!$("#gacv")){box.innerHTML=`<div style="position:relative;max-width:960px;margin:0 auto"><canvas id="gacv" width="960" height="540" tabindex="0" aria-label="Galaxy Attack" style="width:100%;border-radius:16px;display:block;touch-action:none;background:#05050c;cursor:crosshair"></canvas><div id="gaov" class="ov" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,3,12,.72);border-radius:16px;text-align:center" hidden></div><div style="position:absolute;right:10px;bottom:10px;display:flex;gap:8px"><button id="gafire" hidden>Fire (hold)</button><button id="gaauto"></button><button id="gabomb" hidden>Bomb</button><button id="gapause" hidden>Pause</button></div></div><div id="gahangar" style="max-width:960px;margin:12px auto 0"></div><div id="gabuddies" style="max-width:960px;margin:12px auto 0"></div>`;
     const cv=$("#gacv"),mv=e=>{const s=GA.s;if(!s||s.state!=="play"||s.paused)return;const r=cv.getBoundingClientRect();s.tx=(e.clientX-r.left)/r.width*GAW;s.ty=(e.clientY-r.top)/r.height*GAH-(e.pointerType==="touch"?56:0)};
     cv.addEventListener("pointerdown",e=>{e.preventDefault();GA.down=true;mv(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
     cv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||GA.down)mv(e)});
     cv.addEventListener("pointerup",()=>{GA.down=false});cv.addEventListener("pointercancel",()=>{GA.down=false});
-    $("#gabomb").onclick=()=>{if(GA.s)gaBomb(GA.s)};$("#gapause").onclick=()=>gaPause();
+    $("#gabomb").onclick=()=>{if(GA.s)gaBomb(GA.s)};$("#gapause").onclick=()=>gaPause();$("#gaauto").onclick=afToggle;
+    const gf=$("#gafire");gf.addEventListener("pointerdown",e=>{e.preventDefault();GA.fireBtn=true;try{gf.setPointerCapture(e.pointerId)}catch(_){}});
+    for(const ev of ["pointerup","pointercancel","pointerleave"])gf.addEventListener(ev,()=>{GA.fireBtn=false});
     addEventListener("resize",gaFit)}
-  gaFit();gaHangar();gaBuddies();if(!GA.s||GA.s.over)gaMenu();else if(GA.s.paused)gaPause(true);
+  gaFit();afSync();gaHangar();gaBuddies();if(!GA.s||GA.s.over)gaMenu();else if(GA.s.paused)gaPause(true);
   if(!GA.raf){GA.last=0;GA.raf=requestAnimationFrame(gaLoop)}}
 addEventListener("keydown",e=>{
   if(screen!=="galaxy")return;if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase(),K=GA.keys;
   if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(k))e.preventDefault();
   if(k==="arrowleft"||k==="a")K.left=1;else if(k==="arrowright"||k==="d")K.right=1;else if(k==="arrowup"||k==="w")K.up=1;else if(k==="arrowdown"||k==="s")K.down=1;
   else if(k===" "||k==="b"){if(GA.s&&GA.s.state==="play"&&!GA.s.paused)gaBomb(GA.s);else{const g=$("#gago")||$("#gaag");if(g&&!$("#gaov").hidden)g.click()}}
+  else if(k==="j"||k==="z"||k==="k"||k==="shift")K.fire=1;
+  else if(k==="t")afToggle();
   else if(k==="p"||k==="escape")gaPause();
   else if(k==="enter"){const g=$("#gago")||$("#gaag")||$("#gares");if(g&&!$("#gaov").hidden)g.click()}});
-addEventListener("keyup",e=>{const k=e.key.toLowerCase(),K=GA.keys;if(k==="arrowleft"||k==="a")K.left=0;else if(k==="arrowright"||k==="d")K.right=0;else if(k==="arrowup"||k==="w")K.up=0;else if(k==="arrowdown"||k==="s")K.down=0});
+addEventListener("keyup",e=>{const k=e.key.toLowerCase(),K=GA.keys;if(k==="arrowleft"||k==="a")K.left=0;else if(k==="arrowright"||k==="d")K.right=0;else if(k==="arrowup"||k==="w")K.up=0;else if(k==="arrowdown"||k==="s")K.down=0;else if(k==="j"||k==="z"||k==="k"||k==="shift")K.fire=0});
 addEventListener("blur",()=>{if(GA.s&&GA.s.state==="play"&&!GA.s.paused&&screen==="galaxy")gaPause(true)});
 const BR={};
 function brStart(){BR.over=false;BR.i=0;BR.lives=3;BR.t0=Date.now();BR.got=0;brPlay()}
