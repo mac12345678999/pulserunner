@@ -288,3 +288,25 @@ POLISH + BUG SWEEP
 - Header is more compact on phones.
 - Galaxy Attack menu no longer overflows onto the Hangar on small screens.
 - Random-click fuzz test (350 clicks x 6 setups incl. corrupt/garbage/old saves, 320px wide) found no errors.
+
+HIGHER DEFINITION
+- Sunset background now renders at 960x540 (was 480x270).
+- Galaxy Attack renders up to 3x pixels on sharp screens (was 2x).
+- Skin/egg/wheel/car/chest preview canvases render at the screen's pixel density instead of being stretched.
+- Main runner view was already up to 3x; unchanged.
+
+GALAXY ATTACK VISUAL UPGRADE
+- Ringed planet in the background, vignette, shaded enemy bodies with inner panel lines and engine trails, glowing bullet trails, ship hull highlight, glass cockpit and blinking wing lights.
+
+NEON DEPTHS (new game mode, ~890 lines)
+- Top-down roguelite: 5 floors x 5 rooms (fights, a shop or rest stop, and a boss), 8 enemy types, 5 bosses with telegraphed patterns.
+- 4 weapons (Pulse Blaster, Scatter Gun, Rail Lance, Arc Coil), 21 upgrades in 3 rarities, dash with i-frames, auto-aim.
+- Forge: permanent perks and weapon unlocks bought with shards. Local records only (no server changes).
+- Controls: WASD/arrows or drag, Space/Shift dash, P/Esc pause, gamepad supported.
+
+BUG SWEEP (round 2)
+- Fixed: boss-intro toast could throw after leaving a level quickly.
+- Fixed: Lane Rush garage crashed because its car canvases shared the data-cp attribute with custom-level Play buttons.
+- Fixed: sound-preview buttons (Customize) and Story level buttons shared data-sp, so one screen's handler overwrote the other's.
+- Neon Depths: point-blank enemies could not be hit, pillars could trap enemies, turrets/ranged stragglers could stall a room. All fixed.
+- Fuzz test: random clicks, keys, mouse drags and touch across all screens at 6 screen sizes, no errors; no game loops left running on the home screen.
