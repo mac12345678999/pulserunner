@@ -323,3 +323,50 @@ NEON DEPTHS UPDATE: PILOTS, SHIP CUSTOMIZING, FIRST-PERSON, HD, LEADERBOARD
 - First-person view: View button or V. Real raycast 3D room; WASD relative to where you look, mouse look (click to capture), Q/E or arrows to turn, touch: left half moves, right half looks. Auto-fire shoots what is in front of you.
 - HD: canvas always renders at 2x or more (supersampled) with a soft glow pass; a quality governor lowers it automatically on slow devices.
 - Leaderboard: local top runs plus online board ("nd:run"). _worker.js was updated to accept the new "nd" board kind, so re-upload it if you use the KV features.
+
+DEMON MODE, PULSE BEAT, POWERUP NERF, EASIER FIRST-PERSON, LESS LAG
+-------------------------------------------------------------------
+DEMON MODE (home screen, top of the Play group, and a bar on the Levels screen)
+- One switch makes every game harder and pay more. It turns Easy mode off (and Easy turns it off).
+- The 39 main levels run faster: 1.0 to 1.3 times speed. Every speed was checked with the built-in
+  level solver, and each level uses the highest speed (1.3, 1.2, 1.1 or 1.0) the solver could clear.
+  L16 and L24 stay at 1.0 because the solver could not clear them faster.
+  Assist hitboxes and Practice are off. Rewards are x3, the first Demon clear of a level pays +300.
+  Fewest-click records and ghosts stay on normal speed.
+- Story, Adventure, Speedruns: assist hitboxes and practice off.
+- Endless Surge: 1 life instead of 3, stages start harder (solver-checked), x2 shards.
+- Lane Rush: 20% faster, x2 shards, no ranked weekly run, no best-distance or car unlocks.
+- Galaxy Attack: enemies have 60% more health (bosses 50%), fire faster, half the drops, 2 lives, x2 shards.
+- Neon Depths: enemies have 50% more health, hits do 50% more damage, x2 shards.
+- Galaxy and Depths Demon runs are not sent to the online boards.
+- Not covered: Cube Quest, Time Trials, Daily, Clicker, Gamble, Arcade.
+
+PULSE BEAT (new game, Play group)
+- Four-lane rhythm game. Keys D F J K or arrow keys, or tap the lanes. Perfect and Good timing,
+  combo multiplier up to x4, health bar, tempo ramps up. Demon: 150 BPM, faster fall, tighter timing.
+
+POWERUPS NERFED
+- Galaxy: drop chance 12% -> 7%, shield lasts 4s (was 8s), bombs max 2 (was 3) and do less damage,
+  max 4 lives, bomb refill every 4 waves.
+- Depths upgrades: smaller bonuses (damage, fire rate, crits, Fat Rounds, Overdrive, Glass Cannon,
+  Phase Dash) and lower stack limits (Double Barrel 2, Piercing 3, Orbit 3, Volatile 2, Nova 1).
+
+FIRST-PERSON (Depths) EASIER
+- Gentle turn assist toward the nearest enemy when you are not turning, wider auto-aim cone,
+  easier manual aim, enemy shots 20% slower, longer invulnerability after a hit.
+
+LESS LAG
+- Glow sprites are cached, Depths and Galaxy lower their own resolution and bloom when frames get slow,
+  Graphics: Auto/Low switch. Tested only in headless software rendering, not on real devices.
+
+LOOK AND FEEL POLISH
+- New home hero banner with quick buttons, glass-style header that stays at the top, softer cards,
+  lifted menu tiles on hover, a red Demon Mode tile under Play, tidier phone layout.
+
+ARCADE: SAVE FOR OFFLINE
+- Each arcade game has Save offline: the page copies the game's HTML, styles, scripts and images into this
+  device (IndexedDB) and plays them without wifi. It only works for sites that allow other pages to read
+  them (CORS); otherwise you get a message. Add a game file lets you add a downloaded .html game.
+- Offline copies run in a sandbox without access to Pulse Runner's own data. Some games cannot save progress there.
+- Pulse Runner itself works offline after one visit (service worker, cache v4).
+- Arcade top card: "Save all games offline" (saves every linked game in one go) and "Install Pulse Runner (works offline)".

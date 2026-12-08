@@ -1,0 +1,372 @@
+Pulse Runner on Cloudflare Pages (with online accounts)
+
+1. In the Cloudflare dashboard go to Storage & Databases > KV and create a namespace called pulserunner.
+2. Go to Workers & Pages > Create > Pages > Upload assets. Upload this folder (index.html and _worker.js).
+3. Open the new Pages project > Settings > Bindings (or Functions) > add a KV namespace binding.
+   Variable name must be exactly: PR_KV   Namespace: pulserunner
+4. Deploy again (upload the folder once more) so the binding takes effect.
+5. Open your site, go to Profile. You should see Log in / Create account.
+
+Without the binding or _worker.js the game still works, but accounts stay on this device only.
+Cloudflare's dashboard changes sometimes, so check their Pages and KV docs if a menu has moved.
+
+New in this version: real-player leaderboards (Time Trials, Speedruns, Cube Quest) use the same KV
+namespace and need no extra setup. Ghosts you race come from the #1 real player; if nobody has posted yet,
+the bot record is used. Times are submitted by the browser, so a determined cheater could fake one.
+
+Trading: uses the same KV namespace, no extra setup. Offers are held on the server until accepted or cancelled.
+Inventories and shards live in each player's browser save, so a player who edits their own save can still cheat.
+
+Player profiles and search: public /api/player and /api/players routes read the leaderboard entry each account syncs.
+Shown stats (shards, progress) are reported by each player's own game, so treat them as unverified.
+
+New leaderboards (shards, items, messages, secrets, tower, quest, story, clicker) read the same synced profile data.
+These numbers are reported by each player's own browser, so they can be faked.
+
+Weekly Lane Rush: the server hands out the track (seed) and replays every submitted run to verify it, so times
+cannot be typed in. The week ends Sunday 23:59 Tokyo time; the winner gets shards equal to their metres,
+claimed automatically the next time they open Lane Rush (within 3 weeks). Needs the same KV namespace.
+
+Redeem codes: the account named "mac" can create codes (shards and/or items, max uses, optional expiry) from the Codes screen.
+Everyone else can redeem each code once. Codes are checked on the server. Register the "mac" account on your live site first.
+
+Admin account: the server treats the name "mac" with the password "canada" as the admin. A wrong password gets a warning,
+a second wrong attempt bans that IP address from signing in or registering for 5 minutes. Nobody else can take the name "mac".
+
+FRIENDS AND FOLLOWING
+- Menu > Friends (needs the online version and an account).
+- Follow: one-way, no approval. Friend: needs the other player to accept (if they already asked you, adding them makes you friends at once).
+- Limits: 300 following, 100 friends, 50 pending requests; 80 actions per 10 minutes.
+- Profiles show followers / following / friends counts plus Follow and Add friend buttons.
+- "Active ... ago" is the player's last stats sync, not live presence (avoids heavy KV writes).
+- Stored in KV keys rl:<name> and rf:<name>.
+
+GLOBAL MESSAGE POP-UPS (BROADCASTS)
+- In Global chat, the "📢 1000" button next to the message box turns on Broadcast. Sending then costs 1000 shards and the message pops up as a banner at the top of every screen for everyone who has the game open. Normal Global chat messages stay free and do not pop up.
+- Only broadcasts under 30 seconds old pop up (no replay on reconnect). Players can switch pop-ups off with the checkbox in the Chat sidebar.
+- Note: chat runs through the public relay and shards are stored on each player's device, so a modified client could skip the payment.
+
+DAILY GOALS + STREAK
+- The Challenges screen now draws 3 daily goals from 10 (adds Lane Rush runs/distance, Cube Quest clears, chat messages). Claiming at least one goal a day keeps a streak: +10 shards per streak day (max 200), plus 250 on every 7th day.
+
+SEASON PASS (free)
+- Menu > Season Pass. 20 tiers per calendar month, 120 XP each. XP comes from level wins, Lane Rush runs, Cube Quest clears, tower/story wins and daily goals. Tiers give shards, and every 5th tier unlocks a cosmetic you don't own yet (300 shards if you own them all). Nothing is random.
+
+BADGES
+- 16 badges, earned once and kept. They show on your profile (stored in the board entry field "bd").
+
+LEVEL SHARING
+- Play > My levels: "Share" copies a code (PRL1-...). Paste a code into the Import box to add the level to your list. Codes are validated before they are added.
+
+FRIEND CHALLENGES AND GHOST RACES
+- Friends > Challenge sends a level challenge as a DM. After a Lane Rush run, "Challenge a friend" sends the same course (seed) and your distance; the friend's result is replied back automatically.
+- Friends > Race ghost replays a friend's best run on a level as the gray cube. The server now stores each player's own best ghost (KV keys pg:<board>:<name>); only runs recorded after this update exist.
+
+MODERATION
+- Players: Report button on profiles and a flag next to chat messages. Reports go to the admin account.
+- Admin (account "mac"): Admin screen > Moderation lists reports with Mute 1h / Ban 24h / Dismiss / Delete level, shows active mutes and bans, and has a manual mute/ban/disband form.
+- Bans are enforced by the server (login and all account features). Mutes block sending in the sender's game and hide that player's messages in other players' games. Chat itself runs on the public relay, so a modified client could still post; the server cannot stop that.
+- KV keys: rp (reports), bn:<name>, bni, mdi.
+
+WEEKLY TOURNAMENT
+- Community > Weekly tournament. One built-in level per week (rotates through the 16 levels), fewest clicks wins, week resets Monday 00:00 Tokyo time. Next week: #1 600, #2 400, #3 300, top 10 150, other entrants 50 (claim button). Clicks are client-reported (a recorded run is required but not replayed on the server).
+
+TEAMS
+- Community > Teams. Up to 20 players, unique names, owner can remove players or disband. Team power = sum of member profile scores. Each team gets a chat room (shown in Chat as a group).
+- KV keys: tm:<team>, tmi, ut:<name>.
+
+COMMUNITY LEVELS
+- Publish from Play > My levels (you must have cleared it 100% in your game; max 5 a day). Browse, play, rate 1-5 and report in Community > Levels. Server validates the level code format. Latest 150 levels are kept. KV keys: cli, cl:<id>.
+
+PRACTICE MODE, ACCESSIBILITY, SHARE IMAGE, BOSS RUSH
+- Practice (P or the Practice button in a runner level): C places a checkpoint, X clears it, dying returns to it, optional half speed. Practice runs never count for records.
+- Accessibility screen: reduce flashing/motion, high-contrast view, extra jump key.
+- "Share image" on level complete, Lane Rush crash and Boss Rush screens saves or shares a PNG.
+- Boss Rush (Story screen): the five chapter bosses with 3 lives, 100/150/200/250/300 shards per boss and 1000 for finishing.
+- Badges now pay shards, and four hard ones also unlock a hatch-only cosmetic.
+
+AI LEVEL MAKER V2
+- Plans a level as sections (intro, runs, breathers, ship/wave/UFO/flip sections, finale) along a difficulty curve (ramp, steady, ups and downs, hard finish).
+- Understands order and counts ("start with a ship, then a wave", "two UFO sections", "end with a flip"), secret coins (ship sections), stairs, sparse layouts, curve words, plus everything the old maker understood.
+- Every section is test-played by the solver bot while the level is being built; sections the bot cannot clear are rebuilt. Fast (1 candidate) or Best of 3 (picks the best scoring). Seeds recreate a level; Easier / Harder keep the seed. Default length now scales with difficulty.
+- Still a rule-based designer (no Claude or internet needed). "Bot cleared" does not mean easy for humans.
+
+EGGS
+- 46 new hidden eggs across two rounds (64 in total). Hints are in the Eggs screen. All rewards are fixed shard amounts.
+
+AI LEVEL MAKER V3 (round 2)
+- 12 more section patterns (all bot-checked), themes (rhythm, gauntlet, precision/puzzle, marathon), Best of 5 mode, an "Add more" button that extends the level in the editor (the whole level is re-verified), a difficulty-curve preview, and deterministic bot checking so the same seed rebuilds the same level.
+- Fix: the Publish button for community levels is now in Play > My levels (it was missing before).
+
+OPENING MOVIE
+- First time the game opens (per browser), a ~44 second animated intro plays: the city runs on a rhythm
+  called the Pulse, the beat skips, the world falls apart, and your cube lands in Pulse Runner's world.
+- Press Skip, Esc or Enter any time. Sound is synthesized in the browser; it follows the Sound button.
+- Replay it from the "Watch the opening movie" button on the home screen.
+- Calm/reduced-motion setting turns off screen shake and glitch flashes.
+
+ENDING MOVIES AND MOVIE THEATER
+- Six short (~34 s) movies play the first time you finish something big: Cube Quest (the Pulse Stone),
+  the Adventure tower (all 24 floors), Story mode, every main level, Boss Rush, and every secret.
+  A seventh plays once you have all of the others.
+- They start a moment after the result screen appears (never in the middle of a run). Skip with the button, Esc or Enter.
+- Things you had already finished before this update do not play automatically; they are unlocked in the Movie theater.
+- Home screen > Movie theater replays the opening movie and every unlocked ending. Locked ones show what to do.
+- Sound is synthesized in the browser and follows the Sound button; the calm setting removes screen shake.
+
+CREDITS
+- "The World Is Whole" now continues into a ~30 second scrolling credits roll after its title card: your name, your own totals
+  (levels, tower floors, story, secrets, shards), the game's features, and thanks. Skip works as before.
+
+CREDITS NAME
+- Home > Movie theater has a "Name in the credits" box. Whatever you type appears in the credits ("Starring" and "Made by").
+  Empty = your account name.
+
+PHONE FIX, CONTROLLER, LANDSCAPE
+- Text selection, the "Copy" popup and the blue tap highlight are turned off everywhere except text boxes.
+- Gamepad: A/B/X/Y, bumpers, triggers or d-pad up jump; stick or d-pad moves in Cube Quest; Start pauses.
+- Short landscape screens get a compact layout.
+
+NEW GAME+ REMIX (Play > Levels > Remix, after you clear a level)
+- Turbo (25% faster), Mirror (flipped left to right), Blackout (small circle of light, 2D view).
+- First clear of each twist pays 40 shards. Records and ghosts are not changed. 10 remix clears = the Remixer badge.
+
+STORY CUTSCENES
+- A 16 second movie plays before the first level of each chapter, once. Replay in Home > Movie theater.
+
+DAILY CHALLENGE RUN (Community > Daily Run)
+- One level per UTC day, identical for everyone (seeded, bot-verified). Ranked by fewest clicks.
+  Needs worker routes already present (rec/recs/ghost). First clear each day pays 80 shards.
+- Clicks and replays are reported by each player's game, so the board is friendly competition, not tamper-proof.
+
+WATCH REPLAYS
+- Friends > Race ghost: each level now has Race and Watch. Daily Run leaderboard rows also have Watch.
+  Watching changes no records or rewards.
+
+SKIN STUDIO and MUSIC MAKER (Customize)
+- Patterns on your cube (free). Custom body/outline/trail colors cost 300 shards once. Private to your game.
+- Music maker: write a loop (tempo, key, scale, waves, drums, melody grid). Use it as your music, or pick it per level in My levels.
+  Songs are stored in your save on your device and are not part of shared level codes.
+
+COMMUNITY FEATURED
+- Community > Levels has a Featured tab: levels from the last 14 days with 3+ ratings averaging 4 stars or more.
+  (Needs the updated _worker.js in this zip.)
+
+EASY MODE (Play > Levels and Adventure, top of the screen)
+- Ship and wave tunnels get 2 tiles wider. Spikes are not changed.
+- Applies to built-in levels and the Adventure tower (not your own custom levels, speedruns, daily challenge or ghost races).
+- A clear still counts for progress, shards and unlocking floors. Fewest-click records, ghosts and tournament entries are off while it is on.
+
+INSTALL AS AN APP (Chrome / Edge / Android / iPhone)
+- The zip now also holds manifest.webmanifest, sw.js and three icons. Upload ALL files to Cloudflare Pages together
+  (unzip, then upload the folder, or upload the zip). Missing files = no install option.
+- On the live https site: Chrome/Edge show an install icon in the address bar, and the home screen has an
+  "Install as an app" button. After installing, Pulse Runner appears in your computer's apps, can be pinned to the taskbar/dock,
+  and opens in its own window. Android Chrome: menu > Install app. iPhone Safari: Share > Add to Home Screen.
+- It also opens offline (levels, story, Cube Quest etc.). Accounts, scores, chat and other online features still need internet.
+- Installing does NOT work when you open pulserunner.html directly from your computer; the browser requires https.
+- To force installed copies to pick up a new version, change V in sw.js (e.g. "pulserunner-v2"). Normally updates arrive on their own
+  because pages are fetched network-first.
+
+3D VIEW FIXES
+- Wave: drawn as a forward-pointing dart that pitches as you climb or sink, with a glowing zigzag ribbon behind it (was a flat side-on arrow).
+- Spikes: the three pyramids per spike are now drawn back to front for the camera side, so faces no longer overlap wrongly.
+
+3D DEPTH GUIDES AND HITBOXES
+- Customize > "3D depth guides" (on by default): red footprints on the floor under spikes, yellow under blocks, a dashed drop line from your cube to the floor,
+  a dashed height ruler running ahead of it, and a floor square under your cube. Together they make it easier to judge how far away things are.
+- Hitboxes (the button in a level) now show real 3D wireframe boxes for spikes and blocks, plus a box around your own cube, instead of flat outlines.
+
+EASIER SHIP SECTIONS IN THE MAIN LEVELS
+- In 13 of the 39 main levels (L2, L3, L5, L6, L7, L19, L24, L25, L27, L31, L37, L38, L39) every ship tunnel is now 2 tiles wider. Nothing else in those levels changed.
+- Bot-checked: each of those levels is still beatable.
+- Because the layout changed, the built-in bot world-record ghosts for these 13 levels were removed, and each player's own saved ghost on them is cleared once.
+  Click-count records are kept. Leaderboard ghosts already stored on the server for these levels are from the old layout; reset those boards if you want clean ones.
+
+--- VISUAL TOUCH-UP + INSTALL FIX ---
+* Screens fade/slide in, home tiles stagger in, logo shimmers, nicer buttons/focus rings/scrollbars/toasts.
+* In-game: pulsing horizon glow, beat-reactive ground line, drifting embers, glowing spike bases.
+  All of it is off when Reduce motion / calm mode is on.
+* sw.js is now v2 (hardened). If the installed app ever shows a stale/blank page, uninstall it,
+  clear site data once, and reinstall from the https site. Upload ALL 8 files to Cloudflare Pages.
+* NOTE: ghosts stored on the server for the 13 ship-tunnel levels are stale; reset those boards if wanted.
+
+--- POLISH PASS 2 ---
+* Blocks: diagonal sheen + corner studs. Level clear: confetti fountain. Home tiles: light sweep + glow on hover.
+* Nicer input focus glow. All effects off in calm / Reduce motion mode.
+
+--- MEGA POLISH ---
+* Gradient screen titles, calmer page backdrop, cards lift with a gradient top line, glowing progress bar,
+  shimmering primary buttons, staggered card entrance, animated pop-ups.
+* In-game: soft light shafts drifting through the sky (plus earlier glow, embers, block sheen).
+* All motion effects respect calm mode / Reduce motion; hover lift is off on touch screens.
+
+--- ENDLESS SURGE (new mode) ---
+* Home tile "Endless Surge": a run of freshly generated stages, each one longer and harder (orbs, ship, wave, saucer
+  parts appear as you go). Every stage is test-played by the built-in solver so it can be beaten.
+  Three lives for the whole run; a death restarts the stage. Clearing a stage pays shards (15 + 5 per stage).
+* Best stage count and run count are stored on the device only (no server board). No records/ghosts are touched.
+* Practice is off in this mode.
+
+--- MOVIE GRAPHICS UPGRADE ---
+* Opening movie, all 7 ending movies and the 5 chapter cutscenes now share a film-look pass: glow (bloom) on bright
+  parts, soft vignette, film grain and drifting dust. Grain and dust are off in calm / Reduce motion mode (glow and vignette stay).
+* It costs a little extra drawing per frame; on a very old phone the movies may look less smooth (Skip always works).
+
+--- SHARPER + SMOOTHER ---
+* The game picture used to be a fixed 960x540 image stretched to fit. It now renders at 2x (1920x1080) or 3x
+  on big / high-density screens, plus a light glow pass.
+* Motion: the physics still run at a fixed 120 steps per second, but the picture is now drawn between steps
+  (interpolated), so on a 120/144 Hz screen the cube and camera move smoothly instead of in steps.
+* Auto quality: if the device averages slower than about 38 fps, the game drops the glow first, then the extra
+  resolution. The real frame rate is set by your screen (60 Hz screens show 60 fps); a web page cannot go past it.
+
+--- INSTALL ON SAFARI AND OTHER BROWSERS ---
+* New file: apple-touch-icon.png (home-screen icon for iPhone/iPad/Safari). The zip now has 9 files - upload ALL of them.
+* The "Install as an app" button now detects your browser and shows the right steps:
+  iPhone/iPad Safari: Share > Add to Home Screen; Safari on Mac (17+): File > Add to Dock; Chrome/Edge: address-bar install
+  icon; Android: menu > Install app. Firefox on a computer cannot install web apps (use the copy download).
+* New "Download a copy (works offline)" button saves pulserunner.html from the online site; it opens in any browser.
+* Installing only works on the https site, never from a local file.
+
+--- ACCOUNT FIX ---
+* BUG FIXED: the Accessibility page and the Account page shared the same internal id ("accbox"), so the sign-up /
+  sign-in form was drawn into the hidden Accessibility page and the Profile screen looked empty. They now use separate ids.
+* The Profile screen now also says WHY accounts are off when the server part is not connected:
+  - no KV storage: add a KV binding named PR_KV (Pages project > Settings > Bindings), then REDEPLOY;
+  - no server file: _worker.js must sit at the top level of the repo next to index.html;
+  - opened as a local file: accounts only work on the online https site.
+  A "Check again" button re-tests without reloading.
+
+--- GALAXY ATTACK (new mode) + SMARTER LEVEL AI ---
+* Home tile "Galaxy Attack": a space shooter. Your ship fires automatically. Move with mouse/touch drag or arrow keys/WASD;
+  Space or B drops a bomb; P or Esc pauses. Five enemy types, a mothership boss every 5th wave, 3 lives.
+  Power-ups: each enemy has a 12% chance to drop one (bosses always drop 3): 40% weapon, 25% shield, 20% bomb, 15% extra life.
+  Shards at the end: score/500 + 4 per wave (max 400). Best score/wave are stored on the device only (no online board).
+* Level AI maker: understands more words (calm, tutorial, boss, jumpy, coin hunt, speed, memory...), has clickable example
+  prompts, Enter to generate, and picks the best candidate using variety and pacing as well as bot-clearance.
+
+--- GALAXY ATTACK: EASIER BOSS + SHIPS + PRIZE WHEEL ---
+* Mothership: about 30% less health (74 at wave 5, was 120), slower and sparser shots (3-shot fan, 10-bullet ring every third volley),
+  and you get a 4 second shield when it arrives.
+* Hangar (under the Galaxy Attack screen): 8 ships with small perks (speed, fire rate, starting shield/weapon, smaller hitbox, 4 lives).
+* Prize wheel: 150 shards per spin (shards only, no real money). Odds: common 55%, rare 30%, epic 12%, legendary 3%
+  (split evenly between the ships of that rarity; the wheel segments are drawn to scale). Duplicate = 60 shards back.
+  Pity: every 15th spin without an epic or legendary is guaranteed to be one. Ships are stored on this device only.
+
+--- GALAXY ATTACK: BUDDIES (each does something different) ---
+* 10 buddies bought with shards (Pebble 200, Spark 450, Twin 800, Guard 1300, Seeker 2000, Medic 3000, Magnet 4200, Blaster 6000,
+  Nova 8500, Overlord 12000). Each has its own job:
+  Pebble slow single shot - Spark rapid weak stream - Twin two bots firing - Guard no gun, big bullet-eating bubble -
+  Seeker slow strong homing missiles - Medic no gun, heals a life ~30s and shields ~22s - Magnet no gun, pulls power-ups far,
+  +6 points drop chance, +25% score - Blaster close-range five-pellet shotgun - Nova no gun, mini bomb ~22s that hits every enemy.
+* Overlord does all of it at once: two bots with fast homing triple shots, bullet shield, healing, shields, magnet, bombs,
+  +8 points drop chance and +35% score. In a damage test its level-1 version out-damaged every other buddy at level 5.
+* Equip one at a time. Upgrade up to level 5 (cost = half the price x current level): ~15% stronger and timers ~6% quicker per level.
+* Purchases of 2000+ ask you to confirm. Stored on this device only. Buddies are in Galaxy Attack only.
+
+--- ORGANIZED HOME SCREEN ---
+* Home tiles are now grouped under headings: Play, Create, Rewards and shops, Compete and friends, You.
+* The two "Records" tiles are renamed to tell them apart: "Leaderboards" (online top scores) and "My Records" (your stars and best runs).
+
+--- GALAXY ATTACK: CAMPAIGN, ENDLESS, LEADERBOARD ---
+* The Galaxy Attack menu now has: Campaign (12 levels), Endless (the original wave-after-wave run) and Leaderboard.
+* Campaign: levels 1-12 (3 to 8 waves each, a mothership at the end of levels 4, 8 and 12). Clear one to unlock the next.
+  Stars: 3 = no lives lost, 2 = one lost, 1 = more. First clear pays 100 + 20 x level shards, plus 40 per newly earned star.
+* Leaderboard: top 10 runs on this device (Endless) and your best score per level (Campaign), plus an ONLINE board
+  (Endless score, Campaign total) when the server part is running and you are signed in.
+  UPLOAD THE NEW _worker.js for the online board (it adds a "ga" board type). Scores are sent by the game, so they can be faked.
+
+GALAXY ATTACK: 12 BUDDIES, STEEPER PRICES
+- Buddies now cost 300 / 600 / 1,200 / 2,200 / 3,800 / 6,000 / 9,500 / 15,000 / 24,000 / 38,000 / 60,000 / 100,000 shards (each at least 1.3x the last).
+- New: Frost (slows enemy bullets near it) and Laser (constant beam up the column).
+- Overlord (100,000) now has everything: homing triple shots, laser, slow field, shield, heal, magnet, bombs.
+- Upgrade cost = half the base price x current level, so top buddies are a long grind. Buddies already owned stay owned.
+
+POLISH + BUG SWEEP
+- Pop-up windows are now nearly opaque with a darker backdrop (text no longer shows through) and scroll if tall.
+- Header is more compact on phones.
+- Galaxy Attack menu no longer overflows onto the Hangar on small screens.
+- Random-click fuzz test (350 clicks x 6 setups incl. corrupt/garbage/old saves, 320px wide) found no errors.
+
+HIGHER DEFINITION
+- Sunset background now renders at 960x540 (was 480x270).
+- Galaxy Attack renders up to 3x pixels on sharp screens (was 2x).
+- Skin/egg/wheel/car/chest preview canvases render at the screen's pixel density instead of being stretched.
+- Main runner view was already up to 3x; unchanged.
+
+GALAXY ATTACK VISUAL UPGRADE
+- Ringed planet in the background, vignette, shaded enemy bodies with inner panel lines and engine trails, glowing bullet trails, ship hull highlight, glass cockpit and blinking wing lights.
+
+NEON DEPTHS (new game mode, ~890 lines)
+- Top-down roguelite: 5 floors x 5 rooms (fights, a shop or rest stop, and a boss), 8 enemy types, 5 bosses with telegraphed patterns.
+- 4 weapons (Pulse Blaster, Scatter Gun, Rail Lance, Arc Coil), 21 upgrades in 3 rarities, dash with i-frames, auto-aim.
+- Forge: permanent perks and weapon unlocks bought with shards. Local records only (no server changes).
+- Controls: WASD/arrows or drag, Space/Shift dash, P/Esc pause, gamepad supported.
+
+BUG SWEEP (round 2)
+- Fixed: boss-intro toast could throw after leaving a level quickly.
+- Fixed: Lane Rush garage crashed because its car canvases shared the data-cp attribute with custom-level Play buttons.
+- Fixed: sound-preview buttons (Customize) and Story level buttons shared data-sp, so one screen's handler overwrote the other's.
+- Neon Depths: point-blank enemies could not be hit, pillars could trap enemies, turrets/ranged stragglers could stall a room. All fixed.
+- Fuzz test: random clicks, keys, mouse drags and touch across all screens at 6 screen sizes, no errors; no game loops left running on the home screen.
+
+- Service worker cache bumped to v3 so installed/cached copies pick up Neon Depths.
+
+SWITCHABLE AUTO-FIRE (Galaxy Attack and Neon Depths)
+- Button under each game screen ("Auto-fire: ON/OFF") or press T. Saved in your settings.
+- Off = you shoot only while holding: J, Z or K, the on-screen Fire button, or (Galaxy) holding the mouse/finger; in Neon Depths a mouse click-and-hold aims at the cursor, J/Z/K and the Fire button aim at the nearest enemy.
+
+NEON DEPTHS UPDATE: PILOTS, SHIP CUSTOMIZING, FIRST-PERSON, HD, LEADERBOARD
+- Pilots (Forge > Pilots): 8 companions (Rookie 300 ... Ace 60,000 shards), each upgradable to level 5. One flies with you per run. Ace is the strongest.
+- Ship (Forge > Ship): attack colour (8 colours, weapon default, Rainbow 600 shards), ship colour, 4 hull shapes, Blast strength slider (light = faster/weaker, heavy = slower/stronger/bigger shots).
+- First-person view: View button or V. Real raycast 3D room; WASD relative to where you look, mouse look (click to capture), Q/E or arrows to turn, touch: left half moves, right half looks. Auto-fire shoots what is in front of you.
+- HD: canvas always renders at 2x or more (supersampled) with a soft glow pass; a quality governor lowers it automatically on slow devices.
+- Leaderboard: local top runs plus online board ("nd:run"). _worker.js was updated to accept the new "nd" board kind, so re-upload it if you use the KV features.
+
+DEMON MODE, PULSE BEAT, POWERUP NERF, EASIER FIRST-PERSON, LESS LAG
+-------------------------------------------------------------------
+DEMON MODE (home screen, top of the Play group, and a bar on the Levels screen)
+- One switch makes every game harder and pay more. It turns Easy mode off (and Easy turns it off).
+- The 39 main levels run faster: 1.0 to 1.3 times speed. Every speed was checked with the built-in
+  level solver, and each level uses the highest speed (1.3, 1.2, 1.1 or 1.0) the solver could clear.
+  L16 and L24 stay at 1.0 because the solver could not clear them faster.
+  Assist hitboxes and Practice are off. Rewards are x3, the first Demon clear of a level pays +300.
+  Fewest-click records and ghosts stay on normal speed.
+- Story, Adventure, Speedruns: assist hitboxes and practice off.
+- Endless Surge: 1 life instead of 3, stages start harder (solver-checked), x2 shards.
+- Lane Rush: 20% faster, x2 shards, no ranked weekly run, no best-distance or car unlocks.
+- Galaxy Attack: enemies have 60% more health (bosses 50%), fire faster, half the drops, 2 lives, x2 shards.
+- Neon Depths: enemies have 50% more health, hits do 50% more damage, x2 shards.
+- Galaxy and Depths Demon runs are not sent to the online boards.
+- Not covered: Cube Quest, Time Trials, Daily, Clicker, Gamble, Arcade.
+
+PULSE BEAT (new game, Play group)
+- Four-lane rhythm game. Keys D F J K or arrow keys, or tap the lanes. Perfect and Good timing,
+  combo multiplier up to x4, health bar, tempo ramps up. Demon: 150 BPM, faster fall, tighter timing.
+
+POWERUPS NERFED
+- Galaxy: drop chance 12% -> 7%, shield lasts 4s (was 8s), bombs max 2 (was 3) and do less damage,
+  max 4 lives, bomb refill every 4 waves.
+- Depths upgrades: smaller bonuses (damage, fire rate, crits, Fat Rounds, Overdrive, Glass Cannon,
+  Phase Dash) and lower stack limits (Double Barrel 2, Piercing 3, Orbit 3, Volatile 2, Nova 1).
+
+FIRST-PERSON (Depths) EASIER
+- Gentle turn assist toward the nearest enemy when you are not turning, wider auto-aim cone,
+  easier manual aim, enemy shots 20% slower, longer invulnerability after a hit.
+
+LESS LAG
+- Glow sprites are cached, Depths and Galaxy lower their own resolution and bloom when frames get slow,
+  Graphics: Auto/Low switch. Tested only in headless software rendering, not on real devices.
+
+LOOK AND FEEL POLISH
+- New home hero banner with quick buttons, glass-style header that stays at the top, softer cards,
+  lifted menu tiles on hover, a red Demon Mode tile under Play, tidier phone layout.
+
+ARCADE: SAVE FOR OFFLINE
+- Each arcade game has Save offline: the page copies the game's HTML, styles, scripts and images into this
+  device (IndexedDB) and plays them without wifi. It only works for sites that allow other pages to read
+  them (CORS); otherwise you get a message. Add a game file lets you add a downloaded .html game.
+- Offline copies run in a sandbox without access to Pulse Runner's own data. Some games cannot save progress there.
+- Pulse Runner itself works offline after one visit (service worker, cache v4).
+- Arcade top card: "Save all games offline" (saves every linked game in one go) and "Install Pulse Runner (works offline)".
