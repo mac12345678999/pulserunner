@@ -296,11 +296,14 @@ button.pri{background:linear-gradient(135deg,var(--pink),#ff7a59);box-shadow:0 4
 @keyframes hf{to{transform:translate(-40px,30px) scale(1.15)}}
 .hero h1{position:relative;margin:0;font:700 clamp(30px,6vw,46px)/1.05 var(--display);letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(90deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{position:relative;margin:8px 0 14px;color:var(--fg);opacity:.85;max-width:520px}
+.chips{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button{min-height:36px;padding:6px 12px;font-size:14px;border-radius:999px;background:rgba(255,255,255,.07)}
+.jump{position:sticky;top:64px;z-index:15;display:flex;gap:8px;overflow-x:auto;padding:6px 2px;margin:0 0 8px;scrollbar-width:none}.jump::-webkit-scrollbar{display:none}.jump button{flex:none;min-height:34px;padding:5px 14px;font-size:13px;border-radius:999px;background:rgba(14,12,32,.85);backdrop-filter:blur(8px)}
+.menu .mg{scroll-margin-top:120px}
 .hero .row{position:relative;display:flex;gap:10px;flex-wrap:wrap}
 #demonbtn{grid-column:1/-1;min-height:76px!important;background:linear-gradient(135deg,rgba(255,77,109,.16),rgba(120,0,40,.28))!important;border-color:rgba(255,77,109,.5)!important}
 #demonbtn.dm-on{background:linear-gradient(135deg,#ff4d6d,#8a0f2f)!important;color:#fff}
 #demonbtn.dm-on small{color:rgba(255,255,255,.85)}
-@media(max-width:560px){.hud{flex-wrap:wrap}.hud button{padding:7px 10px;min-height:36px;font-size:13px}}
+@media(max-width:560px){.jump{top:104px}.hud{flex-wrap:wrap}.hud button{padding:7px 10px;min-height:36px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){.hero:before{animation:none}.menu button:hover{transform:none}}
 @media(max-width:560px){.menu{grid-template-columns:1fr 1fr;gap:10px}.menu button{padding:16px 12px;font-size:16px;min-height:84px}.menu button small{font-size:12px}.hero{padding:20px 16px}}
 </style>
@@ -314,7 +317,8 @@ button.pri{background:linear-gradient(135deg,var(--pink),#ff7a59);box-shadow:0 4
 
  <section id="s-home" class="scr">
   <div id="srch" style="position:relative;margin:0 0 12px"><input id="sq" type="search" placeholder="Search modes, levels, skins, songs, players… (press /)" autocomplete="off" aria-label="Search" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit"><div id="sres" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div></div>
-  <div class="hero"><h1>Pulse Runner</h1><p>Jump the spikes, ride the beat, blast through space and dive into the depths. Now with Demon Mode.</p><div class="row"><button class="pri" data-go="levels" style="min-height:46px">Play levels</button><button data-go="galaxy">Galaxy Attack</button><button data-go="depths">Neon Depths</button><button data-go="beat">Pulse Beat</button></div></div>
+  <div class="hero"><h1>Pulse Runner</h1><p>Jump the spikes, ride the beat, blast through space and dive into the depths. Now with Demon Mode.</p><div class="row"><button class="pri" data-go="levels" style="min-height:46px">Play levels</button></div><div class="chips" aria-label="All games"><button data-go="story">Story</button><button data-go="adventure">Adventure</button><button data-go="quest">Cube Quest</button><button data-go="speedrun">Speedruns</button><button data-go="trial">Time Trials</button><button data-go="lane">Lane Rush</button><button data-go="surge">Endless Surge</button><button data-go="galaxy">Galaxy Attack</button><button data-go="depths">Neon Depths</button><button data-go="beat">Pulse Beat</button><button data-go="arcade">Arcade</button><button data-go="editor">Level Maker</button><button data-go="shop">Shop</button></div></div>
+  <nav class="jump" id="jump" aria-label="Jump to a section"></nav>
   <p class="muted" style="margin:0 0 12px">Tap, click or press Space to jump. Hold to keep jumping. Reach the end, grab the coins, spend your shards.</p>
   <div class="menu">
    <h3 class="mg">Play</h3>
@@ -3549,14 +3553,30 @@ async function arcSave(g,note){
   for(let i=0;i<jobs.length;i+=6){await Promise.all(jobs.slice(i,i+6));if(note)note("Saving… "+Math.min(i+6,jobs.length)+" of "+jobs.length+" files")}
   const h=doc.head||doc.documentElement;if(!doc.querySelector("base")){const b=doc.createElement("base");b.href=g.u;h.prepend(b)}
   const out="<!doctype html>"+doc.documentElement.outerHTML;await arcPut(g.id,out);g.off=1;g.sz=Math.round(out.length/1024);g.miss=bad;save();return {ok,bad}}
+const ARCP={};
+// Ask the site (read-only, headers only) whether it lets this page copy it. 1 = yes, 0 = blocked, -1 = could not check
+async function arcProbe(g){
+  if(g.f||g.off)return 1;if(g.u in ARCP)return ARCP[g.u];
+  if(navigator.onLine===false)return -1;
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+  try{const r=await fetch(g.u,{mode:"cors",credentials:"omit",signal:c.signal});clearTimeout(t);try{c.abort()}catch(e){}return ARCP[g.u]=r.ok?1:0}
+  catch(e){clearTimeout(t);return c.signal.aborted&&!navigator.onLine?-1:(ARCP[g.u]=0)}}
+function arcBadge(v){return v===1?'<span class="pill" style="color:var(--ok)">Can be saved offline</span>':v===0?'<span class="pill" style="color:var(--bad)">Cannot be saved: the site blocks copying</span>':'<span class="pill" style="color:var(--mute)">Cannot check without wifi</span>'}
+let ARCAUTO=false;
+async function arcAuto(){if(ARCAUTO||!S.arcAuto||navigator.onLine===false)return;ARCAUTO=true;let n=0;
+  try{for(const g of (S.arcade||[]).slice()){if(!S.arcAuto)break;if(g.f||g.off)continue;if(!g.id)g.id="g"+Date.now()+Math.floor(Math.random()*1e4);
+    if(await arcProbe(g)!==1)continue;try{await arcSave(g);n++}catch(e){}}}finally{ARCAUTO=false}
+  if(n){toast("Auto download saved "+n+" game"+(n>1?"s":"")+" for offline");if(screen==="arcade")renderArcade()}}
 function renderArcade(){
   S.arcade=S.arcade||[];
   const list=S.arcade;
-  $("#arcbox").innerHTML=`<div class="card" style="gap:8px"><b>Offline</b><div class="row"><button class="pri" id="arcall">Save all games offline</button><button id="arcinst">Install Pulse Runner (works offline)</button></div><span class="muted" id="arcoff"></span></div><div class="card" style="gap:8px;margin-top:10px"><b>Add a game</b><div class="row"><input id="arcn" placeholder="Name" maxlength="30" style="flex:1;min-width:120px"><input id="arcu" placeholder="Game link (https://...)" style="flex:3;min-width:200px"><button class="pri" id="arca">Add</button></div><span class="muted" style="font-size:12px">The link is saved on this device only. Many sites refuse to be shown inside another page. If a game stays blank, use Open in a new tab. I do not copy other people's games or work around school or work filters, so only links that already load for you will work. Do not type passwords into a game you do not trust.</span><div class="row" style="align-items:center"><label class="muted" for="arcfile">Or add a game file you already have (.html):</label><input id="arcfile" type="file" accept=".html,.htm,text/html"></div><div id="arcmsg" class="muted"></div></div>
-  <div class="grid" id="arclist" style="margin-top:12px">${list.length?list.map((g,i)=>`<div class="card"><b>${esc(g.n)}</b><span class="muted" style="font-size:12px;word-break:break-all">${g.f?"Saved file":esc(new URL(g.u).host)}${g.off&&!g.f?" · saved for offline"+(g.miss?" ("+g.miss+" files missing)":""):""}${g.sz?" · "+g.sz+" KB":""}</span><div class="row"><button class="pri" data-ap="${i}">Play</button>${g.f?"":`<button data-ao="${i}">New tab</button><button data-as="${i}">${g.off?"Update copy":"Save offline"}</button>`}<button data-ad="${i}">Remove</button></div></div>`).join(""):`<span class="muted">No games yet. Add one above.</span>`}</div>
+  $("#arcbox").innerHTML=`<div class="card" style="gap:8px"><b>Offline</b><div class="row" style="align-items:center"><input type="checkbox" id="arcauto" ${S.arcAuto?"checked":""}><label for="arcauto"><b>Auto download</b></label><span class="muted">Saves each game for offline by itself when it can</span></div><div class="row"><button class="pri" id="arcall">Save all games offline</button><button id="arcinst">Install Pulse Runner (works offline)</button></div><span class="muted" id="arcoff"></span></div><div class="card" style="gap:8px;margin-top:10px"><b>Add a game</b><div class="row"><input id="arcn" placeholder="Name" maxlength="30" style="flex:1;min-width:120px"><input id="arcu" placeholder="Game link (https://...)" style="flex:3;min-width:200px"><button class="pri" id="arca">Add</button></div><span class="muted" style="font-size:12px">The link is saved on this device only. Many sites refuse to be shown inside another page. If a game stays blank, use Open in a new tab. I do not copy other people's games or work around school or work filters, so only links that already load for you will work. Do not type passwords into a game you do not trust.</span><div class="row" style="align-items:center"><label class="muted" for="arcfile">Or add a game file you already have (.html):</label><input id="arcfile" type="file" accept=".html,.htm,text/html"></div><div id="arcmsg" class="muted"></div></div>
+  <div class="grid" id="arclist" style="margin-top:12px">${list.length?list.map((g,i)=>`<div class="card"><b>${esc(g.n)}</b><span class="muted" style="font-size:12px;word-break:break-all">${g.f?"Saved file":esc(new URL(g.u).host)}${g.off&&!g.f?" · saved for offline"+(g.miss?" ("+g.miss+" files missing)":""):""}${g.sz?" · "+g.sz+" KB":""}</span><span data-pb="${i}">${g.off?'<span class="pill" style="color:var(--ok)">Saved on this device</span>':g.u in ARCP?arcBadge(ARCP[g.u]):'<span class="pill" style="color:var(--mute)">Checking if it can be saved…</span>'}</span><div class="row"><button class="pri" data-ap="${i}">Play</button>${g.f?"":`<button data-ao="${i}">New tab</button><button data-as="${i}">${g.off?"Update copy":"Save offline"}</button>`}<button data-ad="${i}">Remove</button></div></div>`).join(""):`<span class="muted">No games yet. Add one above.</span>`}</div>
   <div id="arcplay" style="margin-top:12px"></div>`;
-  $("#arca").onclick=()=>{const u=arcUrl($("#arcu").value),n=$("#arcn").value.replace(/[<>]/g,"").trim().slice(0,30);if(!u){$("#arcmsg").textContent="That does not look like a web link.";return}if(list.length>=40){$("#arcmsg").textContent="That is the limit of 40 games.";return}list.push({n:n||new URL(u).host,u,id:"g"+Date.now()+Math.floor(Math.random()*1e4)});save();renderArcade()};
+  $("#arca").onclick=()=>{const u=arcUrl($("#arcu").value),n=$("#arcn").value.replace(/[<>]/g,"").trim().slice(0,30);if(!u){$("#arcmsg").textContent="That does not look like a web link.";return}if(list.length>=40){$("#arcmsg").textContent="That is the limit of 40 games.";return}list.push({n:n||new URL(u).host,u,id:"g"+Date.now()+Math.floor(Math.random()*1e4)});save();renderArcade();arcAuto()};
   {const n=list.filter(g=>g.off).length;$("#arcoff").textContent=n+" of "+list.length+" games saved for offline."+(navigator.serviceWorker&&navigator.serviceWorker.controller?" Pulse Runner itself is ready for offline use.":" Open Pulse Runner once from your website with wifi so it can save itself too.")}
+  $("#arcauto").onchange=e=>{S.arcAuto=e.target.checked;save();toast(S.arcAuto?"Auto download on":"Auto download off");if(S.arcAuto)arcAuto()};
+  list.forEach((g,i)=>{if(g.off||g.f||g.u in ARCP)return;arcProbe(g).then(v=>{const el=document.querySelector('[data-pb="'+i+'"]');if(el&&list[i]===g){el.innerHTML=arcBadge(v);const sb=document.querySelector('[data-as="'+i+'"]');if(sb&&v===0){sb.disabled=true;sb.title="This site does not allow saving a copy. Download it as a file and use Add a game file."}}})});
   $("#arcinst").onclick=()=>{if(typeof PWA_EV!=="undefined"&&PWA_EV){PWA_EV.prompt();PWA_EV=null}else toast("Use your browser menu: Install app or Add to Home Screen. It opens without wifi after that.")};
   $("#arcall").onclick=async()=>{const b=$("#arcall"),todo=list.filter(g=>!g.f);if(!todo.length){toast("No linked games to save yet");return}b.disabled=true;let ok=0,fail=0;
     for(let i=0;i<todo.length;i++){b.textContent="Saving "+(i+1)+" of "+todo.length+"…";const g=todo[i];if(!g.id)g.id="g"+Date.now()+Math.floor(Math.random()*1e4);try{await arcSave(g);ok++}catch(e){fail++}}
@@ -6297,6 +6317,8 @@ function easyWire(){const e=$("#easyx");if(e)e.onchange=()=>{S.easy=e.checked;if
 
 
 /* ---------- install as an app (Chrome / Edge / Android; works on the online version) ---------- */
+(function(){const j=document.getElementById("jump");if(!j)return;document.querySelectorAll(".menu .mg").forEach((h,i)=>{h.id="mg"+i;const b=document.createElement("button");b.textContent=h.textContent.trim();b.onclick=()=>h.scrollIntoView({behavior:"smooth",block:"start"});j.appendChild(b)})})();
+setTimeout(()=>{try{arcAuto()}catch(e){}},4000);addEventListener("online",()=>{try{arcAuto()}catch(e){}});
 let PWA_EV=null;
 const PWA_STANDALONE=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&!navigator.webdriver)addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});

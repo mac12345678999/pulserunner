@@ -370,3 +370,17 @@ ARCADE: SAVE FOR OFFLINE
 - Offline copies run in a sandbox without access to Pulse Runner's own data. Some games cannot save progress there.
 - Pulse Runner itself works offline after one visit (service worker, cache v4).
 - Arcade top card: "Save all games offline" (saves every linked game in one go) and "Install Pulse Runner (works offline)".
+
+EASIER TO FIND
+- The home banner now has a button for every game (Story, Adventure, Cube Quest, Speedruns, Time Trials,
+  Lane Rush, Endless Surge, Galaxy Attack, Neon Depths, Pulse Beat, Arcade, Level Maker, Shop), and a bar
+  that stays on screen with jump buttons to each menu section.
+
+ARCADE: SHOWS IF A GAME CAN BE SAVED
+- Each game card now says "Can be saved offline", "Cannot be saved: the site blocks copying", "Saved on this device"
+  or "Cannot check without wifi". The check only asks the site whether it allows copying. Blocked games have
+  the Save offline button turned off (use Add a game file instead).
+
+ARCADE: AUTO DOWNLOAD SWITCH
+- A switch at the top of Arcade. When on, every game you add is saved for offline by itself if its site allows
+  copying, and games that were not saved yet are saved when you open the app with wifi. Off by default.
