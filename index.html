@@ -306,18 +306,91 @@ button.pri{background:linear-gradient(135deg,var(--pink),#ff7a59);box-shadow:0 4
 @media(max-width:560px){.jump{top:104px}.hud{flex-wrap:wrap}.hud button{padding:7px 10px;min-height:36px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){.hero:before{animation:none}.menu button:hover{transform:none}}
 @media(max-width:560px){.menu{grid-template-columns:1fr 1fr;gap:10px}.menu button{padding:16px 12px;font-size:16px;min-height:84px}.menu button small{font-size:12px}.hero{padding:20px 16px}}
+/* ---- professional pass ---- */
+:root{--r:12px;--surface:#14122a;--surface2:#1a1736;--border:rgba(255,255,255,.09);--accent:#ff4fa3;--accent2:#35e0ff}
+body{background:radial-gradient(1000px 520px at 50% -12%,#221548 0,transparent 62%),var(--bg);letter-spacing:.005em}
+header{border-radius:var(--r);background:rgba(16,14,36,.88);border:1px solid var(--border);box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+.logo{font-size:22px;letter-spacing:.12em}
+.logo:before{content:"";display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:2px;background:linear-gradient(135deg,var(--accent),var(--accent2));transform:rotate(45deg);vertical-align:1px;-webkit-text-fill-color:initial}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 1px 2px rgba(0,0,0,.35)}
+button{border-radius:10px;font-weight:600;letter-spacing:.02em;background:var(--surface2);border:1px solid var(--border)}
+button:hover{border-color:rgba(53,224,255,.55);background:#211e44}
+button.pri{background:var(--accent);border-color:var(--accent);color:#16051a;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+button.pri:hover{filter:brightness(1.08);border-color:var(--accent)}
+.hero{border-radius:16px;padding:28px 26px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),var(--surface);border:1px solid var(--border)}
+.hero:before{opacity:.55}
+.hero h1{font-size:clamp(28px,5vw,40px);letter-spacing:.1em;background:none;color:#fff;-webkit-text-fill-color:#fff}
+.hero h1:after{content:"";display:block;width:56px;height:3px;margin-top:12px;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.hero p{opacity:.78;font-size:16px}
+.chips button{border-radius:8px;background:rgba(255,255,255,.05);border:1px solid var(--border);font-weight:500}
+.menu{gap:12px}
+.menu button{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);box-shadow:0 1px 2px rgba(0,0,0,.3);min-height:88px}
+.menu button:hover{transform:translateY(-2px);border-color:rgba(53,224,255,.6);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.menu button.pri{background:linear-gradient(135deg,var(--accent),#ff6f91);min-height:96px;font-size:22px;border:0}
+.menu .mg{font-size:12px;letter-spacing:.2em;color:var(--mute);margin-top:22px}
+.menu .mg:before{background:var(--accent2)}
+#demonbtn{background:var(--surface)!important;border-color:rgba(255,77,109,.45)!important;min-height:72px!important}
+#demonbtn.dm-on{background:linear-gradient(135deg,#c9304f,#7d1230)!important}
+.jump button{border-radius:8px;background:rgba(16,14,36,.92);font-weight:500}
+h2{letter-spacing:.08em;font-size:21px}
+input,select,textarea{border-radius:10px;background:#0f0d24;border:1px solid var(--border);color:var(--fg)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent2);outline:none;box-shadow:0 0 0 3px rgba(53,224,255,.15)}
+.pill{background:var(--surface);border-radius:8px;font-size:14px}
+::selection{background:rgba(255,79,163,.35)}
+.xm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;margin-top:12px;max-width:760px}
+.xm-door{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px}
+.xm-n{font:700 30px var(--display)}.xm-r{font-size:13px;color:var(--mute)}
+.xm-door.ready{background:linear-gradient(145deg,#d6314f,#1d8f4f);border:0;color:#fff;box-shadow:0 6px 24px rgba(214,49,79,.45);animation:xmp 1.8s ease-in-out infinite}.xm-door.ready .xm-r{color:#fff}
+.xm-door.open{background:linear-gradient(145deg,rgba(29,143,79,.35),rgba(20,18,42,.95));border-color:rgba(93,240,165,.5)}.xm-door.open .xm-r{color:var(--ok)}
+.xm-door.big{grid-column:span 2}.xm-snow{position:absolute;left:0;top:-8px;width:100%;height:140px;pointer-events:none;z-index:0}#xmbox>.card,#xmbox>.xm-grid{position:relative;z-index:1}
+.xm-chip{border-color:rgba(214,49,79,.7)!important}
+@keyframes xmp{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.xm-door.ready{animation:none}}
+.pet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:12px}.pet{gap:6px;position:relative}.pet-tag{position:absolute;top:10px;left:10px;font:700 11px var(--display);letter-spacing:.1em;text-transform:uppercase;color:#120a22;padding:3px 8px;border-radius:6px;z-index:1}.pet-m{background:linear-gradient(150deg,rgba(255,79,163,.25),rgba(53,224,255,.15),rgba(20,18,42,.96))!important}.pet-m .pet-tag{background:linear-gradient(90deg,#ff4fa3,#8a5cff,#35e0ff)!important;color:#fff}
+.ftr{margin:28px 0 4px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--mute);font-size:13px}
+/* ---- neon gradient pass ---- */
+:root{--g1:#ff4fa3;--g2:#8a5cff;--g3:#35e0ff;--grad:linear-gradient(120deg,var(--g1),var(--g2) 50%,var(--g3))}
+body{background:radial-gradient(900px 520px at 12% -8%,rgba(138,92,255,.38),transparent 60%),radial-gradient(800px 520px at 95% 0,rgba(53,224,255,.22),transparent 58%),radial-gradient(700px 500px at 50% 110%,rgba(255,79,163,.18),transparent 60%),var(--bg);background-attachment:fixed}
+header{background:linear-gradient(180deg,rgba(32,26,70,.82),rgba(16,14,36,.82));border:1px solid rgba(138,92,255,.35);box-shadow:0 0 0 1px rgba(255,255,255,.03) inset,0 8px 30px rgba(138,92,255,.15)}
+.logo{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(138,92,255,.55))}
+.logo:before{background:var(--grad);box-shadow:0 0 12px var(--g1)}
+.hero{background:linear-gradient(125deg,rgba(255,79,163,.30),rgba(138,92,255,.26) 48%,rgba(53,224,255,.24)),#120f28;border:1px solid transparent;background-clip:padding-box;position:relative;box-shadow:0 12px 50px rgba(138,92,255,.25)}
+.hero:after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--grad);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.75}
+.hero h1{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(138,92,255,.5));background-size:200% 100%;animation:gs 8s linear infinite}
+.hero h1:after{background:var(--grad);box-shadow:0 0 14px var(--g2)}
+@keyframes gs{to{background-position:200% 0}}
+.hero p{opacity:.9}
+.chips button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px)}
+.chips button:hover{background:var(--grad);border-color:transparent;color:#150a24;box-shadow:0 0 18px rgba(138,92,255,.5)}
+button.pri{background:var(--grad);background-size:160% 100%;border:0;color:#150a24;box-shadow:0 4px 22px rgba(255,79,163,.4),0 0 0 1px rgba(255,255,255,.15) inset;transition:background-position .4s,transform .12s,box-shadow .2s}
+button.pri:hover{background-position:100% 0;box-shadow:0 6px 30px rgba(138,92,255,.6),0 0 0 1px rgba(255,255,255,.25) inset;filter:none}
+.menu button{background:linear-gradient(150deg,rgba(138,92,255,.16),rgba(20,18,42,.95) 55%);border:1px solid rgba(138,92,255,.28)}
+.menu button:hover{border-color:var(--g3);box-shadow:0 10px 30px rgba(53,224,255,.22),0 0 22px rgba(138,92,255,.25);background:linear-gradient(150deg,rgba(138,92,255,.3),rgba(20,18,42,.95) 60%)}
+.menu button.pri{background:var(--grad);background-size:160% 100%;box-shadow:0 12px 40px rgba(138,92,255,.45);border:0}
+.menu button.pri:hover{background-position:100% 0}
+.menu .mg{color:var(--g3);text-shadow:0 0 12px rgba(53,224,255,.5)}
+.menu .mg:before{background:var(--grad);box-shadow:0 0 10px var(--g3)}
+#demonbtn{background:linear-gradient(135deg,rgba(255,77,109,.28),rgba(138,92,255,.2) 60%,rgba(20,18,42,.95))!important;border-color:rgba(255,77,109,.6)!important}
+#demonbtn.dm-on{background:linear-gradient(135deg,#ff4d6d,#a3123a 60%,#4a0a24)!important;box-shadow:0 0 34px rgba(255,77,109,.55)}
+.card{background:linear-gradient(160deg,rgba(138,92,255,.14),rgba(20,18,42,.96) 60%);border:1px solid rgba(138,92,255,.25)}
+.jump button{border-color:rgba(138,92,255,.4);background:rgba(20,16,48,.9)}
+.jump button:hover{background:var(--grad);color:#150a24;border-color:transparent}
+.pill{background:linear-gradient(135deg,rgba(138,92,255,.25),rgba(53,224,255,.12));border-color:rgba(138,92,255,.4)}
+button.sel{border-color:var(--g3);box-shadow:0 0 0 1px var(--g3) inset,0 0 14px rgba(53,224,255,.3)}
+.ftr{border-image:var(--grad) 1;border-top-width:1px}
+@media (prefers-reduced-motion:reduce){.hero h1{animation:none}}
 </style>
 <canvas id="bgfx" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;border:0;border-radius:0;z-index:-1;background:#07061a"></canvas>
 <div class="ov" id="lock" hidden style="position:fixed;inset:0;z-index:100;background:#07061aee"><div class="box"><h2>Pulse Runner is locked</h2><p class="muted">Enter your password to play.</p><input type="password" id="lockpw" autocomplete="current-password" placeholder="Password" aria-label="Password"><div class="row" style="justify-content:center"><button class="pri" id="lockgo">Unlock</button></div><span class="muted" id="lockmsg"></span><details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Forgot it?</summary><p class="muted">There is no way to recover it. You can erase this device's save and start fresh.</p><button id="lockwipe">Erase save and unlock</button></details></div></div>
 <div class="wrap">
  <header>
   <div class="logo" id="logo" title="pulserunner">pulserunner</div>
-  <div class="hud"><span class="pill" id="shards">0 ◆</span><button id="who" data-go="account" aria-label="Account">Guest</button><button id="snd" aria-label="Toggle sound">Sound on</button><button id="mus" aria-label="Toggle music">Music on</button><button id="home" aria-label="Home">Home</button></div>
+  <div class="hud"><span class="pill" id="shards">0 ◆</span><button id="who" data-go="account" aria-label="Account">Guest</button><button id="fpsbtn" aria-label="Toggle FPS counter" onclick="fpsToggle()">FPS</button><button id="snd" aria-label="Toggle sound">Sound on</button><button id="mus" aria-label="Toggle music">Music on</button><button id="home" aria-label="Home">Home</button></div>
  </header>
 
  <section id="s-home" class="scr">
   <div id="srch" style="position:relative;margin:0 0 12px"><input id="sq" type="search" placeholder="Search modes, levels, skins, songs, players… (press /)" autocomplete="off" aria-label="Search" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit"><div id="sres" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div></div>
-  <div class="hero"><h1>Pulse Runner</h1><p>Jump the spikes, ride the beat, blast through space and dive into the depths. Now with Demon Mode.</p><div class="row"><button class="pri" data-go="levels" style="min-height:46px">Play levels</button></div><div class="chips" aria-label="All games"><button data-go="story">Story</button><button data-go="adventure">Adventure</button><button data-go="quest">Cube Quest</button><button data-go="speedrun">Speedruns</button><button data-go="trial">Time Trials</button><button data-go="lane">Lane Rush</button><button data-go="surge">Endless Surge</button><button data-go="galaxy">Galaxy Attack</button><button data-go="depths">Neon Depths</button><button data-go="beat">Pulse Beat</button><button data-go="arcade">Arcade</button><button data-go="editor">Level Maker</button><button data-go="shop">Shop</button></div></div>
+  <div class="hero"><h1>Pulse Runner</h1><p>Jump the spikes, ride the beat, blast through space and dive into the depths. Now with Demon Mode.</p><div class="row"><button class="pri" data-go="levels" style="min-height:46px">Play levels</button></div><div class="chips" aria-label="All games"><button data-go="story">Story</button><button data-go="adventure">Adventure</button><button data-go="quest">Cube Quest</button><button data-go="speedrun">Speedruns</button><button data-go="trial">Time Trials</button><button data-go="lane">Lane Rush</button><button data-go="surge">Endless Surge</button><button data-go="galaxy">Galaxy Attack</button><button data-go="depths">Neon Depths</button><button data-go="beat">Pulse Beat</button><button data-go="arcade">Arcade</button><button data-go="editor">Level Maker</button><button data-go="shop">Shop</button><button data-go="pets">Pets</button><button data-go="xmas" class="xm-chip">Advent Calendar</button></div></div>
   <nav class="jump" id="jump" aria-label="Jump to a section"></nav>
   <p class="muted" style="margin:0 0 12px">Tap, click or press Space to jump. Hold to keep jumping. Reach the end, grab the coins, spend your shards.</p>
   <div class="menu">
@@ -341,6 +414,8 @@ button.pri{background:linear-gradient(135deg,var(--pink),#ff7a59);box-shadow:0 4
    <button data-go="bots">Bot Workshop<small>Bots build levels for you</small></button>
    <button data-go="custom">Customize<small>Shape, colors, face, trail</small></button>
    <h3 class="mg">Rewards and shops</h3>
+   <button data-go="pets">Pets<small>Buy pets that earn shards for you</small></button>
+   <button data-go="xmas" id="xmbtn">Advent Calendar<small>Opens December 1</small></button>
    <button data-go="daily">Daily Rewards<small id="dailysub">Chest and wheel</small></button>
    <button data-go="chal">Challenges<small>Daily and lifetime goals</small></button>
    <button data-go="season">Season Pass<small>Tiers, rewards and badges</small></button>
@@ -363,6 +438,7 @@ button.pri{background:linear-gradient(135deg,var(--pink),#ff7a59);box-shadow:0 4
    <button data-go="admin" id="adminbtn" hidden>Admin<small>Owner tools</small></button>
   </div>
   <p style="text-align:center;margin-top:14px"><button id="introbtn">Movie theater</button> <button id="pwabtn">Install as an app</button></p>
+  <div class="ftr"><span>Pulse Runner</span><span>Works offline once installed. Your progress is saved on this device.</span></div>
  </section>
 
  <section id="s-levels" class="scr" hidden>
@@ -526,6 +602,16 @@ button.pri{background:linear-gradient(135deg,var(--pink),#ff7a59);box-shadow:0 4
  <section id="s-clicker" class="scr" hidden>
   <div class="bar"><h2>Clicker</h2><span class="muted">1 click gives 1 shard. 10,000 clicks in total, ever.</span></div>
   <div id="clkbox" style="margin-top:12px"></div>
+ </section>
+
+ <section id="s-xmas" class="scr" hidden>
+  <div class="bar"><h2>Advent Calendar</h2><span class="muted">One door a day until Christmas</span></div>
+  <div id="xmbox" style="margin-top:12px;position:relative"></div>
+ </section>
+
+ <section id="s-pets" class="scr" hidden>
+  <div class="bar"><h2>Pets</h2><span class="muted">Buy pets that earn shards for you</span></div>
+  <div id="ptbox" style="margin-top:12px"></div>
  </section>
 
  <section id="s-daily" class="scr" hidden>
@@ -1930,8 +2016,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 function go(n){
   screen=n;if(n!=="game"){G.active=false;G.paused=false;G.held=false;if(G.pf){G.pf=null;pfHud(false)}}
   $$(".scr").forEach(s=>s.hidden=s.id!=="s-"+n);
-  ({levels:renderLevels,custom:renderCustom,shop:renderShop,chal:renderChal,eggs:renderEggs,editor:editorOpen,board:renderBoard,account:renderAccount,chat:renderChat,admin:renderAdmin,daily:renderDaily,story:renderStory,bots:renderBots,hatch:renderHatch,gamble:renderGamble,adventure:renderAdv,clicker:renderClicker,arcade:renderArcade,trial:renderTrial,speedrun:renderSR,records:renderRecords,quest:renderQuest,trade:renderTradeScr,lane:renderLane,surge:renderSurge,galaxy:renderGalaxy,depths:renderDepths,beat:renderBeat,codes:renderCodes,friends:renderFriends,season:renderSeason,community:renderCommunity,access:renderAccess})[n]?.();
-  demonSync();save();window.scrollTo(0,0);
+  ({levels:renderLevels,custom:renderCustom,shop:renderShop,chal:renderChal,eggs:renderEggs,editor:editorOpen,board:renderBoard,account:renderAccount,chat:renderChat,admin:renderAdmin,daily:renderDaily,story:renderStory,bots:renderBots,hatch:renderHatch,gamble:renderGamble,adventure:renderAdv,clicker:renderClicker,arcade:renderArcade,trial:renderTrial,speedrun:renderSR,records:renderRecords,quest:renderQuest,trade:renderTradeScr,lane:renderLane,surge:renderSurge,galaxy:renderGalaxy,depths:renderDepths,beat:renderBeat,xmas:renderXmas,pets:renderPets,codes:renderCodes,friends:renderFriends,season:renderSeason,community:renderCommunity,access:renderAccess})[n]?.();
+  demonSync();xmasSub();fpsSync();save();window.scrollTo(0,0);
 }
 $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 $("#home").onclick=()=>go("home");
@@ -2099,6 +2185,164 @@ function demonSync(){document.body.classList.toggle("demon",!!S.demon);const b=$
 function demonToggle(){S.demon=!S.demon;if(S.demon&&S.easy)S.easy=false;save();demonSync();
   toast(S.demon?"Demon Mode ON: faster levels, no assist or practice, tougher enemies, bigger rewards":"Demon Mode off");if(screen==="levels")renderLevels()}
 function demonBar(){const n=Object.keys(S.dw||{}).length;return `<div class="card" style="max-width:640px;margin-bottom:10px;border-color:${S.demon?"#ff4d6d":"var(--line,#333)"}"><div class="row" style="align-items:center;gap:10px"><b>Demon Mode</b><button id="dmx" class="${S.demon?"sel":""}">${S.demon?"On":"Off"}</button><span class="pill">${n} / ${LEVELS.length} Demon clears</span></div><span class="muted">Runs every main level faster (1.0 to 1.3 times, each speed checked by the level solver), with assist hitboxes, easy mode and practice turned off. Rewards are tripled and the first Demon clear of a level pays 300 more. Records and ghosts stay on normal speed. It also toughens Galaxy Attack, Neon Depths, Lane Rush, Endless Surge and Pulse Beat.</span></div>`}
+
+/* ---------- FPS counter ---------- */
+const FPSM={on:false,n:0,t:0,v:0,ms:0,last:0,raf:0};
+function fpsTick(ts){FPSM.raf=0;if(!S.fps)return;FPSM.n++;if(FPSM.last)FPSM.ms=FPSM.ms*.9+(ts-FPSM.last)*.1;FPSM.last=ts;
+  if(!FPSM.t)FPSM.t=ts;if(ts-FPSM.t>=500){FPSM.v=Math.round(FPSM.n*1000/(ts-FPSM.t));FPSM.n=0;FPSM.t=ts;
+    const e=$("#fpsbox");if(e){e.textContent=FPSM.v+" FPS · "+FPSM.ms.toFixed(1)+" ms";e.style.color=FPSM.v>=55?"#5df0a5":FPSM.v>=30?"#ffd23f":"#ff5c6c"}}
+  FPSM.raf=requestAnimationFrame(fpsTick)}
+function fpsSync(){let e=document.getElementById("fpsbox");if(S.fps&&!e){e=document.createElement("div");e.id="fpsbox";e.setAttribute("aria-live","off");e.style.cssText="position:fixed;right:10px;bottom:10px;z-index:9999;padding:5px 10px;border-radius:8px;background:rgba(8,6,20,.82);border:1px solid rgba(255,255,255,.15);font:700 13px/1 var(--display);pointer-events:none;color:#5df0a5";e.textContent="… FPS";document.body.appendChild(e)}
+  if(!S.fps&&e)e.remove();const b=document.getElementById("fpsbtn");if(b){b.classList.toggle("sel",!!S.fps);b.textContent=S.fps?"FPS on":"FPS"}
+  if(S.fps&&!FPSM.raf){FPSM.n=0;FPSM.t=0;FPSM.last=0;FPSM.raf=requestAnimationFrame(fpsTick)}}
+function fpsToggle(){S.fps=!S.fps;save();fpsSync();toast(S.fps?"FPS counter on":"FPS counter off")}
+/* ---------- Christmas advent calendar ---------- */
+let XMAS_NOW=()=>new Date();
+const xmasRew=d=>d===25?1000:d%6===0?150+d*6:20+d*6;
+function xmasInfo(){const n=XMAS_NOW(),y=n.getFullYear(),dec=n.getMonth()===11;S.xmas=S.xmas||{};S.xmas[y]=S.xmas[y]||{};return{y,dec,day:dec?n.getDate():(n.getMonth()<11?0:99),got:S.xmas[y]}}
+function xmasOpen(d){const i=xmasInfo();if(!i.dec||d>i.day||i.got[d])return false;i.got[d]=1;const r=xmasRew(d);S.shards+=r;
+  const all=Object.keys(i.got).length;if(all>=25){S.xmasAll=S.xmasAll||{};if(!S.xmasAll[i.y]){S.xmasAll[i.y]=1;S.shards+=500;toast("All 25 doors opened: +500 bonus")}}
+  save();toast("Door "+d+": +"+r+" ◆");return true}
+function renderXmas(){
+  const box=$("#xmbox");if(!box)return;const i=xmasInfo(),n=Object.keys(i.got).length;
+  const head=i.dec?(i.day>25?"Merry Christmas! You can still open missed doors until the end of December.":"Today is December "+i.day+". A new door opens each day."):"The advent calendar opens on December 1.";
+  let h=`<div class="card" style="max-width:760px"><b>Advent Calendar ${i.y}</b><span class="muted">${head}</span><span class="pill" style="align-self:flex-start">${n} / 25 doors opened</span><span class="muted">Open all 25 for a 500 shard bonus. Day 25 is the big one.</span></div><div class="xm-grid">`;
+  for(let d=1;d<=25;d++){const op=!!i.got[d],can=i.dec&&d<=i.day&&!op,lock=!i.dec||d>i.day;
+    h+=`<button class="xm-door ${op?"open":can?"ready":"lock"} ${d===25?"big":""}" data-xd="${d}" ${lock?"disabled":""} aria-label="Door ${d}"><span class="xm-n">${d}</span><span class="xm-r">${op?"+"+xmasRew(d)+" ◆":can?"Open":"Locked"}</span></button>`}
+  box.innerHTML=h+"</div>";
+  $$("[data-xd]").forEach(b=>b.onclick=()=>{if(xmasOpen(+b.dataset.xd))renderXmas()});
+  const cv=document.createElement("canvas");cv.className="xm-snow";box.prepend(cv);xmasSnow(cv)}
+function xmasSnow(cv){const c=cv.getContext("2d");const W=cv.width=cv.clientWidth||600,H=cv.height=140;const f=Array.from({length:60},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.5,v:15+Math.random()*30,d:Math.random()*6}));
+  const rm=matchMedia("(prefers-reduced-motion:reduce)").matches;let last=0;
+  const draw=ts=>{if(!cv.isConnected||screen!=="xmas")return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;c.clearRect(0,0,W,H);c.fillStyle="rgba(255,255,255,.85)";
+    for(const p of f){if(!rm){p.y+=p.v*dt;p.x+=Math.sin(ts/900+p.d)*.4;if(p.y>H){p.y=-4;p.x=Math.random()*W}}c.beginPath();c.arc(p.x,p.y,p.r,0,6.283);c.fill()}requestAnimationFrame(draw)};requestAnimationFrame(draw)}
+function xmasSub(){const i=xmasInfo(),b=$("#xmbtn small");if(b)b.textContent=i.dec?(Object.keys(i.got).length+" of 25 doors opened · "+(i.day<=25&&!i.got[i.day]?"today's door is ready":"come back tomorrow")):"Opens December 1"}
+
+/* ---------- Pets: buy pets that earn shards while you are away ---------- */
+const PET_RAR=[
+ {id:"c",n:"Common",col:"#9aa3b8"},{id:"u",n:"Uncommon",col:"#5df0a5"},{id:"r",n:"Rare",col:"#3fa9ff"},
+ {id:"e",n:"Epic",col:"#b366ff"},{id:"l",n:"Legendary",col:"#ffb347"},{id:"m",n:"Mythic",col:"#ff4fa3"}];
+// b: body shape, e: ears, t: tail, w: wings, s: stripes, k: mark, h: head gear
+const PETS=[
+ {id:"pup",r:"c",n:"Pixel Pup",cost:300,inc:20,col:"#ffd23f",b:"round",e:"drop",t:1,d:"A loyal little coder."},
+ {id:"cat",r:"c",n:"Neon Cat",cost:600,inc:40,col:"#ff4fa3",b:"round",e:"point",t:1,s:1,d:"Naps in the glow."},
+ {id:"bun",r:"c",n:"Glitch Bunny",cost:1000,inc:70,col:"#b3a6ff",b:"round",e:"long",t:1,d:"Hops between frames."},
+ {id:"ham",r:"c",n:"Byte Hamster",cost:1500,inc:110,col:"#ffb98a",b:"round",e:"small",k:"cheek",d:"Stuffs shards in its cheeks."},
+ {id:"fox",r:"u",n:"Pulse Fox",cost:3000,inc:200,col:"#ff7a3d",b:"round",e:"point",t:2,d:"Fast and shiny."},
+ {id:"fro",r:"u",n:"Circuit Frog",cost:4500,inc:320,col:"#5df0a5",b:"wide",e:"eyes",k:"spots",d:"Croaks in binary."},
+ {id:"pen",r:"u",n:"Laser Penguin",cost:6500,inc:480,col:"#4aa8ff",b:"tall",e:"none",k:"belly",d:"Slides on neon ice."},
+ {id:"owl",r:"r",n:"Star Owl",cost:12000,inc:800,col:"#3ff0ff",b:"tall",e:"tuft",w:"small",k:"star",d:"Counts shards at night."},
+ {id:"pan",r:"r",n:"Prism Panda",cost:18000,inc:1250,col:"#e8e8ff",b:"round",e:"round",k:"panda",d:"Eats light, burps rainbows."},
+ {id:"wol",r:"r",n:"Storm Wolf",cost:26000,inc:1900,col:"#7c8cff",b:"round",e:"point",t:2,s:1,k:"bolt",d:"Howls up thunder."},
+ {id:"dra",r:"e",n:"Cyber Dragon",cost:45000,inc:3000,col:"#2fe08a",b:"round",e:"horn",w:"big",t:2,k:"gem",d:"Hoards everything."},
+ {id:"wha",r:"e",n:"Void Whale",cost:70000,inc:4800,col:"#6a7bff",b:"fish",e:"none",k:"stars",d:"Swims through deep space."},
+ {id:"tig",r:"e",n:"Plasma Tiger",cost:100000,inc:7200,col:"#ff9d2e",b:"round",e:"point",s:1,t:2,k:"bolt",d:"Stripes crackle with energy."},
+ {id:"phx",r:"l",n:"Galaxy Phoenix",cost:200000,inc:12500,col:"#ffb347",b:"round",e:"flame",w:"flame",t:3,k:"gem",h:"halo",d:"Rises with every dawn."},
+ {id:"uni",r:"l",n:"Aurora Unicorn",cost:300000,inc:19000,col:"#ffd6f6",b:"round",e:"horn1",t:3,k:"star",h:"halo",d:"Leaves rainbow trails."},
+ {id:"tur",r:"l",n:"Chrono Turtle",cost:420000,inc:27000,col:"#46d6b0",b:"turtle",e:"none",k:"clock",h:"halo",d:"Slows down time itself."},
+ {id:"dem",r:"m",n:"Demon Overlord",cost:800000,inc:55000,col:"#ff3355",b:"round",e:"horn",w:"big",t:2,k:"gem",h:"crown",d:"Rules every Demon level."},
+ {id:"ser",r:"m",n:"Cosmic Serpent",cost:1400000,inc:100000,col:"#7a5cff",b:"snake",e:"none",k:"stars",h:"crown",d:"Coils around galaxies."},
+ {id:"god",r:"m",n:"Pulse God",cost:2500000,inc:190000,col:"#ffffff",b:"round",e:"none",w:"big",t:0,k:"star",h:"crown",d:"The beat itself."}];
+const PET_MAXLV=5,PET_CAPH=6,petRar=p=>PET_RAR.find(x=>x.id===p.r);
+const petLv=id=>(S.pets&&S.pets.own&&S.pets.own[id])||0;
+const petInc=p=>Math.round(p.inc*(1+.5*(petLv(p.id)-1)));
+const petUp=p=>Math.round(p.cost*.6*Math.pow(1.6,petLv(p.id)-1));
+// collection bonus: +2% per pet owned, +10% for every rarity tier you own completely
+function petBonus(){let n=0,sets=0;for(const r of PET_RAR){const l=PETS.filter(p=>p.r===r.id);const o=l.filter(p=>petLv(p.id)>0).length;n+=o;if(o===l.length)sets++}return{n,sets,m:1+.02*n+.1*sets}}
+function petRate(){let r=0;for(const p of PETS)if(petLv(p.id))r+=petInc(p);return Math.round(r*petBonus().m)}
+function petInfo(){S.pets=S.pets||{own:{},pot:0,last:Date.now()};S.pets.own=S.pets.own||{};return S.pets}
+function petTick(){const P=petInfo(),now=Date.now(),r=petRate();if(now<P.last)P.last=now;
+  const cap=r*PET_CAPH;P.pot=Math.min(cap,(P.pot||0)+r*(now-P.last)/3600000);P.last=now;return P}
+function petCollect(){const P=petTick(),n=Math.floor(P.pot);if(n<=0){toast("Nothing to collect yet");return 0}P.pot-=n;S.shards+=n;save();toast("Collected "+n+" ◆ from your pets");return n}
+function petBuy(id){const p=PETS.find(x=>x.id===id),P=petInfo();if(!p)return false;petTick();
+  if(petLv(id)===0){if(S.shards<p.cost){toast("Not enough shards");return false}S.shards-=p.cost;P.own[id]=1;save();toast(p.n+" joined you! ("+petRar(p).n+")");return true}
+  if(petLv(id)>=PET_MAXLV)return false;const c=petUp(p);if(S.shards<c){toast("Not enough shards");return false}S.shards-=c;P.own[id]++;save();toast(p.n+" is now level "+P.own[id]);return true}
+function petShade(hex,a){const n=parseInt(hex.slice(1),16),f=x=>Math.max(0,Math.min(255,Math.round(x+(a>0?(255-x)*a:x*a))));return "rgb("+f(n>>16)+","+f((n>>8)&255)+","+f(n&255)+")"}
+function petDraw(cv,p,t,owned){
+  const c=cv.getContext("2d"),W=cv.width,H=cv.height,rar=petRar(p),ri=PET_RAR.indexOf(rar);
+  let col=p.col;if(p.r==="m"&&p.id!=="god")col=p.col;
+  const hue=(t/20)%360;if(p.id==="god")col="hsl("+hue+",90%,85%)";
+  const bob=Math.sin(t/320)*2.5,cx=W/2,cy=H/2+8+bob,blink=(t%3200)<130;
+  c.clearRect(0,0,W,H);
+  // aura
+  const ac=p.r==="m"?"hsl("+hue+",95%,62%)":rar.col,ag=c.createRadialGradient(cx,cy,6,cx,cy,W/2);ag.addColorStop(0,ac+(p.r==="m"?"":"66"));ag.addColorStop(1,"rgba(0,0,0,0)");
+  if(p.r==="m"){c.globalAlpha=.55;c.fillStyle=ag;c.fillRect(0,0,W,H);c.globalAlpha=1}else{c.fillStyle=ag;c.fillRect(0,0,W,H)}
+  // shadow
+  c.fillStyle="rgba(0,0,0,.35)";c.beginPath();c.ellipse(cx,H-14,28,6,0,0,6.283);c.fill();
+  c.save();c.translate(cx,H/2+8);c.scale(1.3,1.3);c.translate(-cx,-(H/2+8));
+  const body=petShade(col.startsWith("#")?col:"#ffffff",0),hi=col.startsWith("#")?petShade(col,.35):col,lo=col.startsWith("#")?petShade(col,-.3):"#bbb";
+  const bw=p.b==="wide"?34:p.b==="tall"?24:p.b==="fish"?36:p.b==="turtle"?34:24,bh=p.b==="tall"?32:p.b==="wide"?20:p.b==="fish"?20:p.b==="turtle"?20:24;
+  const grad=(x,y,r)=>{const g=c.createRadialGradient(x-r*.3,y-r*.4,r*.1,x,y,r*1.3);g.addColorStop(0,hi);g.addColorStop(1,lo);return g};
+  c.lineWidth=2;c.strokeStyle="rgba(0,0,0,.4)";
+  // wings (behind)
+  if(p.w){c.fillStyle=p.w==="flame"?"#ff6a3a":petShade(col.startsWith("#")?col:"#ccccff",-.15);const ws=p.w==="big"?34:p.w==="flame"?30:18,fl=Math.sin(t/160)*5;
+    for(const s of[-1,1]){c.beginPath();c.moveTo(cx+s*12,cy-4);c.quadraticCurveTo(cx+s*(ws+20),cy-ws-10+fl,cx+s*(ws+26),cy+4);c.quadraticCurveTo(cx+s*(ws+8),cy+6,cx+s*14,cy+10);c.closePath();c.fill();c.stroke()}}
+  // tail
+  if(p.t){c.fillStyle=lo;const w=Math.sin(t/220)*5;for(let i=0;i<(p.t>1?p.t:1);i++){c.beginPath();c.moveTo(cx+bw-4,cy+6);c.quadraticCurveTo(cx+bw+18+i*4,cy+6+w-i*8,cx+bw+10+i*6,cy-14-i*6+w);c.quadraticCurveTo(cx+bw+6,cy-2,cx+bw-4,cy+12);c.fill();c.stroke()}}
+  if(p.b==="snake"){c.strokeStyle=lo;c.lineWidth=22;c.lineCap="round";c.beginPath();c.moveTo(cx-34,cy+22);c.bezierCurveTo(cx-40,cy+2,cx-6,cy+30,cx+4,cy+6);c.bezierCurveTo(cx+10,cy-6,cx+22,cy-14,cx+26,cy-26);c.stroke();
+    c.strokeStyle=col;c.lineWidth=17;c.beginPath();c.moveTo(cx-34,cy+22);c.bezierCurveTo(cx-40,cy+2,cx-6,cy+30,cx+4,cy+6);c.bezierCurveTo(cx+10,cy-6,cx+22,cy-14,cx+26,cy-26);c.stroke();c.lineCap="butt";c.lineWidth=2;c.strokeStyle="rgba(0,0,0,.4)"}
+  // ears / horns (behind head)
+  const ear=(dx,dy,w,h,f)=>{c.fillStyle=f||col.startsWith("#")?(f||body):"#ddd";c.beginPath();c.moveTo(cx+dx-w,cy+dy);c.lineTo(cx+dx,cy+dy-h);c.lineTo(cx+dx+w,cy+dy);c.closePath();c.fill();c.stroke()};
+  const hy=p.b==="snake"?-26:p.b==="tall"?-14:-6,hx=p.b==="snake"?26:0;
+  c.save();c.translate(hx,0);
+  if(p.e==="point"||p.e==="flame"){c.fillStyle=lo;ear(-15,hy-8,9,18,lo);ear(15,hy-8,9,18,lo)}
+  else if(p.e==="long"){ear(-9,hy-10,5,32,lo);ear(9,hy-10,5,32,lo)}else if(p.e==="tuft"){ear(-13,hy-12,6,14,lo);ear(13,hy-12,6,14,lo)}
+  else if(p.e==="horn"){c.fillStyle="#fff";ear(-12,hy-12,4,18,"#f3e9d0");ear(12,hy-12,4,18,"#f3e9d0")}else if(p.e==="horn1"){ear(0,hy-18,4,28,"#fff6c9")}
+  else if(p.e==="drop"){c.fillStyle=lo;c.beginPath();c.ellipse(cx-20,cy+hy+2,7,14,.3,0,6.283);c.ellipse(cx+20,cy+hy+2,7,14,-.3,0,6.283);c.fill();c.stroke()}
+  else if(p.e==="round"||p.e==="small"){const r=p.e==="round"?8:5;c.fillStyle=p.k==="panda"?"#222":lo;c.beginPath();c.arc(cx-16,cy+hy-12,r,0,6.283);c.arc(cx+16,cy+hy-12,r,0,6.283);c.fill();c.stroke()}
+  c.restore();
+  // body
+  if(p.b==="turtle"){c.fillStyle=grad(cx,cy,34);c.beginPath();c.ellipse(cx,cy+2,34,24,0,Math.PI,0);c.lineTo(cx+34,cy+10);c.lineTo(cx-34,cy+10);c.fill();c.stroke();c.strokeStyle="rgba(0,0,0,.25)";for(const x of[-16,0,16]){c.beginPath();c.moveTo(cx+x,cy-20);c.lineTo(cx+x,cy+10);c.stroke()}c.strokeStyle="rgba(0,0,0,.4)"}
+  if(p.b!=="snake"){c.fillStyle=grad(cx,cy,bw);c.beginPath();if(p.b==="fish"){c.ellipse(cx,cy,bw,bh,0,0,6.283);c.fill();c.stroke();c.beginPath();c.moveTo(cx+bw-4,cy);c.lineTo(cx+bw+16,cy-14+Math.sin(t/180)*4);c.lineTo(cx+bw+16,cy+14+Math.sin(t/180)*4);c.closePath();c.fill();c.stroke()}
+    else if(p.b!=="turtle"){c.ellipse(cx,cy+(p.b==="tall"?4:0),bw,bh,0,0,6.283);c.fill();c.stroke()}
+    else{c.beginPath();c.ellipse(cx+bw-6,cy+2,12,10,0,0,6.283);c.fill();c.stroke()}}
+  if(p.k==="belly"||p.k==="panda"){c.fillStyle=p.k==="panda"?"#222":"#fff";if(p.k==="panda"){c.beginPath();c.ellipse(cx-9,cy-5,7,6,.4,0,6.283);c.ellipse(cx+9,cy-5,7,6,-.4,0,6.283);c.fill()}else{c.beginPath();c.ellipse(cx,cy+8,bw*.55,bh*.7,0,0,6.283);c.fill()}}
+  if(p.s){c.strokeStyle="rgba(0,0,0,.3)";c.lineWidth=3;for(const x of[-14,0,14]){c.beginPath();c.moveTo(cx+x,cy-bh+2);c.lineTo(cx+x*.8,cy-bh+12);c.stroke()}c.lineWidth=2;c.strokeStyle="rgba(0,0,0,.4)"}
+  if(p.k==="spots"){c.fillStyle="rgba(0,0,0,.22)";for(const [x,y] of[[-14,8],[10,12],[18,2],[-4,14]]){c.beginPath();c.arc(cx+x,cy+y,3.5,0,6.283);c.fill()}}
+  // face
+  const ey=cy+hy+8;c.save();c.translate(hx,0);
+  const eyes=p.e==="eyes";
+  for(const s of[-9,9]){c.fillStyle="#fff";c.beginPath();c.arc(cx+s,eyes?ey-12:ey,eyes?7:5.5,0,6.283);c.fill();c.stroke();
+    if(!blink){c.fillStyle="#111";c.beginPath();c.arc(cx+s+1,(eyes?ey-12:ey)+1,eyes?3.4:2.8,0,6.283);c.fill();c.fillStyle="#fff";c.beginPath();c.arc(cx+s+2.2,(eyes?ey-12:ey),1,0,6.283);c.fill()}
+    else{c.strokeStyle="#111";c.beginPath();c.moveTo(cx+s-4,eyes?ey-12:ey);c.lineTo(cx+s+4,eyes?ey-12:ey);c.stroke();c.strokeStyle="rgba(0,0,0,.4)"}}
+  c.fillStyle="rgba(255,90,120,.35)";for(const s of[-15,15]){c.beginPath();c.ellipse(cx+s,ey+7,4,2.6,0,0,6.283);c.fill()}
+  c.strokeStyle="#111";c.lineWidth=1.6;c.beginPath();c.arc(cx,ey+7,3.4,.15,Math.PI-.15);c.stroke();c.lineWidth=2;c.strokeStyle="rgba(0,0,0,.4)";
+  if(p.b==="tall"&&p.id==="pen"){c.fillStyle="#ffb347";c.beginPath();c.moveTo(cx-4,ey+3);c.lineTo(cx+4,ey+3);c.lineTo(cx,ey+9);c.fill()}
+  c.restore();
+  // marks
+  const star=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.closePath();c.fill()};
+  const my=cy+(p.b==="tall"?14:10);
+  if(p.k==="star")star(cx,my,6,"#ffe27a");
+  if(p.k==="gem"){c.fillStyle="#3ff0ff";c.beginPath();c.moveTo(cx,my-6);c.lineTo(cx+5,my);c.lineTo(cx,my+6);c.lineTo(cx-5,my);c.closePath();c.fill();c.stroke()}
+  if(p.k==="bolt"){c.fillStyle="#ffe94d";c.beginPath();c.moveTo(cx+2,my-8);c.lineTo(cx-5,my+1);c.lineTo(cx,my+1);c.lineTo(cx-2,my+9);c.lineTo(cx+6,my-1);c.lineTo(cx+1,my-1);c.closePath();c.fill()}
+  if(p.k==="clock"){c.fillStyle="#fff";c.beginPath();c.arc(cx,my-2,7,0,6.283);c.fill();c.stroke();c.strokeStyle="#111";c.beginPath();c.moveTo(cx,my-2);c.lineTo(cx,my-7);c.moveTo(cx,my-2);c.lineTo(cx+4,my-2);c.stroke();c.strokeStyle="rgba(0,0,0,.4)"}
+  if(p.k==="stars"){for(const [x,y,r] of[[-16,6,3],[12,10,2.4],[20,-2,2],[-4,14,2]])star(cx+x,cy+y,r,"rgba(255,255,255,.85)")}
+  // head gear
+  const gy=cy+hy-bh+(p.b==="tall"?-6:-4);
+  if(p.h==="halo"){c.strokeStyle="#ffe27a";c.lineWidth=3;c.beginPath();c.ellipse(cx+hx,gy-10,12,4,0,0,6.283);c.stroke();c.lineWidth=2;c.strokeStyle="rgba(0,0,0,.4)"}
+  if(p.h==="crown"){c.fillStyle="#ffd23f";c.beginPath();const X=cx+hx;c.moveTo(X-12,gy-2);c.lineTo(X-12,gy-14);c.lineTo(X-6,gy-8);c.lineTo(X,gy-16);c.lineTo(X+6,gy-8);c.lineTo(X+12,gy-14);c.lineTo(X+12,gy-2);c.closePath();c.fill();c.stroke();c.fillStyle="#ff4fa3";c.beginPath();c.arc(X,gy-6,2.2,0,6.283);c.fill()}
+  // sparkles for epic and above
+  if(ri>=3){for(let i=0;i<(ri>=5?6:ri>=4?4:2);i++){const a=t/700+i*6.283/(ri>=5?6:ri>=4?4:2),x=cx+Math.cos(a)*(W*.38),y=cy-6+Math.sin(a*1.3)*(H*.3);c.fillStyle=p.r==="m"?"hsl("+((hue+i*60)%360)+",95%,70%)":rar.col;c.globalAlpha=.55+.45*Math.sin(t/200+i);star(x,y,3.4,c.fillStyle);c.globalAlpha=1}}
+  c.restore();
+}
+let PET_FILTER="all";
+function renderPets(){
+  const box=$("#ptbox");if(!box)return;petTick();const r=petRate(),cap=r*PET_CAPH,bn=petBonus(),owned=PETS.filter(p=>petLv(p.id)).length;
+  const list=PETS.filter(p=>PET_FILTER==="all"||p.r===PET_FILTER);
+  box.innerHTML=`<div class="card" style="max-width:820px"><b>Your pets · ${owned} of ${PETS.length}</b><span class="muted">Pets earn shards while you play or are away. Earnings are stored for up to ${PET_CAPH} hours, so come back and collect. Rarer pets earn far more. Collection bonus: +2% per pet owned and +10% for each rarity you own completely (now +${Math.round((bn.m-1)*100)}%).</span>
+   <div class="row" style="align-items:center"><span class="pill" id="ptpot">0 / ${Math.floor(cap)} ◆</span><span class="pill">${r} ◆ per hour</span><button class="pri" id="ptcol" ${r?"":"disabled"}>Collect</button></div></div>
+   <div class="row" style="margin-top:12px;flex-wrap:wrap"><button data-pf="all" class="${PET_FILTER==="all"?"sel":""}">All</button>${PET_RAR.map(x=>`<button data-pf="${x.id}" class="${PET_FILTER===x.id?"sel":""}" style="color:${x.col}">${x.n}</button>`).join("")}</div>
+   <div class="pet-grid">${list.map(p=>{const lv=petLv(p.id),own=lv>0,mx=lv>=PET_MAXLV,rr=petRar(p);
+    return `<div class="card pet ${p.r==="m"?"pet-m":""}" style="border-color:${rr.col}88;box-shadow:0 0 ${PET_RAR.indexOf(rr)*5}px ${rr.col}55"><span class="pet-tag" style="background:${rr.col}">${rr.n}</span><canvas width="150" height="120" data-petcv="${p.id}" style="width:150px;height:120px;align-self:center;${own?"":"filter:grayscale(1) brightness(.55)"}"></canvas><b>${p.n}</b><span class="muted">${p.d}</span>
+    <span class="pill" style="align-self:flex-start">${own?petInc(p)+" ◆/hour · Level "+lv:p.inc+" ◆/hour"}</span>
+    <button class="${own&&!mx?"":"pri"}" data-pet="${p.id}" ${mx?"disabled":""}>${!own?"Buy for "+p.cost.toLocaleString()+" ◆":mx?"Max level":"Upgrade for "+petUp(p).toLocaleString()+" ◆"}</button></div>`}).join("")}</div>`;
+  $("#ptcol").onclick=()=>{petCollect();renderPets()};
+  $$("[data-pf]").forEach(b=>b.onclick=()=>{PET_FILTER=b.dataset.pf;renderPets()});
+  $$("[data-pet]").forEach(b=>b.onclick=()=>{if(petBuy(b.dataset.pet))renderPets()});
+  const cvs=[...box.querySelectorAll("[data-petcv]")];
+  const loop=ts=>{if(!box.isConnected||screen!=="pets")return;const P2=petTick(),e=$("#ptpot");if(e)e.textContent=Math.floor(P2.pot)+" / "+Math.floor(petRate()*PET_CAPH)+" ◆";
+    for(const cv of cvs){const p=PETS.find(x=>x.id===cv.dataset.petcv);petDraw(cv,p,ts,petLv(p.id)>0)}requestAnimationFrame(loop)};
+  requestAnimationFrame(loop)}
 
 /* ---------- customize ---------- */
 function swBtn(ci,key){const id="c"+ci,own=owns(id);return `<button class="sw ${own?"":"lock"} ${S.sel[key]===COLORS[ci]?"sel":""}" style="background:${COLORS[ci]}" data-pick="${key}:${COLORS[ci]}" ${own?"":"disabled"} aria-label="Color ${ci+1}"></button>`}
@@ -3184,7 +3428,7 @@ function chatInit(){S.groups=S.groups||[];S.blocked=S.blocked||[];S.gifts=S.gift
 chatInit();
 
 (function(){
-  const P={beat:'<path d="M4 18V8M9 18V4M14 18v-7M19 18V6"/>',depths:'<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 8v8M8 10l4 2 4-2"/>',galaxy:'<path d="M12 2l3 7 7 1-5 5 1.5 7L12 18l-6.5 4L7 15 2 10l7-1z"/>',surge:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',community:'<path d="M4 19v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 5a3 3 0 0 1 0 6M18 14a4 4 0 0 1 3 4v1"/>',access:'<circle cx="12" cy="5" r="2"/><path d="M5 8h14M12 8v6m0 0-3 6m3-6 3 6"/>',season:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',friends:'<path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M17 8v6M14 11h6"/>',codes:'<path d="M4 8h16v10H4zM4 12h16M9 8V6a3 3 0 0 1 6 0v2"/>',lane:'<path d="M4 20 9 4M20 20 15 4M12 6v3M12 12v3M12 18v2"/>',trade:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',levels:'<path d="M8 5v14l11-7z"/>',story:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',bots:'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01"/>',custom:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/>',shop:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',hatch:'<path d="M12 3c4 0 7 6 7 11a7 7 0 0 1-14 0c0-5 3-11 7-11z"/>',gamble:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/>',daily:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16"/><path d="M12 9c-3 0-4-4-1.5-4S12 9 12 9zm0 0c3 0 4-4 1.5-4S12 9 12 9z"/>',chal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',editor:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',ai:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',board:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M12 14v4M8 20h8M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',account:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',quest:'<rect x="4" y="10" width="7" height="7" rx="1.5"/><path d="M2 20h20M13 14h4V8h4"/>',records:'<path d="M7 4h10v5a5 5 0 01-10 0zM5 5H3v2a3 3 0 003 3M19 5h2v2a3 3 0 01-3 3M12 14v4M8 21h8"/>',speedrun:'<path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-6"/>',trial:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>',arcade:'<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10v5M5.5 12.5h5M16 11h.01M18 14h.01"/>',clicker:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',adventure:'<path d="M5 21V8l3-2v3l3-3v3l3-3v3l3-2v13z"/><path d="M10 21v-5h4v5"/>',eggs:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'};
+  const P={pets:'<circle cx="7" cy="8" r="2"/><circle cx="17" cy="8" r="2"/><circle cx="4.5" cy="13" r="1.8"/><circle cx="19.5" cy="13" r="1.8"/><path d="M12 12c-3 0-5 3-5 5.5 0 1.6 1.4 2 2.5 1.5 1-.5 1.7-.7 2.5-.7s1.5.2 2.5.7c1.1.5 2.5.1 2.5-1.5 0-2.5-2-5.5-5-5.5z"/>',xmas:'<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M12 9v11M4 13h16M12 9c-3-4-6-1-3 0M12 9c3-4 6-1 3 0"/>',beat:'<path d="M4 18V8M9 18V4M14 18v-7M19 18V6"/>',depths:'<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 8v8M8 10l4 2 4-2"/>',galaxy:'<path d="M12 2l3 7 7 1-5 5 1.5 7L12 18l-6.5 4L7 15 2 10l7-1z"/>',surge:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',community:'<path d="M4 19v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 5a3 3 0 0 1 0 6M18 14a4 4 0 0 1 3 4v1"/>',access:'<circle cx="12" cy="5" r="2"/><path d="M5 8h14M12 8v6m0 0-3 6m3-6 3 6"/>',season:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',friends:'<path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M17 8v6M14 11h6"/>',codes:'<path d="M4 8h16v10H4zM4 12h16M9 8V6a3 3 0 0 1 6 0v2"/>',lane:'<path d="M4 20 9 4M20 20 15 4M12 6v3M12 12v3M12 18v2"/>',trade:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',levels:'<path d="M8 5v14l11-7z"/>',story:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',bots:'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01"/>',custom:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/>',shop:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',hatch:'<path d="M12 3c4 0 7 6 7 11a7 7 0 0 1-14 0c0-5 3-11 7-11z"/>',gamble:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/>',daily:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16"/><path d="M12 9c-3 0-4-4-1.5-4S12 9 12 9zm0 0c3 0 4-4 1.5-4S12 9 12 9z"/>',chal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',editor:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',ai:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',board:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M12 14v4M8 20h8M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',account:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',quest:'<rect x="4" y="10" width="7" height="7" rx="1.5"/><path d="M2 20h20M13 14h4V8h4"/>',records:'<path d="M7 4h10v5a5 5 0 01-10 0zM5 5H3v2a3 3 0 003 3M19 5h2v2a3 3 0 01-3 3M12 14v4M8 21h8"/>',speedrun:'<path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-6"/>',trial:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>',arcade:'<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10v5M5.5 12.5h5M16 11h.01M18 14h.01"/>',clicker:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',adventure:'<path d="M5 21V8l3-2v3l3-3v3l3-3v3l3-2v13z"/><path d="M10 21v-5h4v5"/>',eggs:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'};
   const hs=[330,190,260,160,40,20,300,200,50,170,280,120,0,210,150,70];
   $$("#s-home .menu button").forEach((b,i)=>{const k=b.dataset.go||(b.id==="aibtn"?"ai":"");const sp=document.createElement("span");sp.className="ic";sp.style.setProperty("--h",hs[i%hs.length]);sp.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(P[k]||P.levels)+'</svg>';b.prepend(sp)});
 })();
@@ -6319,6 +6563,7 @@ function easyWire(){const e=$("#easyx");if(e)e.onchange=()=>{S.easy=e.checked;if
 /* ---------- install as an app (Chrome / Edge / Android; works on the online version) ---------- */
 (function(){const j=document.getElementById("jump");if(!j)return;document.querySelectorAll(".menu .mg").forEach((h,i)=>{h.id="mg"+i;const b=document.createElement("button");b.textContent=h.textContent.trim();b.onclick=()=>h.scrollIntoView({behavior:"smooth",block:"start"});j.appendChild(b)})})();
 setTimeout(()=>{try{arcAuto()}catch(e){}},4000);addEventListener("online",()=>{try{arcAuto()}catch(e){}});
+setTimeout(()=>{try{fpsSync();xmasSub()}catch(e){}},0);
 let PWA_EV=null;
 const PWA_STANDALONE=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&!navigator.webdriver)addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});

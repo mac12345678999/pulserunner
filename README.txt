@@ -384,3 +384,26 @@ ARCADE: SHOWS IF A GAME CAN BE SAVED
 ARCADE: AUTO DOWNLOAD SWITCH
 - A switch at the top of Arcade. When on, every game you add is saved for offline by itself if its site allows
   copying, and games that were not saved yet are saved when you open the app with wifi. Off by default.
+
+PROFESSIONAL LOOK PASS
+- Calmer, consistent styling: solid panels with thin borders, one accent colour for primary buttons,
+  tidier banner, header with a small logo mark, consistent corner radius and form fields, and a footer.
+
+NEON GRADIENT PASS
+- Gradients are back and brighter: pink to violet to cyan on the logo, banner title (slowly animated),
+  gradient edge on the banner, glowing gradient buttons and tiles, glassy header and chips.
+
+FPS COUNTER AND ADVENT CALENDAR
+- FPS button in the top bar shows a small live frames-per-second and frame-time box on every screen
+  (green 55+, yellow 30+, red below). It stays on until you turn it off.
+- Advent Calendar (Rewards and shops, and the banner): 25 doors for December. Door N opens on December N.
+  Missed doors can be opened until the end of December. Rewards grow each day (day 25 pays 1000),
+  opening all 25 adds 500. It uses your device's date and starts a fresh calendar every year.
+
+PETS (19 pets, 6 rarities)
+- Pets screen (Rewards and shops, and the banner). Rarities: Common, Uncommon, Rare, Epic, Legendary, Mythic,
+  each with its own colour tag and glow (Mythic has a shifting rainbow). Rarer pets earn far more and cost far more:
+  Pixel Pup 300 ◆ (20/h) up to Pulse God 2,500,000 ◆ (190,000/h). Epic and above have sparkles.
+- Each pet upgrades to level 5 (income x3). Earnings are stored for up to 6 hours until you press Collect.
+- Collection bonus: +2% income per pet owned and +10% for every rarity you own completely.
+- Filter buttons by rarity. Earnings use your device clock; moving the clock back gives nothing extra.
