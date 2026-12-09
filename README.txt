@@ -400,10 +400,40 @@ FPS COUNTER AND ADVENT CALENDAR
   Missed doors can be opened until the end of December. Rewards grow each day (day 25 pays 1000),
   opening all 25 adds 500. It uses your device's date and starts a fresh calendar every year.
 
-PETS (19 pets, 6 rarities)
-- Pets screen (Rewards and shops, and the banner). Rarities: Common, Uncommon, Rare, Epic, Legendary, Mythic,
-  each with its own colour tag and glow (Mythic has a shifting rainbow). Rarer pets earn far more and cost far more:
-  Pixel Pup 300 ◆ (20/h) up to Pulse God 2,500,000 ◆ (190,000/h). Epic and above have sparkles.
-- Each pet upgrades to level 5 (income x3). Earnings are stored for up to 6 hours until you press Collect.
-- Collection bonus: +2% income per pet owned and +10% for every rarity you own completely.
-- Filter buttons by rarity. Earnings use your device clock; moving the clock back gives nothing extra.
+PETS (100 pets, 6 rarities)
+- Pets screen (Rewards and shops, and the banner). Rarities: Common 22, Uncommon 20, Rare 20, Epic 16,
+  Legendary 12, Mythic 10. Each has a colour tag; Legendary and Mythic glow, Epic and above have sparkles,
+  Mythic has a shifting rainbow. Pets are drawn in code with different bodies, ears, wings, tails and marks.
+- Pixel Pup 300 ◆ (20/h) up to Beat Seraph 6,500,000 ◆ (about 464,000/h). Each pays back its price in 13 to 16
+  hours at level 1. Each pet upgrades to level 10 (income x5.5, each upgrade costs more). Earnings are stored for up to 6 hours until you press Collect.
+- Collection bonus: +1% income per pet owned and +10% for every rarity you own completely (up to +260%).
+- Filter by rarity, Owned only, and a search box. Animation runs for visible pets only; Graphics: Low slows it.
+- Earnings use your device clock; moving the clock back gives nothing extra.
+
+PET ARENA (battle mode) AND PET UPGRADES
+- Pets now upgrade to level 10. A pet's level raises its income and its battle stats (+18% HP and attack per level).
+- Pet Arena (Play group, and the banner): pick up to 3 pets and fight a ladder of enemy teams in auto-battles.
+  Faster pets act first. Every third turn a pet uses a special move: Power Strike (double damage), Heal (35% to the
+  weakest ally), Guard (shield for the team) or Burst (70% damage to all enemies). 10% critical hits.
+- Each win pays 30 + 12 per stage in shards and moves you to the next stage; a loss pays nothing and you stay on the stage.
+  Enemies get stronger with every stage and rarer as you climb. Stages 1 to 3 are easier.
+- Speed x1/x2/x4 and Skip buttons. Demon Mode: enemies are 50% stronger and rewards are doubled.
+- Fights are decided by a seeded simulation first and then played back, so Skip gives the same result.
+
+REPLAYS FOR ALL LEVELS
+- Every cleared level is recorded automatically in every mode: the 39 main levels, your own levels, Story,
+  Adventure, Endless Surge, Speedruns, Remix, Daily and more. Demon runs keep their speed.
+- Replays screen (Play group, and the banner): Watch, Copy code, Pin, Delete, search by level name,
+  and Import a code a friend sent. The newest 60 are kept (pinned ones are never removed).
+- The clear screen also has a Watch replay button. While watching you get a Speed x1/x2/x4 button and Leave.
+  Ghost replays of other players get the speed button too.
+- Replays store only your button presses and play back through the same game physics. Runs that used assist
+  hitboxes, practice mode, Easy mode, or the monster levels that adapt to you are not recorded, because they
+  could not play back the same way. Replays are saved on this device (IndexedDB), not on the server.
+
+PULSE BEAT REBUILD + QUALITY PASS
+- Pulse Beat now has 4 songs (Neon Warmup, Pulse Drive, Overclock, Endless Pulse) with fixed charts, and difficulties Practice (cannot fail), Easy, Normal, Hard.
+- Custom keys: Keys button on the Pulse Beat menu, tap a lane, press a key. Duplicates swap. Arrow keys always work. Touch taps work too.
+- Pause with Esc or P, beat sound toggle, grades S to D, best per song and difficulty, shards and first-clear bonus. Demon still applies (faster, tighter, double shards).
+- New visuals: beat-pulsing background, gem notes, hit ripples, particles, combo flashes, early/late feedback, progress bar.
+- Phone layout: header grid, floating game buttons hidden while menus are open, Depths menu room.
