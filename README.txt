@@ -539,3 +539,16 @@ TOWER II, PHONE PLAY, GRAPHICS, WEAKER HELPERS, POLISH
   vibration on jump and death (Settings, Android), 44px touch targets, safe-area padding.
 - Graphics (Customize > Settings): Auto, Low (smoothest on phones) or High (sharpest).
 - Look: glass panels, depth shadows, glossy buttons and smoother screen transitions.
+
+COPYRIGHT NOTICE
+- A footer on every screen says "(c) <year> Pulse Runner. All rights reserved." with an "About and legal" section (originality, no affiliation with other games, font license, user content).
+- COPYRIGHT.txt is included in the zip. To put your own name on it, replace "Pulse Runner" in the footer text of index.html and in COPYRIGHT.txt.
+
+REALISM UPDATE
+- Ships, UFOs, wave darts and spiders now use metallic hull shading (gradient, specular streak, bounce light, outline),
+  animated engine flames, glass canopies, blinking UFO rim lights and jointed glowing-eye spider legs.
+- Pets get studio lighting, soft depth shadows, a fur/skin grain and a rim light, plus a soft contact shadow.
+- Visual only: hitboxes and gameplay are unchanged.
+
+PETS, REALISTIC LOOK
+- Pets now have realistic eyes (iris, pupil, glints, eyelid shadow), a glossy nose and mouth, fur strands and ambient shading instead of the cartoon blush and smile.
