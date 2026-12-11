@@ -437,3 +437,105 @@ PULSE BEAT REBUILD + QUALITY PASS
 - Pause with Esc or P, beat sound toggle, grades S to D, best per song and difficulty, shards and first-clear bonus. Demon still applies (faster, tighter, double shards).
 - New visuals: beat-pulsing background, gem notes, hit ripples, particles, combo flashes, early/late feedback, progress bar.
 - Phone layout: header grid, floating game buttons hidden while menus are open, Depths menu room.
+
+PULSE BEAT: ADD YOUR OWN SONGS
+- On the Pulse Beat menu, press "Add your song" and pick an audio file you own (MP3, M4A, WAV, OGG; under 30 MB and 10 minutes, up to 12 songs).
+- The game finds the beats in the file on your device, builds a chart for each difficulty and plays your file with it. Nothing is uploaded.
+- Songs are saved in the browser, so they work offline. Use "Remove this song" to delete one.
+- Spotify and YouTube are not supported: they do not give web pages access to their audio.
+
+ARCADE: SEARCH YOUR SAVED PAGES
+- The Arcade page has a "Search your saved pages" box. It searches the text of every page saved on this device (sites saved with Save offline, and files you added), with no wifi needed.
+- Results show a snippet and an Open button. Pages that are not saved offline are not searched, and the box says how many were skipped.
+- It cannot search the live web. Sites like google.com block being copied, and their search is made on their servers.
+
+LOOK PASS
+- Styled text boxes and drop-downs everywhere (Pets search, Arcade, Records), with a glowing focus ring.
+- Cards lift on hover, buttons press down, progress bars have a gradient flow, thin themed scrollbars, gradient page titles, frosted toasts.
+- Records, Speedruns and Time Trials content now lines up with the page title.
+- Motion is turned off when the device asks for reduced motion.
+
+SPIDER MODE
+- New green Spider portal. As a spider you run along the floor or the ceiling. Tap to jump to the other side instantly, as in Geometry Dash.
+- New ceiling spikes (red, pointing down). Floor spikes force you up, ceiling spikes force you down.
+- Two new levels: Spider Nest (Hard) and Web of Lies (Insane). Both are checked by the level solver, also at Demon speed (1.2 and 1.1).
+- The level maker has Spider portal and Ceiling spike tools. Random and adventure level generators can include spider sections.
+- New achievement: Eight legs. The spider is drawn with legs in the 2D and 3D views and uses your skin colors.
+
+POWER-UP AND PET BALANCE
+- Galaxy Attack power-ups are weaker: 5% drop chance, shield lasts 3 seconds, weapon pickups stop at level 3, only 1 bomb can be held, and extra lives stop at 3.
+- Pets cost about 40% less, earn about 50% less per hour, and leveling up costs about 33% less (cheaper steps and a gentler rise). Pets you already own keep their levels.
+
+MORE 3D LOOK
+- In the 3D view your cube is now a real 3D box with six lit faces that spins as you jump (other shapes and vehicles keep the flat picture).
+- In the flat 2D view your runner has a thick extruded side for depth.
+- Buttons are raised with a visible edge and press down when clicked. Cards sit on layered shadows and tilt a little when you hover over them. Reduced-motion and touch devices skip the tilt.
+
+CUSTOM MENU COLORS
+- Open Custom (the skin screen) and scroll to "Menu colors". Pick a preset (Neon, Ocean, Sunset, Forest, Candy, Crimson, Mono) or set the three accent colors and the background yourself. Reset colors restores the original look.
+- The colors change buttons, titles, glows, borders and the page background, and are saved on your device.
+
+TROLL LEVELS AND PET DUELS
+- New level pieces (also in the level maker): Fake spike (harmless), Trap spike (hidden until close, then pops up and hurts), Ghost block (looks solid, you pass through), Decoy portal (does nothing), and Troll sign (taunting text). Two new levels: Troll Tower (Normal) and Absolute Troll (Insane). All checked by the solver, also at Demon speed.
+- Pet Arena now has a Duels tab: 12 named rivals with their own fighting styles and team sizes, best-of-3 duels, a rating that goes up and down, win streak bonus, a first-win bonus, and a Rated match button that picks a rival near your rating. The Ladder is unchanged.
+
+TOWERS AND MORE TROLL LEVELS
+- Adventure is now "the Towers": 8 towers with a picker. Main tower (40 floors, floors 1-24 unchanged, 25-40 mix every mode and 5 WASD floors),
+  Cube, Ship, UFO, Wave, Spider and Troll towers (12 floors each) and a WASD tower (15 floors, the Cube Quest levels).
+- Every runner floor uses a seed checked by the built-in solver. Boss and monster floors every 4th floor. Progress is saved per tower.
+- 4 new troll levels (L44-L47): 47 main levels now.
+
+BUG CHECK AND TOWER POLISH
+- Easy mode box on the Adventure screen is now one compact line (tap for details).
+- Tower tabs have a colour stripe per tower; the screen scrolls to your current floor.
+- "Best 0%" is hidden until you have a real best.
+
+THE GAUNTLET
+- New screen (Home tile and chip). 8 stages back to back: the hardest floor of the Cube, Ship, UFO, Wave, Spider and Troll towers, the last Cube Quest
+  WASD platformer, then floor 40 of the main tower. 5 hearts for the whole run; every death costs one and restarts the stage.
+- Pays 150 x stage on first clears, 2500 for the first full clear and 300 for repeats. Tracks best stage, full clears and fewest deaths.
+- Easy mode on = no records and no clear bonus.
+
+NEW SKINS AND A BETTER ADVENT CALENDAR
+- Skins: new shapes (Octagon, Shield, Gem), faces (Nerd, Sleepy, Silly, Devil), trails (Heart Trail, Pixels) and patterns (Zigzag, Stars, Waves, Plaid).
+- 3 outfit slots (save and load your whole look) and a "Surprise me" button that only uses what you own.
+- Advent Calendar: doors 4, 7, 10, 13, 16, 19 and 22 unlock Christmas skins (Snowfall and Candy Cane trails, Santa, Elf and Snowman faces,
+  Snowflake shape, Winter Night background). Those items cannot be bought. A duplicate pays 100 shards.
+- Also: on-time streak bonus, milestones at 5/10/15/20 doors, countdown, "Today" marker, progress bar, "Open all ready doors" button.
+
+MORE LEVELS
+- 12 new main levels (L48-L59): two each for Cube, Ship, UFO, Wave, Spider, and two mixed finales. 59 main levels now. All solver-checked at their Demon speeds.
+- Cube, Ship, UFO, Wave, Spider and Troll towers grow from 12 to 18 floors (new names, solver-checked seeds). Their tower-clear bonus now comes at floor 18.
+- The Gauntlet now uses floor 18 of each tower.
+
+CHATGPT FOR THE AI LEVEL MAKER
+- Level Maker > AI level maker > "Use ChatGPT": paste your own OpenAI API key, tick Use ChatGPT, (optionally change the model, default gpt-4o-mini) and press Test.
+- ChatGPT only plans the level (difficulty, length, modes and their order, pacing curve, style). The built-in builder and test bot still build the level and
+  check it can be beaten. If OpenAI errors, is slow (20 s) or the key is wrong, it falls back to the built-in designer automatically.
+- The key is stored only in this browser (its own storage entry), never in your save, cloud backup or exports, and is sent only to api.openai.com.
+  Anyone using this browser can see it, so use a key with a spending limit and press "Forget key" on shared devices.
+
+FREE AI MODELS FOR THE AI LEVEL MAKER
+- "Use an AI model" now has a provider list: ChatGPT (OpenAI, paid), Google Gemini (free tier), Groq (free tier), Pollinations (free key),
+  Ollama on this computer (free, no key) and Other (any OpenAI-compatible server). Free tiers need a free key made on the provider's site.
+- Models and limits of free tiers change; the model name box can be edited. Providers that do not support JSON mode are retried without it.
+- Ollama needs OLLAMA_ORIGINS set to allow this page (for example OLLAMA_ORIGINS=* ollama serve).
+
+FREE AI FOR EVERYONE (one-time setup by you, the site owner)
+- The AI level maker now defaults to "Free AI (built in)" for every player on the hosted game. Players paste nothing. If it is not set up, the game
+  quietly uses the built-in designer instead, so nothing breaks.
+- To switch it on: Cloudflare dashboard > your Pages project > Settings > Variables and secrets > add a SECRET named AI_KEY holding a key from
+  aistudio.google.com/apikey (free tier), then redeploy. Your key stays on Cloudflare and is never sent to players' browsers.
+- Optional variables: AI_MODEL (default gemini-2.5-flash), AI_BASE (any OpenAI-compatible base URL, default Google's), AI_PER_HOUR (plans per player per hour, default 12),
+  AI_DAILY (total plans per day across everyone, default 1500; free tiers have their own limits, so keep this at or below them).
+- Needs the existing PR_KV namespace (used for the per-player and daily limits). When a limit is hit, players are told and the built-in designer still builds the level.
+
+TOWER II, PHONE PLAY, GRAPHICS, WEAKER HELPERS, POLISH
+- Tower II (Adventure): 30 harder floors mixing every mode, WASD floors at 8, 15, 22 and 30. Unlocks after floor 24 of The Tower. Every runner floor is solver-checked.
+- Ship sections in towers are easier: tunnels are widened on every tower floor that has a ship section (twice as much in the Ship Tower).
+- Weaker: Galaxy power-up drops (5% to 3.5%), shield pickup 3s to 2s, all buddies slower and weaker (Overlord especially), buddy upgrades cost more,
+  pets earn less (income /24 instead of /16, smaller collection bonus), and pet level growth in the Pet Arena is smaller.
+- Phone: HUD moves below the game on narrow screens, Fullscreen button (locks landscape where the browser allows it), rotate tip in portrait,
+  vibration on jump and death (Settings, Android), 44px touch targets, safe-area padding.
+- Graphics (Customize > Settings): Auto, Low (smoothest on phones) or High (sharpest).
+- Look: glass panels, depth shadows, glossy buttons and smoother screen transitions.

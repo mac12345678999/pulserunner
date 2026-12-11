@@ -123,6 +123,41 @@ function lvDecode(code) {
   for (const x of d.o) if (!Array.isArray(x) || x.length < 3 || typeof x[0] !== "string" || !/^[A-Za-z0-9]{1,3}$/.test(x[0]) || !Number.isFinite(+x[1]) || !Number.isFinite(+x[2]) || Math.abs(+x[1]) > 1e5 || Math.abs(+x[2]) > 1e3) return null;
   return { n: cleanTxt(d.n, 24) || "Shared level", len: d.o.length };
 }
+// ---- free AI level planner: the provider key lives only in the AI_KEY secret on the server, never in the page ----
+const AI_SYS = `You design levels for a Geometry Dash style auto-runner. Read the player's request and reply with ONLY a JSON object, no other text:
+{"name": short level name, letters and spaces only, max 20 chars,
+"diff": integer 1-6 (1 easy, 3 normal, 5 hard, 6 extreme),
+"len": integer 40-110 (how long, or null to pick from difficulty),
+"orbs": boolean, "ship": boolean, "wave": boolean, "ufo": boolean, "rev": boolean (gravity flip portals),
+"modes": array of up to 5 items from "ship","wave","ufo","rev" giving the order of vehicle/portal sections, or [],
+"curve": one of "ramp","flat","wave","finale" (how difficulty changes along the level),
+"style": {"spiky": boolean, "blocks": boolean, "coins": boolean, "tight": boolean, "rhythm": boolean, "sparse": boolean, "stairs": boolean, "secret": boolean (secret coin, only with ship)},
+"notes": array of up to 6 short plain phrases describing what you set}
+Turn on only what the request asks for or clearly implies.`;
+async function aiPlan(env, KV, req, body) {
+  if (!env.AI_KEY) return J({ error: "off" }, 503);
+  const ip = ipOf(req), hour = Math.floor(Date.now() / 3600000), day = Math.floor(Date.now() / 86400000);
+  const kh = "ai:" + ip + ":" + hour, kd = "aig:" + day;
+  const nh = parseInt((await KV.get(kh)) || "0", 10), nd = parseInt((await KV.get(kd)) || "0", 10);
+  if (nh >= (parseInt(env.AI_PER_HOUR, 10) || 12)) return J({ error: "You used your free AI plans for this hour." }, 429);
+  if (nd >= (parseInt(env.AI_DAILY, 10) || 1500)) return J({ error: "The free AI is used up for today." }, 429);
+  await KV.put(kh, String(nh + 1), { expirationTtl: 4000 });
+  await KV.put(kd, String(nd + 1), { expirationTtl: 90000 });
+  const want = cleanTxt(body.want, 300) || "a fun level", diff = ["Easy", "Normal", "Hard", "Extreme"].includes(body.diff) ? body.diff : "Normal";
+  const base = String(env.AI_BASE || "https://generativelanguage.googleapis.com/v1beta/openai").replace(/\/+$/, "");
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 20000);
+  try {
+    const go = (json) => fetch(base + "/chat/completions", { method: "POST", signal: ac.signal, headers: { "content-type": "application/json", authorization: "Bearer " + env.AI_KEY },
+      body: JSON.stringify(Object.assign({ model: env.AI_MODEL || "gemini-2.5-flash", temperature: 0.7, messages: [{ role: "system", content: AI_SYS }, { role: "user", content: "Difficulty setting chosen by the player: " + diff + ".\nRequest: " + want }] }, json ? { response_format: { type: "json_object" } } : {})) });
+    let r = await go(true); if (r.status === 400) r = await go(false);
+    if (!r.ok) return J({ error: "upstream", status: r.status }, 502);
+    const j = await r.json(), txt = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+    const mt = /\{[\s\S]*\}/.exec(String(txt || ""));
+    if (!mt) return J({ error: "upstream" }, 502);
+    return J({ plan: JSON.parse(mt[0]) });
+  } catch (e) { return J({ error: "upstream" }, 502); }
+  finally { clearTimeout(to); }
+}
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -137,6 +172,8 @@ export default {
       try { const txt = await req.text(); if (txt.length > 400000) return J({ error: "Too large" }, 413); body = JSON.parse(txt || "{}"); }
       catch (e) { return J({ error: "Bad request" }, 400); }
     }
+
+    if (route === "ai" && req.method === "POST") return aiPlan(env, KV, req, body);
 
     if (route === "register" && req.method === "POST") {
       if (await limited(KV, req)) return J({ error: "Too many tries. Wait a few minutes." }, 429);
