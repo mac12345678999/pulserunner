@@ -572,3 +572,21 @@ PET HIT TEXT AND ARENA POLISH
 - The arena idle screen previews each team pet's text. Pet cards show their text style.
 - Arena look: night-sky backdrop with horizon glow and perspective floor, glowing rarity platforms under pets, rounded name
   plates with gradient health bars and shield strips, pill banners for stage and special moves.
+
+CHAT TEXT EFFECTS AND POLISH
+- Chat and DM messages can use a pet text effect (the same 17 styles as the Pet Arena). Pick it in Chat > "Message effect";
+  you can choose the styles of pets you own. The effect plays once when a message arrives, and is saved with the message.
+  Other players' effect names are checked against a fixed list, so nothing else can be sent through it. Calm mode and the
+  system "reduce motion" setting turn the animation off.
+- Polish: named shop colors, press and hover feedback, nicer dropdowns and focus glow, smooth scrolling, tidier Study Hub rows on phones.
+
+PET SPECIES UPDATE
+- Each of the 90 animals now has its own anatomy on top of the shared body: bills (duck, parrot, penguin, raven, owls and
+  birds), crab claws, tentacles, antennae, stripes, a raccoon mask, wool, manes and a lion ruff, humps, scales, a cobra hood,
+  shark fin and teeth, whale spout, cracked glowing stone for golems and titans, a peacock fan, crowns, tusks, whiskers and more.
+- A pet draw now costs about 2 ms (the Pets screen redraws about 20 times a second, only for cards on screen).
+
+MINI-GAME PACK
+- New "Mini-Games" screen with 15 quick games: Snake, Pong, Brick Smash, Flap, 2048, Memory Match, Whack-a-Mole, Dodge,
+  Minesweeper, Tic-Tac-Toe, Simon Says, Stack, Type Sprint, Reflex and Lane Dash. Keyboard, mouse and touch all work.
+- Each run can earn up to 15 shards; the pack pays at most 120 shards a day. Best scores are saved with the game.
