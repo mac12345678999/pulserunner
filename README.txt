@@ -552,3 +552,23 @@ REALISM UPDATE
 
 PETS, REALISTIC LOOK
 - Pets now have realistic eyes (iris, pupil, glints, eyelid shadow), a glossy nose and mouth, fur strands and ambient shading instead of the cartoon blush and smile.
+
+STUDY HUB, STUDY BACKGROUNDS, COOLER PETS
+- New "Study Hub" on the menu: math practice (topics and 4 levels, 10-question quiz or 60-second sprint, mistake review),
+  flashcard decks (add as "question | answer" lines, missed cards come back), a calculator (own parser, no eval; scientific
+  functions, degrees or radians, history), a browser (iframe; only http/https; many sites such as Google and YouTube refuse to
+  be shown inside other pages, so there is an Open in new tab button), a focus timer and study backgrounds.
+- Study shards: +1 to +4 per right answer by level, capped at 60 a day.
+- Backgrounds: Chalkboard, Notebook, Blueprint and Formulas, plus the same four as options under Custom background.
+  They show in both the flat and the 3D view. Your own picture also works in 3D now.
+- Pets: rarity-colored glow, glowing eyes from Epic up, an orbiting energy ring on Legendary and Mythic, rising sparks,
+  embers on flame-winged pets and bubbles on fish, and a gentle breathing motion.
+
+PET HIT TEXT AND ARENA POLISH
+- Every pet has its own damage/heal text animation in the Pet Arena (17 styles: Pop, Rumble, Wave, Glitch, Slam, Ghost,
+  Twirl, Pixel, Starburst, Hearts, Fire, Frost, Bubbles, Shock, Toxic, Holy, Rainbow). Flame, fish, bolt, star, gem, snake,
+  halo and Mythic pets get a matching style; the rest are spread by pet. Crits and power moves are bigger.
+  The attacker's style is used for hits, the healer's for heals. Fights themselves are unchanged (same seeds, same results).
+- The arena idle screen previews each team pet's text. Pet cards show their text style.
+- Arena look: night-sky backdrop with horizon glow and perspective floor, glowing rarity platforms under pets, rounded name
+  plates with gradient health bars and shield strips, pill banners for stage and special moves.
