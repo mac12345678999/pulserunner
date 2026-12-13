@@ -590,3 +590,10 @@ MINI-GAME PACK
 - New "Mini-Games" screen with 15 quick games: Snake, Pong, Brick Smash, Flap, 2048, Memory Match, Whack-a-Mole, Dodge,
   Minesweeper, Tic-Tac-Toe, Simon Says, Stack, Type Sprint, Reflex and Lane Dash. Keyboard, mouse and touch all work.
 - Each run can earn up to 15 shards; the pack pays at most 120 shards a day. Best scores are saved with the game.
+
+HOME SCREEN AND MINI-GAME POLISH
+- New home screen: a live attract-mode hero (your cube, trail and background auto-run over spikes), a shimmering title,
+  a progress strip (shards, wins, coins, pets, jumps), six big featured tiles (the Pets tile shows your rarest pet animated),
+  and the old quick-link chips folded into "All modes". Calm mode and Low graphics slow the animation right down.
+- Mini-games: live preview thumbnails on every card, a 3-2-1 countdown, pause (P, Esc, the button, or switching tabs), score
+  pops, particle bursts, shake and confetti on a new best. Fixed Snake skipping its countdown.
