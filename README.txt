@@ -597,3 +597,20 @@ HOME SCREEN AND MINI-GAME POLISH
   and the old quick-link chips folded into "All modes". Calm mode and Low graphics slow the animation right down.
 - Mini-games: live preview thumbnails on every card, a 3-2-1 countdown, pause (P, Esc, the button, or switching tabs), score
   pops, particle bursts, shake and confetti on a new best. Fixed Snake skipping its countdown.
+
+SPECTATE MODE
+- New "Spectate" screen (menu, or press / and search). Pick any of the built-in levels or your own, and an autopilot plays it
+  while you watch. It uses your skin, trail, pet, music and 2D/3D view. Start a marathon through every level, shuffle, or
+  continue after the last level you watched. Filter by difficulty, search by name, speed 1x to 8x, auto-play next.
+- How it works: the same test-player that checks bot levels now records the clicks it chooses, and the replay engine plays
+  them back. Routes are remembered in the browser, so a level only has to be solved once (about 0.3 to 1.4 seconds). If a
+  remembered route ever stops working it is thrown away and solved again once automatically. All 59 levels were solved and
+  cleared in testing.
+- While watching: a controls bar under the game (previous, pause, restart, next, speed, auto-next, leave) and keys: Space pause,
+  N or Right next, P or Left previous, R restart, [ and ] speed, A auto-next, V view. A "level cleared" card shows clicks, run
+  time and what is next, with a 3 second countdown when auto-play is on. The card and the bar fit phones, portrait and landscape.
+- Watching never counts: stats, daily challenges, coins, shards, secret finds, deaths and best percentages stay as they were.
+  This also fixes the old Replays screen, which used to add jumps, coins and clicks while it played back.
+- Fixed: pausing a replay while a click was held released the click on resume, which made the playback fail. Pausing during
+  a replay or spectate also no longer counts toward the "Cold feet" secret.
+- Fixed: Replays used a floating bar that covered the top-right buttons. It now sits under the game with the same controls.
