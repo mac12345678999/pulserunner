@@ -614,3 +614,27 @@ SPECTATE MODE
 - Fixed: pausing a replay while a click was held released the click on resume, which made the playback fail. Pausing during
   a replay or spectate also no longer counts toward the "Cold feet" secret.
 - Fixed: Replays used a floating bar that covered the top-right buttons. It now sits under the game with the same controls.
+
+LANE DASH (MINI-GAME) REBUILT
+- Lane Dash, the last game in the Mini-Game Pack, is now a full neon highway runner instead of a bare three-lane dodge. You
+  race a hover-craft in your skin colours down a 3D synthwave road: tap or press left and right to change lane, up or Space to
+  jump, down to slide. Down in mid-air drops you fast and slides the moment you land.
+- Three kinds of obstacle: barriers (change lane, you cannot hop them), low hurdles (jump) and low laser gates (slide).
+  Coins form lines, and arcs in the air that you collect by jumping. Pick-ups: Shield (absorbs one crash), Magnet (9 seconds),
+  Boost (3 seconds of speed, smashes everything in the way). Close calls, a combo multiplier up to x5 and a bonus for every
+  new zone add to the score.
+- Four zones of 650 m with their own sky, sun, skyline and road colours: Neon City, Sunset Strip, Frost Tunnel, Void Run, then
+  the cycle repeats. The game speeds up from about 86 km/h to about 220 km/h and new obstacle patterns unlock the further you go.
+- Fair by construction: every row of obstacles is generated so that a lane you can reach in time always exists, and rows that
+  need a jump or a slide always get a breather before and after. A perfect autopilot played 300 different tracks for 4 minutes
+  each (about 12,900 m) without crashing, and so did autopilots with a 0.1 to 0.3 second reaction delay and a limited view.
+- Controls: keyboard (arrows or WASD, Space), mouse and touch (tap the left or right half to change lane, swipe up to jump,
+  swipe down to slide, swipe sideways to change lane). A held key only counts once, so the keyboard repeat cannot throw you
+  across the road. A jump pressed just before landing is remembered for a moment.
+- Result card now shows distance, coins and close calls. Scoring changed (distance points plus bonuses), and a run now pays one
+  shard per 60 points instead of per 12, still at most 15 shards a run and 120 a day. Your saved best score is kept as it was.
+- Calm mode switches off screen shake, glow and speed lines; Low graphics switches off the glow. It draws in about 2 ms a frame.
+- The mini-game result card no longer says "no shards left today" when you simply scored too low; it now says how many
+  points a shard needs, or that the daily limit is reached.
+- Phones held sideways: while a mini-game is open the header and title are hidden so the whole game fits the screen, and the
+  result card sits on top of the game with the Play again button in reach. Opening a game scrolls the page to the top.
