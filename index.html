@@ -694,7 +694,7 @@ body.calm .spec-card,body.calm .spec-go{transition:none}
    <button class="ft ft-adv" data-go="adventure"><span class="ftart"></span><b>Adventure</b><small>8 towers and a Gauntlet</small></button>
    <button class="ft ft-pets" data-go="pets"><canvas id="hpet" width="150" height="120" aria-hidden="true"></canvas><b>Pets</b><small id="hpetn">Collect 100 pets</small></button>
    <button class="ft ft-arena" data-go="arena"><span class="ftart"></span><b>Pet Arena</b><small>Battle with your pets</small></button>
-   <button class="ft ft-mini" data-go="mini"><span class="ftart"></span><b>Mini-Games</b><small>15 quick games</small></button>
+   <button class="ft ft-mini" data-go="mini"><span class="ftart"></span><b>Mini-Games</b><small>14 quick games</small></button>
    <button class="ft ft-study" data-go="study"><span class="ftart"></span><b>Study Hub</b><small>Math, cards, calculator</small></button>
    <button class="ft ft-shop" data-go="shop"><span class="ftart"></span><b>Shop</b><small>Skins, trails, colours</small></button>
   </div>
@@ -710,7 +710,7 @@ body.calm .spec-card,body.calm .spec-go{transition:none}
    <button data-go="quest">Cube Quest<small>Steer the cube yourself</small></button>
    <button data-go="speedrun">Speedruns<small>Race the clock through a set</small></button>
    <button data-go="trial">Time Trials<small>Race the record cube</small></button>
-   <button data-go="lane">Lane Rush<small>Dodge spikes in 3 lanes, first or third person</small></button>
+   <button data-go="lane">Lane Rush<small>Lane Dash and a 3D mode: dodge, jump, power up</small></button>
    <button data-go="surge">Endless Surge<small>Endless stages that keep getting harder. How far can you get?</small></button>
    <button data-go="galaxy">Galaxy Attack<small>Space shooter with waves and boss motherships</small></button>
    <button data-go="depths">Neon Depths<small>Roguelite in top-down or first-person, pilots and a forge</small></button>
@@ -3269,7 +3269,7 @@ const LD=(()=>{
  }
  return{init,step,draw,key,ptr,thumb,bot,jump,slide,move,safeSet,nextOk,ZN,consts:{LW,PPM,JT,JH,SLT,LOOK,ZLEN}}
 })();
-MINI.push({id:"lanes",n:"Lane Dash",d:"Neon highway runner. Dodge, jump and slide.",ctl:"Left and right switch lanes, Up or Space jumps, Down slides. On touch, tap a side to switch lanes and swipe up or down.",rw:60,
+MINI.push({id:"lanes",n:"Lane Dash",hide:true,home:"lane",d:"Neon highway runner. Dodge, jump and slide.",ctl:"Left and right switch lanes, Up or Space jumps, Down slides. On touch, tap a side to switch lanes and swipe up or down.",rw:60,
  init(seed){return LD.init(seed)},key(g,k){LD.key(g,k)},ptr(g,t,x,y,e){LD.ptr(g,t,x,y,e)},step(g,dt){LD.step(g,dt)},draw(g,c){LD.draw(g,c)},thumb(c){LD.thumb(c)}});
 /* ---- host: list screen with live thumbnails, canvas, countdown, pause, particles, rewards ---- */
 MG.th={};MG.parts=[];MG.paused=false;
@@ -3286,17 +3286,17 @@ function mgThumb(d){
 function renderMini(){
   document.body.classList.remove("mgplay");cancelAnimationFrame(MG.raf);MG.g=null;MG.def=null;MG.parts=[];const m=miniS(),box=document.getElementById("minibox");if(!box)return;
   document.getElementById("minisub").textContent=S.shards+" ◆ · "+(m.day===stDay()?m.earn:0)+" of "+MG_DAILY+" mini-game shards today";
-  box.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px">${MINI.map(d=>`<button class="mgcard" data-mg="${d.id}" style="--ac:${d.col}"><span class="mgth" style="background-image:url(${mgThumb(d)})"></span><span class="mgin"><b>${esc(d.n)}</b><span class="muted">${esc(d.d)}</span><span class="mgbest">Best <b>${m.best[d.id]||0}</b></span></span></button>`).join("")}</div>`;
+  box.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px">${MINI.filter(d=>!d.hide).map(d=>`<button class="mgcard" data-mg="${d.id}" style="--ac:${d.col}"><span class="mgth" style="background-image:url(${mgThumb(d)})"></span><span class="mgin"><b>${esc(d.n)}</b><span class="muted">${esc(d.d)}</span><span class="mgbest">Best <b>${m.best[d.id]||0}</b></span></span></button>`).join("")}</div>`;
   $$("[data-mg]").forEach(b=>b.onclick=()=>mgOpen(b.dataset.mg));
 }
 function mgBurst(x,y,n,col,spread){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(spread||120)*(.3+Math.random());MG.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,l:.5+Math.random()*.5,t:0,c:col||"#fff",s:2+Math.random()*3})}if(MG.parts.length>220)MG.parts.splice(0,MG.parts.length-220)}
 function mgOpen(id){
   cancelAnimationFrame(MG.raf);const def=MINI.find(d=>d.id===id);if(!def)return;MG.def=def;MG.parts=[];MG.paused=false;const box=document.getElementById("minibox"),m=miniS();
-  box.innerHTML=`<div class="mghud"><button id="mgback">All games</button><b style="color:${def.col}">${esc(def.n)}</b><span class="muted" style="font-size:13px">Best ${m.best[def.id]||0}</span><span id="mgscore" aria-live="off">0</span><button id="mgpause" aria-label="Pause">Pause</button></div>
+  box.innerHTML=`<div class="mghud"><button id="mgback">${def.home?"Lane Rush":"All games"}</button><b style="color:${def.col}">${esc(def.n)}</b><span class="muted" style="font-size:13px">Best ${m.best[def.id]||0}</span><span id="mgscore" aria-live="off">0</span><button id="mgpause" aria-label="Pause">Pause</button></div>
    <div class="mgwrap" style="--ac:${def.col}"><canvas id="mgc" width="${MW}" height="${MH}" aria-label="${esc(def.n)} game" tabindex="0"></canvas></div>
    ${def.input?'<input type="text" id="mgtype" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the word" style="display:block;margin:10px auto 0;max-width:360px;width:100%;text-align:center;font:700 20px var(--display)">':""}
    <p class="muted" style="text-align:center;margin:8px 0">${esc(def.ctl)} Press P or Esc to pause.</p><div id="mgres"></div>`;
-  document.getElementById("mgback").onclick=renderMini;document.getElementById("mgpause").onclick=()=>mgPause();
+  document.getElementById("mgback").onclick=()=>def.home?go(def.home):renderMini();document.getElementById("mgpause").onclick=()=>mgPause();
   const cv=MG.cv=document.getElementById("mgc");MG.x=cv.getContext("2d");
   const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*MW,(e.clientY-r.top)/r.height*MH]};
   const live=()=>MG.g&&!MG.g.over&&!(MG.g.cd>0)&&!MG.paused;
@@ -3325,8 +3325,8 @@ function mgFinish(){
   const gain=mgEarn(Math.min(15,Math.floor(g.score/def.rw)));save();const i=document.getElementById("mgtype");if(i)i.disabled=true;
   if(MG.cv){MG.cv.classList.remove("mgshake");void MG.cv.offsetWidth;MG.cv.classList.add("mgshake")}
   if(nb&&g.score>0)for(let k=0;k<5;k++)setTimeout(()=>{if(MG.g===g)mgBurst(mgR(60,MW-60),mgR(30,120),12,["#ffd23f","#ff4fa3","#35e0ff","#5df0a5","#b79bff"][k%5],200)},k*140);
-  document.getElementById("mgres").innerHTML=`<div class="card mgdone"><b style="font-size:20px;color:${nb&&g.score>0?"#ffd23f":"inherit"}">${nb&&g.score>0?"New best!":"Game over"}</b><div style="font:800 38px var(--display)">${g.score}</div><span class="muted">Best ${m.best[def.id]||0} · ${gain>0?"+"+gain+" ◆":m.earn>=MG_DAILY?"daily shard limit reached":"score "+def.rw+" for a shard"}${g.avg?" · average "+g.avg+" ms":""}</span>${g.info?`<span class="muted" style="display:block;margin-top:2px">${esc(g.info)}</span>`:""}<div class="row" style="justify-content:center;margin-top:8px"><button class="pri" id="mgagain">Play again</button><button id="mgall">All games</button></div></div>`;
-  document.getElementById("mgagain").onclick=mgStart;document.getElementById("mgall").onclick=renderMini;document.getElementById("mgagain").focus({preventScroll:true});
+  document.getElementById("mgres").innerHTML=`<div class="card mgdone"><b style="font-size:20px;color:${nb&&g.score>0?"#ffd23f":"inherit"}">${nb&&g.score>0?"New best!":"Game over"}</b><div style="font:800 38px var(--display)">${g.score}</div><span class="muted">Best ${m.best[def.id]||0} · ${gain>0?"+"+gain+" ◆":m.earn>=MG_DAILY?"daily shard limit reached":"score "+def.rw+" for a shard"}${g.avg?" · average "+g.avg+" ms":""}</span>${g.info?`<span class="muted" style="display:block;margin-top:2px">${esc(g.info)}</span>`:""}<div class="row" style="justify-content:center;margin-top:8px"><button class="pri" id="mgagain">Play again</button><button id="mgall">${def.home?"Lane Rush":"All games"}</button></div></div>`;
+  document.getElementById("mgagain").onclick=mgStart;document.getElementById("mgall").onclick=()=>def.home?go(def.home):renderMini();document.getElementById("mgagain").focus({preventScroll:true});
   const t=document.getElementById("shards");if(t)t.textContent=S.shards+" ◆"}
 addEventListener("keydown",e=>{if(screen!=="mini"||!MG.g||!MG.def)return;const k=e.key.toLowerCase();if(k==="escape"||(k==="p"&&!(document.activeElement&&document.activeElement.id==="mgtype"))){mgPause();return}
   if(document.activeElement&&document.activeElement.id==="mgtype")return;if(MG.paused||MG.g.cd>0)return;MG.keys[k]=true;if(MG.def.key&&!MG.g.over)MG.def.key(MG.g,k);if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault()});
@@ -6496,12 +6496,14 @@ const LNI={zi:"",zat:0,st:null,demo:null,run:false,raf:0,last:0,acc:0,q:{dir:0,j
 function lnShow(kind,info){
   const o=$("#lnov");if(!o)return;o.hidden=false;LNI.over=true;const L=lnS(),vw=L.view==="fp"?"fp":"tp";
   o.innerHTML=`<div class="card" style="max-width:460px;text-align:center;gap:8px;background:rgba(8,8,20,.86)">
-   ${kind==="start"?`<b style="font-size:22px">Lane Rush</b><span class="muted">Three lanes. Spikes can be jumped, walls can't, so switch lanes. Faster every second. Coins ◆ are worth shards.</span>`:`<b style="font-size:22px">Crashed!</b><span>${info.m} m · ${info.c} coins${info.nb?' · <b>New best!</b>':''}</span><span class="muted">Best ${L.best} m · +${info.sh} shards</span>`}
+   <div class="row" style="justify-content:center"><button id="lndash" class="pri" style="flex:1 1 200px">Lane Dash<br><small style="font-weight:400">Arcade runner · slide, boost, shield, magnet</small></button></div>
+   ${kind==="start"?`<b style="font-size:22px">Lane Rush 3D</b><span class="muted">Three lanes. Spikes can be jumped, walls can't, so switch lanes. Faster every second. Coins ◆ are worth shards.</span>`:`<b style="font-size:22px">Crashed!</b><span>${info.m} m · ${info.c} coins${info.nb?' · <b>New best!</b>':''}</span><span class="muted">Best ${L.best} m · +${info.sh} shards</span>`}
    <div class="row" style="justify-content:center"><button data-lnv="tp" class="${vw==="tp"?"sel":""}">Third person</button><button data-lnv="fp" class="${vw==="fp"?"sel":""}">First person</button></div>
-   <div class="row" style="justify-content:center"><button class="pri" id="lngo">${kind==="start"?"Start":"Try again"}</button><button id="lngar">Garage</button><button id="lnwk">Weekly board</button>${kind==="end"&&info.m>=20?'<button id="lnch">Challenge a friend</button><button id="lnsh">Share image</button>':""}</div>
+   <div class="row" style="justify-content:center"><button id="lngo" class="pri">${kind==="start"?"Start 3D":"Try again in 3D"}</button><button id="lngar">Garage</button><button id="lnwk">Weekly board</button>${kind==="end"&&info.m>=20?'<button id="lnch">Challenge a friend</button><button id="lnsh">Share image</button>':""}</div>
    <span class="muted" style="font-size:12px">A/D or ←/→ change lane · Space, W or ↑ jump · V swaps the view · on a phone tap the left/right/middle of the screen</span></div>`;
   $$("[data-lnv]").forEach(b=>b.onclick=()=>{L.view=b.dataset.lnv;save();lnShow(kind,info)});
-  $("#lngo").onclick=lnStart;$("#lngar").onclick=()=>lnGarage(()=>lnShow(kind,info));$("#lnwk").onclick=()=>lnBoard(()=>lnShow(kind,info));if($("#lnch")){$("#lnch").onclick=()=>lnChallenge(info.m);$("#lnsh").onclick=()=>shareImage("Lane Rush",info.m+" m",["Coins "+info.c,"Best "+L.best+" m",LNI.chal?"Challenge run":"Free run"])}}
+  $("#lndash").onclick=lnDash;$("#lngo").onclick=lnStart;$("#lngar").onclick=()=>lnGarage(()=>lnShow(kind,info));$("#lnwk").onclick=()=>lnBoard(()=>lnShow(kind,info));if($("#lnch")){$("#lnch").onclick=()=>lnChallenge(info.m);$("#lnsh").onclick=()=>shareImage("Lane Rush",info.m+" m",["Coins "+info.c,"Best "+L.best+" m",LNI.chal?"Challenge run":"Free run"])}}
+function lnDash(){go("mini");mgOpen("lanes")}
 async function lnStart(){
   let seed=null;LNI.rk=false;
   if(LNI.chal&&Date.now()-(LNI.chalAt||0)<8000)seed=LNI.chal.seed;else if(API&&S.acct&&!S.demon){LNI.chal=null;const b=$("#lngo");if(b){b.disabled=true;b.textContent="Starting…"}try{seed=(await api("lane","POST",{op:"start"})).seed;LNI.rk=true}catch(e){}}

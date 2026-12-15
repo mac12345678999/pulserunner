@@ -638,3 +638,8 @@ LANE DASH (MINI-GAME) REBUILT
   points a shard needs, or that the daily limit is reached.
 - Phones held sideways: while a mini-game is open the header and title are hidden so the whole game fits the screen, and the
   result card sits on top of the game with the Play again button in reach. Opening a game scrolls the page to the top.
+
+LANE DASH MOVED INTO LANE RUSH
+- Lane Rush now opens with two modes: Lane Dash (the rebuilt arcade runner with slide, boost, shield, magnet and zones) and Lane Rush 3D (the existing first/third person 3D mode, garage and weekly board).
+- Lane Dash is no longer in the Mini-Games list (now 14 games). Its Back and result buttons return to Lane Rush. Its best score and shard rewards are unchanged.
+- No server changes: _worker.js is untouched.
