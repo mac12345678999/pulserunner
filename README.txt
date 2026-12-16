@@ -643,3 +643,15 @@ LANE DASH MOVED INTO LANE RUSH
 - Lane Rush now opens with two modes: Lane Dash (the rebuilt arcade runner with slide, boost, shield, magnet and zones) and Lane Rush 3D (the existing first/third person 3D mode, garage and weekly board).
 - Lane Dash is no longer in the Mini-Games list (now 14 games). Its Back and result buttons return to Lane Rush. Its best score and shard rewards are unchanged.
 - No server changes: _worker.js is untouched.
+
+LANE DASH TRUE 3D VIEW
+- Lane Dash now has a real 3D renderer: a perspective camera behind the ship, shaded 3D models (ship, blocks, hurdles, laser gates, spinning coins, power-up crystals), 3D buildings and lamps, fog, banking and a wider view when boosting. The game itself (physics, scoring, patterns) is unchanged, so scores are identical in both views.
+- 3D is the default. Switch with the V key, the small 3D/Classic chip in the top-right of the game, or the "Lane Dash view" buttons on the Lane Rush card. The choice is saved.
+- Classic (the earlier pseudo-3D picture) is still available.
+
+POLISH PASS (menus, mini-games, Lane Rush)
+- Mini-games: all 14 older games have new art with the rules unchanged. Snake is a smooth body with eyes and an apple, Pong and Brick Smash have glowing paddles and ball trails, Flap has parallax skylines and an animated bird, 2048 has lit tiles, Memory has patterned card backs, Whack-a-Mole has a wooden board with a proper mole and bomb, Dodge has a ship with a thruster, Minesweeper has real flag and mine icons, Tic-Tac-Toe has glowing marks and a win line, Simon has glowing pads, Stack shows cut-off pieces falling plus a PERFECT flash, Type Sprint colours each letter, and Reflex has a pulsing target and round dots.
+- Lane Rush now opens with a two-card mode picker (Lane Dash with a live preview and the 3D/Classic switch, and Lane Rush 3D). On phones the cards sit below the canvas.
+- Every checkbox in the game is now a toggle switch, and its text sits next to it (this fixes the Accessibility screen).
+- Challenges cards are wider so goals no longer wrap into narrow columns, with a gradient progress bar.
+- Mini-game top bar and result card restyled; landscape phones still fit without scrolling.
