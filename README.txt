@@ -655,3 +655,94 @@ POLISH PASS (menus, mini-games, Lane Rush)
 - Every checkbox in the game is now a toggle switch, and its text sits next to it (this fixes the Accessibility screen).
 - Challenges cards are wider so goals no longer wrap into narrow columns, with a gradient progress bar.
 - Mini-game top bar and result card restyled; landscape phones still fit without scrolling.
+
+
+PULSE ORBIT (new game mode)
+---------------------------
+Menu > Pulse Orbit. You fly a ship around a glowing core on four concentric rings.
+ - Up/W/Right moves outward one ring, Down/S/Left moves inward. On touch, tap the
+   right half of the screen to go out and the left half to go in.
+ - Space/Shift or the PHASE button makes you untouchable for half a second (7 s cooldown).
+ - Dodge drifting asteroids, slip through the gap in each expanding shockwave, and
+   step out of the way of lasers that lock onto where you are heading.
+ - Gold orbs build a combo (up to x8). Shield absorbs one hit; Slow Time slows hazards.
+ - The sector changes every 30 s (four palettes, hazards ramp up). P / Esc / switching tabs pauses.
+ - Rewards: 1 shard per 250 points (max 40, doubled in Demon Mode) and XP. Best score,
+   runs, orbs and time are kept in the save (S.orbit). Nothing is sent to a server;
+   there is no online board for this mode, and _worker.js is unchanged.
+ - Behind the start card an autopilot plays a demo run.
+Testing: headless Chromium only (26 checks in t466 plus the earlier regression suites).
+Fairness was checked with a look-ahead autopilot, which survives well over a minute at
+perfect reaction and about 1 minute with a 0.35 s delay, so waves always have a reachable gap.
+
+
+PULSE ORBIT POLISH
+------------------
+ - Richer backdrop: drifting nebula, spokes, parallax stars, vignette, beat-pulsing rings
+   and core, a faint arrow-arc showing which way you are travelling.
+ - Particle effects for orbs, phase, shield break/pickup, slow time, close calls, ring hops,
+   engine sparks and a death shockwave. Popups are colour-coded.
+ - New HUD: rounded score and best panels, sector progress bar, shield/slow pills, phase
+   button with key hint and cooldown timer, opening ring-hop hints, animated sector banner.
+ - New start card (how to play and lifetime stats) and result card with a rank
+   (Drifter, Pilot, Ace, Commander, Legend), stats grid and what hit you.
+ - Phones: portrait puts the card under the canvas; landscape sizes the canvas to the screen.
+
+
+CUSTOMIZE OVERHAUL
+------------------
+ - The one long page is now tabs: Look (colours, shape, face, outfits, skin studio),
+   Vehicles, Trail & scene (trail, background, custom background), Sound (music, music maker,
+   sound effects), Settings (menu colours, screen shake, 3D view, graphics, phone, hitboxes),
+   and Show all (the old single page). The tab you last used is remembered while the page is open.
+ - Bigger live preview (340 px) that stays in view while you scroll. Preview as Cube, Ship,
+   UFO or Wave to see the hull and trail you picked.
+ - Summary chips under the preview (shape, face, trail, scene, pattern, music), Surprise me
+   and a Shop shortcut. Locked items show a lock and say what they cost or how to get them.
+ - Phones: tabs scroll sideways and the preview sits above the options.
+ - Screen shake moved from Sound to Settings.
+
+
+SPIDER AND PER-VEHICLE CUSTOMIZING
+----------------------------------
+ - Spider now has its own styles (Classic, Tarantula, Widow, Crystal, Mech, Neon) and its own
+   main/accent colours, like Ship, UFO and Wave. The cube is still the spider's body.
+ - Every vehicle card has a Trail picker ("Same as cube" or any trail you own) and a Reset button.
+   The chosen trail is used in levels and in the live preview.
+ - The preview can show the Spider too. Customize menu tile text updated.
+
+PETS DASHBOARD: FPS FIX AND POLISH
+----------------------------------
+ - Fixed the slowdown. Every time the Pets screen re-rendered (filter, search, sort, buy, collect)
+   it started another animation loop and never stopped the old ones, so after a few clicks dozens
+   of loops were redrawing pets, including ones no longer on screen. Now one loop runs at a time,
+   it pauses when the tab is hidden, and it stops when you leave the screen.
+ - New dashboard: collection progress, income per hour, bonus, and a stored-shards bar with Collect.
+ - Sticky toolbar with rarity filters that show progress, Owned only, Sort (rarity, income, price,
+   owned first) and search. Level pips and rarity glow on cards; a green outline shows what you can afford.
+ - The help text now matches the real bonus rules (+0.5% per pet, +5% per complete rarity).
+
+
+POWER-UP SWITCHES
+-----------------
+ - Each mode that has power-ups can have them turned off: Neon Depths, Galaxy Attack, Lane Dash
+   and Pulse Orbit. Flip the "Power-ups: On/Off" button inside the mode (Neon Depths and Galaxy
+   Attack next to Auto-fire, Lane Dash on the Lane Rush screen, Pulse Orbit on its start/result
+   card), or use Customize > Settings > Power-ups, which also has All on / All off.
+ - Neon Depths off: no upgrade cards (a cleared room heals one heart instead) and the Forge perks
+   are ignored. Galaxy Attack off: enemies and bosses drop no power-ups. Lane Dash off: no shield,
+   magnet or boost pickups spawn. Pulse Orbit off: no shield or slow-time pickups.
+ - The choice is saved. It changes nothing about rewards, and Lane Rush (the first-person mode with
+   the weekly board) has no power-ups, so the online board is unaffected.
+
+
+APEX PETS, AND MORE POWER-UP SWITCHES
+-------------------------------------
+ - The top three Mythic pets are now clearly the strongest fighters: Pulse God, Beat Seraph and
+   Cosmos Colossus (Apex 1, 2, 3; they are also the three highest earners). They get a battle
+   bonus (x1.5, x1.4, x1.3 HP and attack) so at every level 1-10 each of them beats every other
+   pet. Other pets' stats are unchanged. Apex badges show on the Pets dashboard and in the Arena
+   picker, the Pets sort has a new "Battle power" option, and Arena enemies from stage 30 can
+   include them too.
+ - The power-up switch for Galaxy Attack (space shooter) and Neon Depths is now also on their
+   menu, pause and game-over cards, not just the small button under the screen.
