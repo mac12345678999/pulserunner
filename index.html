@@ -708,6 +708,31 @@ body.calm input[type=checkbox],body.calm input[type=checkbox]::after{transition:
 .mgcard .mgth{overflow:hidden}
 #lnov{flex-direction:column;justify-content:safe center}
 
+
+/* Krillion Trivia */
+.trhero{gap:10px}
+.trg.trm3{grid-template-columns:repeat(3,1fr)}.trm3 button{flex-direction:column;align-items:flex-start;text-align:left;gap:4px}.trm3 button b{font-size:18px}.trm3 .pri .muted{color:inherit;opacity:.85}
+@media(max-width:700px){.trg.trm3{grid-template-columns:1fr}}
+.trg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.trg button{text-align:left;display:flex;gap:10px;align-items:center;padding:14px 16px;border-radius:14px;min-height:56px;font-size:16px;line-height:1.25}
+.trg button .muted{display:block;font-size:12.5px;font-weight:400}
+#trbox .trg button>span:last-child{flex:1}
+.trkey{flex:0 0 auto;width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.1);display:inline-grid;place-items:center;font:800 14px var(--display,system-ui)}
+.trg button.ok{background:linear-gradient(135deg,#1fa85a,#2fd37a)!important;border-color:#7dffb0!important;color:#04170c!important;opacity:1}
+.trg button.bad{background:linear-gradient(135deg,#a8213a,#e0405e)!important;border-color:#ff93a6!important;color:#fff!important;opacity:1}
+.trg button.off{opacity:.25;pointer-events:none}
+.trg button:disabled:not(.ok):not(.bad){opacity:.5}
+.trbar{height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:10px 0}
+.trbar i{display:block;height:100%;background:linear-gradient(90deg,#35e0ff,#9b7bff);border-radius:99px;transition:width .12s linear}
+.trbar i.low{background:linear-gradient(90deg,#ff4f6a,#ffb13f)}
+.trq{padding:18px 20px;margin-bottom:10px;gap:8px}
+.trq h2{margin:0;font:700 clamp(20px,3.2vw,28px)/1.25 var(--display,system-ui)}
+.trhud{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.trhearts{color:#ff4f6a;font-size:20px;letter-spacing:2px}.trhearts i{font-style:normal;opacity:.2}
+.cchips .cchip b{font-weight:700}
+@media(max-width:600px){.trg{grid-template-columns:1fr}.trg button{padding:12px 14px}}
+@media(prefers-reduced-motion:reduce){.trbar i{transition:none}}
+
 /* Pulse Orbit polish */
 .orbcard{max-width:500px;text-align:center;gap:10px;background:rgba(8,8,22,.86)!important;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 18px 50px rgba(0,0,0,.5)}
 .orbtitle{font:800 34px/1 var(--display,system-ui);letter-spacing:.14em;color:#fff}.orbtitle span{background:linear-gradient(90deg,#35e0ff,#ff4fa3);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -761,7 +786,7 @@ button.lk{opacity:.5}button.lk::after{content:" \1F512";font-size:11px}
 
  <section id="s-home" class="scr">
   <div id="srch" style="position:relative;margin:0 0 12px"><input id="sq" type="search" placeholder="Search modes, levels, skins, songs, players… (press /)" autocomplete="off" aria-label="Search" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit"><div id="sres" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div></div>
-  <div class="hero"><canvas id="herocv" width="640" height="240" aria-hidden="true"></canvas><div class="hello" id="hhello"></div><h1>Pulse Runner</h1><p>Jump the spikes, ride the beat, blast through space and dive into the depths. Now with Demon Mode.</p><div class="row"><button class="pri heroplay" data-go="levels" style="min-height:52px">Play levels</button><button data-go="adventure" style="min-height:52px">Adventure</button></div><details class="allm"><summary>All modes</summary><div class="chips" aria-label="All games"><button data-go="story">Story</button><button data-go="adventure">Adventure</button><button data-go="gauntlet">The Gauntlet</button><button data-go="quest">Cube Quest</button><button data-go="speedrun">Speedruns</button><button data-go="trial">Time Trials</button><button data-go="lane">Lane Rush</button><button data-go="surge">Endless Surge</button><button data-go="orbit">Pulse Orbit</button><button data-go="galaxy">Galaxy Attack</button><button data-go="depths">Neon Depths</button><button data-go="beat">Pulse Beat</button><button data-go="arcade">Arcade</button><button data-go="study">Study Hub</button><button data-go="mini">Mini-Games</button><button data-go="editor">Level Maker</button><button data-go="shop">Shop</button><button data-go="pets">Pets</button><button data-go="arena">Pet Arena</button><button data-go="replays">Replays</button><button data-go="xmas" class="xm-chip">Advent Calendar</button></div></details></div>
+  <div class="hero"><canvas id="herocv" width="640" height="240" aria-hidden="true"></canvas><div class="hello" id="hhello"></div><h1>Pulse Runner</h1><p>Jump the spikes, ride the beat, blast through space and dive into the depths. Now with Demon Mode.</p><div class="row"><button class="pri heroplay" data-go="levels" style="min-height:52px">Play levels</button><button data-go="adventure" style="min-height:52px">Adventure</button></div><details class="allm"><summary>All modes</summary><div class="chips" aria-label="All games"><button data-go="story">Story</button><button data-go="adventure">Adventure</button><button data-go="gauntlet">The Gauntlet</button><button data-go="quest">Cube Quest</button><button data-go="speedrun">Speedruns</button><button data-go="trial">Time Trials</button><button data-go="lane">Lane Rush</button><button data-go="surge">Endless Surge</button><button data-go="orbit">Pulse Orbit</button><button data-go="trivia">Krillion Trivia</button><button data-go="galaxy">Galaxy Attack</button><button data-go="depths">Neon Depths</button><button data-go="beat">Pulse Beat</button><button data-go="arcade">Arcade</button><button data-go="study">Study Hub</button><button data-go="mini">Mini-Games</button><button data-go="editor">Level Maker</button><button data-go="shop">Shop</button><button data-go="pets">Pets</button><button data-go="arena">Pet Arena</button><button data-go="replays">Replays</button><button data-go="xmas" class="xm-chip">Advent Calendar</button></div></details></div>
   <div class="stats" id="hstats" aria-label="Your progress"></div>
   <div class="feat" id="hfeat">
    <button class="ft ft-adv" data-go="adventure"><span class="ftart"></span><b>Adventure</b><small>8 towers and a Gauntlet</small></button>
@@ -786,6 +811,7 @@ button.lk{opacity:.5}button.lk::after{content:" \1F512";font-size:11px}
    <button data-go="lane">Lane Rush<small>Lane Dash and a 3D mode: dodge, jump, power up</small></button>
    <button data-go="surge">Endless Surge<small>Endless stages that keep getting harder. How far can you get?</small></button>
    <button data-go="orbit">Pulse Orbit<small>Circle the core, switch rings, dodge to the beat</small></button>
+   <button data-go="trivia">Krillion Trivia<small>Hundreds of questions, endless math, streaks and lifelines</small></button>
    <button data-go="galaxy">Galaxy Attack<small>Space shooter with waves and boss motherships</small></button>
    <button data-go="depths">Neon Depths<small>Roguelite in top-down or first-person, pilots and a forge</small></button>
    <button data-go="beat">Pulse Beat<small>Four-lane rhythm game. Hit the notes on the line</small></button>
@@ -982,6 +1008,10 @@ button.lk{opacity:.5}button.lk::after{content:" \1F512";font-size:11px}
   <div id="btbox" style="margin-top:12px"></div>
  </section>
 
+ <section id="s-trivia" class="scr" hidden>
+  <div class="bar"><h2>Krillion Trivia</h2><span class="muted">Answer fast, keep your streak, and don't run out of lives.</span></div>
+  <div id="trbox" style="margin-top:12px"></div>
+ </section>
  <section id="s-orbit" class="scr" hidden>
   <div class="bar"><h2>Pulse Orbit</h2><span class="muted">Circle the core, hop rings, dodge asteroids, shockwaves and lasers.</span></div>
   <div id="orbbox" style="margin-top:12px"></div>
@@ -4031,10 +4061,290 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("change",e=>{const i=e.target.closest&&e.target.closest("[data-pupc]");if(i)pupSet(i.dataset.pupc,i.checked)});
 function pupSettingsUI(){return `<h3>Settings: power-ups</h3><p class="muted" style="margin:0 0 6px">Switch power-ups off for a harder, purer run. You can also flip these inside each mode.</p>${PUPS.map(p=>`<div class="row" style="align-items:flex-start"><input type="checkbox" id="pc-${p[0]}" data-pupc="${p[0]}" ${pupOn(p[0])?"checked":""}><label class="muted" for="pc-${p[0]}"><b style="color:var(--fg,#fff)">${p[1]}</b><br>${p[2]}</label></div>`).join("")}<div class="row"><button id="pupall">All on</button><button id="pupnone">All off</button></div>`}
 document.addEventListener("click",e=>{if(e.target.id==="pupall"||e.target.id==="pupnone"){const on=e.target.id==="pupall";S.pup={};if(!on)PUPS.forEach(p=>S.pup[p[0]]=false);save();pupSync()}});
+/* ===== Krillion Trivia ===== */
+/* ---------- Krillion Trivia ---------- */
+const TQ_CATS=[["all","Mixed"],["Science","Science"],["Space","Space"],["Geography","Geography"],["History","History"],["Nature","Nature"],["Tech","Games & tech"],["Arts","Arts & music"],["Math","Math"],["Capitals","Capitals"],["Elements","Elements"]];
+const TQ_GEN=["Math","Capitals","Elements"];
+const TQ_HAND=`Science|1|What gas do plants take in from the air to make food?|Carbon dioxide|Oxygen|Nitrogen|Helium
+Science|1|What is the hardest natural material?|Diamond|Gold|Iron|Quartz
+Science|1|Water is made of hydrogen and which other element?|Oxygen|Carbon|Nitrogen|Helium
+Science|1|How many bones does an adult human body have?|206|106|256|312
+Science|1|What force pulls objects toward the Earth?|Gravity|Magnetism|Friction|Static electricity
+Science|1|What is the largest organ of the human body?|Skin|Liver|Heart|Brain
+Science|1|At sea level, water boils at how many degrees Celsius?|100|90|212|50
+Science|1|Which organ pumps blood around the body?|Heart|Lungs|Kidney|Stomach
+Science|1|What do we call animals that eat only plants?|Herbivores|Carnivores|Omnivores|Insectivores
+Science|1|Which sense organ do you use to smell?|Nose|Ear|Tongue|Eye
+Science|1|What colour do you get by mixing blue and yellow paint?|Green|Purple|Orange|Brown
+Science|2|What is the powerhouse of the cell?|Mitochondria|Nucleus|Ribosome|Vacuole
+Science|2|What is the most common gas in Earth's atmosphere?|Nitrogen|Oxygen|Carbon dioxide|Argon
+Science|2|Which blood cells help fight infection?|White blood cells|Red blood cells|Platelets|Plasma
+Science|2|What is the SI unit of force?|Newton|Joule|Watt|Pascal
+Science|2|Which vitamin does your skin make in sunlight?|Vitamin D|Vitamin C|Vitamin A|Vitamin B12
+Science|2|What is the chemical formula of table salt?|NaCl|KCl|H2O|CO2
+Science|2|Which metal is liquid at room temperature?|Mercury|Lead|Tin|Copper
+Science|2|Which particle carries a negative electric charge?|Electron|Proton|Neutron|Photon
+Science|2|Water vapour turning into liquid water is called what?|Condensation|Evaporation|Sublimation|Freezing
+Science|2|How many chromosomes do humans normally have in each cell?|46|23|48|44
+Science|2|What is the unit of electrical resistance?|Ohm|Volt|Ampere|Hertz
+Science|2|Which scientist is famous for the theory of general relativity?|Albert Einstein|Isaac Newton|Galileo Galilei|Niels Bohr
+Science|2|The study of earthquakes is called what?|Seismology|Meteorology|Geology|Astronomy
+Science|2|What kind of energy does a moving object have?|Kinetic|Potential|Thermal|Nuclear
+Science|2|Sound cannot travel through which of these?|A vacuum|Water|Steel|Air
+Science|3|What does DNA stand for?|Deoxyribonucleic acid|Dinucleic amino acid|Dioxyribose nucleic acid|Deoxyribose nitrogen acid
+Science|3|Which law says every action has an equal and opposite reaction?|Newton's third law|Newton's first law|Ohm's law|Boyle's law
+Science|3|What is the pH of pure water at room temperature?|7|1|10|14
+Science|3|Which gas makes up most of the Sun?|Hydrogen|Oxygen|Carbon|Nitrogen
+Science|3|About how fast does light travel in a vacuum?|300,000 km per second|30,000 km per second|3,000 km per second|3,000,000 km per second
+Science|3|Which part of a cell contains its DNA?|Nucleus|Cytoplasm|Cell membrane|Lysosome
+Science|3|Which type of bond shares electrons between atoms?|Covalent|Ionic|Hydrogen|Metallic
+Science|3|Which scientist discovered penicillin?|Alexander Fleming|Louis Pasteur|Marie Curie|Joseph Lister
+Science|3|What is absolute zero in degrees Celsius?|-273.15|-100|-459.67|0
+Space|1|Which planet is known as the Red Planet?|Mars|Venus|Jupiter|Mercury
+Space|1|What is the closest star to Earth?|The Sun|Proxima Centauri|Sirius|Polaris
+Space|1|How many planets are in our solar system?|8|9|7|10
+Space|1|Which is the largest planet in our solar system?|Jupiter|Saturn|Neptune|Earth
+Space|1|What is Earth's only natural satellite?|The Moon|Phobos|Titan|Europa
+Space|1|Which planet is famous for its bright rings?|Saturn|Mars|Mercury|Venus
+Space|1|Who was the first person to walk on the Moon?|Neil Armstrong|Buzz Aldrin|Yuri Gagarin|John Glenn
+Space|2|Who was the first human in space?|Yuri Gagarin|Alan Shepard|Neil Armstrong|Valentina Tereshkova
+Space|2|Which galaxy is Earth in?|The Milky Way|Andromeda|Triangulum|Whirlpool
+Space|2|Which planet is the hottest?|Venus|Mercury|Mars|Jupiter
+Space|2|A light-year measures what?|Distance|Time|Speed|Brightness
+Space|2|Which planet is farthest from the Sun?|Neptune|Uranus|Saturn|Jupiter
+Space|2|The Great Red Spot is a giant storm on which planet?|Jupiter|Mars|Saturn|Neptune
+Space|2|Olympus Mons, the tallest volcano known in the solar system, is on which planet?|Mars|Venus|Earth|Mercury
+Space|2|About how long does Earth take to orbit the Sun?|365 days|88 days|687 days|30 days
+Space|2|Which planet has the shortest day, at about 10 hours?|Jupiter|Earth|Mars|Mercury
+Space|3|Which planet rotates on its side?|Uranus|Neptune|Saturn|Mars
+Space|3|What is the largest moon of Saturn?|Titan|Europa|Ganymede|Io
+Space|3|Which NASA rover landed on Mars in February 2021?|Perseverance|Curiosity|Opportunity|Spirit
+Space|3|Which is the largest moon in the solar system?|Ganymede|Titan|The Moon|Callisto
+Space|3|What was the first artificial satellite, launched in 1957?|Sputnik 1|Explorer 1|Vostok 1|Apollo 1
+Space|3|What is the boundary around a black hole beyond which nothing can escape?|Event horizon|Photon ring|Singularity|Accretion disk
+Geography|1|What is the largest ocean on Earth?|Pacific Ocean|Atlantic Ocean|Indian Ocean|Arctic Ocean
+Geography|1|Which continent is Egypt in?|Africa|Asia|Europe|South America
+Geography|1|What is the tallest mountain above sea level?|Mount Everest|K2|Mount Kilimanjaro|Mont Blanc
+Geography|1|Which country is shaped like a boot?|Italy|Spain|Greece|Portugal
+Geography|1|Which imaginary line divides the Earth into northern and southern halves?|The Equator|The Prime Meridian|The Tropic of Cancer|The Arctic Circle
+Geography|1|Which country has a maple leaf on its flag?|Canada|Australia|Ireland|Norway
+Geography|2|Which is the largest country in the world by area?|Russia|Canada|China|United States
+Geography|2|The Amazon rainforest is mostly in which country?|Brazil|Peru|Colombia|Argentina
+Geography|2|Which is the largest hot desert in the world?|Sahara|Gobi|Kalahari|Arabian
+Geography|2|Which river flows through Cairo?|Nile|Amazon|Congo|Niger
+Geography|2|Mount Fuji is in which country?|Japan|China|South Korea|Thailand
+Geography|2|The Great Barrier Reef is off the coast of which country?|Australia|Brazil|Mexico|Indonesia
+Geography|2|Which is the smallest continent by land area?|Australia|Europe|Antarctica|South America
+Geography|2|Which U.S. state is the largest by area?|Alaska|Texas|California|Montana
+Geography|3|Which mountain range forms part of the border between Europe and Asia in Russia?|The Ural Mountains|The Alps|The Andes|The Carpathians
+Geography|3|Which strait separates Spain from Morocco?|Strait of Gibraltar|Bosphorus|Strait of Hormuz|Bering Strait
+Geography|3|The Andes run along the western side of which continent?|South America|Africa|Asia|North America
+Geography|3|Which lake is the deepest in the world?|Lake Baikal|Lake Superior|Lake Victoria|Lake Michigan
+Geography|3|Which desert covers much of Mongolia and northern China?|Gobi|Sahara|Atacama|Thar
+Geography|3|Which sea is so salty that people float easily in it?|Dead Sea|Red Sea|Black Sea|Baltic Sea
+Geography|3|Which is the longest mountain range on land?|The Andes|The Himalayas|The Rockies|The Alps
+History|1|Who was the first President of the United States?|George Washington|Abraham Lincoln|Thomas Jefferson|John Adams
+History|1|Who painted the Mona Lisa?|Leonardo da Vinci|Michelangelo|Raphael|Vincent van Gogh
+History|1|The ancient Egyptians built pyramids mainly as what?|Tombs|Markets|Lighthouses|Schools
+History|1|In which country is the Great Wall?|China|India|Japan|Mongolia
+History|2|In what year did World War II end?|1945|1939|1918|1950
+History|2|Which ship sank on its first voyage in 1912?|Titanic|Lusitania|Mayflower|Britannic
+History|2|The Colosseum was built by which empire?|Roman|Greek|Ottoman|Persian
+History|2|In what year did humans first land on the Moon?|1969|1959|1972|1981
+History|2|Which civilization built Machu Picchu?|The Inca|The Aztec|The Maya|The Olmec
+History|2|Which ship carried the Pilgrims to America in 1620?|Mayflower|Santa Maria|Endeavour|Beagle
+History|2|The Berlin Wall fell in which year?|1989|1961|1975|1991
+History|2|Who made the first powered airplane flight in 1903?|The Wright brothers|Charles Lindbergh|Amelia Earhart|Louis Bleriot
+History|2|Who was the first woman to fly solo across the Atlantic Ocean?|Amelia Earhart|Bessie Coleman|Harriet Quimby|Jacqueline Cochran
+History|3|The French Revolution began in which year?|1789|1799|1776|1815
+History|3|Who was the first emperor of Rome?|Augustus|Julius Caesar|Nero|Constantine
+History|3|Whose tomb was found almost intact in Egypt in 1922?|Tutankhamun|Ramses II|Khufu|Akhenaten
+History|3|Which British Prime Minister was nicknamed the Iron Lady?|Margaret Thatcher|Theresa May|Queen Victoria|Indira Gandhi
+History|3|In which year did Christopher Columbus first sail to the Americas?|1492|1452|1520|1607
+History|3|Which empire was founded by Genghis Khan?|The Mongol Empire|The Ottoman Empire|The Roman Empire|The Persian Empire
+History|3|The Magna Carta was sealed in which year?|1215|1066|1415|1688
+Nature|1|What is the fastest land animal?|Cheetah|Lion|Horse|Greyhound
+Nature|1|How many legs does a spider have?|8|6|10|4
+Nature|1|What is a baby kangaroo called?|Joey|Cub|Pup|Kit
+Nature|1|What do giant pandas mainly eat?|Bamboo|Fish|Berries|Grass
+Nature|1|Which is the tallest animal?|Giraffe|Elephant|Ostrich|Camel
+Nature|1|Which of these birds cannot fly?|Ostrich|Eagle|Owl|Pigeon
+Nature|1|Tadpoles grow up to become what?|Frogs|Fish|Newts|Snakes
+Nature|2|What is the largest animal that has ever lived?|Blue whale|African elephant|Megalodon|Giant squid
+Nature|2|How many hearts does an octopus have?|3|1|2|8
+Nature|2|What is a group of lions called?|A pride|A pack|A herd|A flock
+Nature|2|What is a baby swan called?|Cygnet|Gosling|Duckling|Fawn
+Nature|2|Which tree do acorns come from?|Oak|Pine|Maple|Birch
+Nature|2|Which is the largest land animal?|African elephant|Rhinoceros|Hippopotamus|Giraffe
+Nature|2|Which of these animals is a marsupial?|Koala|Rabbit|Squirrel|Otter
+Nature|3|How do honeybees tell each other where flowers are?|A waggle dance|Singing|Flashing light|Only by scent trails
+Nature|3|Which is the largest species of big cat?|Tiger|Lion|Jaguar|Leopard
+Nature|3|What is a group of crows called?|A murder|A parliament|A pride|A colony
+Nature|3|Which mammal can truly fly?|Bat|Flying squirrel|Sugar glider|Colugo
+Nature|3|Which of these mammals lays eggs?|Platypus|Kangaroo|Bat|Dolphin
+Nature|3|Which gas do trees release during photosynthesis?|Oxygen|Carbon dioxide|Methane|Nitrogen
+Tech|1|Mario's younger twin brother wears green. What is his name?|Luigi|Wario|Toad|Yoshi
+Tech|1|In Minecraft, which green mob explodes near players?|Creeper|Zombie|Skeleton|Enderman
+Tech|1|Which company makes the PlayStation?|Sony|Nintendo|Microsoft|Sega
+Tech|1|In Geometry Dash, what is the default player icon shape?|A cube|A circle|A triangle|A star
+Tech|1|The hero of The Legend of Zelda is named what?|Link|Zelda|Ganon|Epona
+Tech|1|What does Wi-Fi let devices do?|Connect wirelessly to a network|Charge faster|Print in 3D|Play music only
+Tech|2|What does CPU stand for?|Central Processing Unit|Computer Personal Unit|Central Program Utility|Core Power Unit
+Tech|2|What does HTML stand for?|HyperText Markup Language|High Tech Modern Language|Hyper Transfer Markup Logic|Home Tool Markup Language
+Tech|2|Which language is used to style web pages?|CSS|SQL|Python|C++
+Tech|2|How many bits are in a byte?|8|4|16|10
+Tech|2|Which company created Sonic the Hedgehog?|Sega|Nintendo|Atari|Capcom
+Tech|2|What does USB stand for?|Universal Serial Bus|United Software Base|Universal System Block|Unified Serial Board
+Tech|2|Which falling-block puzzle game is built from shapes called tetrominoes?|Tetris|Puyo Puyo|Columns|Dr. Mario
+Tech|2|In what year was the first iPhone released?|2007|2001|2010|2004
+Tech|3|Who created the Linux kernel?|Linus Torvalds|Bill Gates|Steve Jobs|Dennis Ritchie
+Tech|3|Which number system uses only the digits 0 and 1?|Binary|Decimal|Octal|Hexadecimal
+Tech|3|Which Pac-Man ghost is red?|Blinky|Pinky|Inky|Clyde
+Tech|3|In web addresses, what does www stand for?|World Wide Web|Web Wide World|Wide Web Window|World Web Wire
+Tech|3|Which game series stars the Master Chief?|Halo|Gears of War|Doom|Destiny
+Tech|3|Which programming language is named after a British comedy group?|Python|Ruby|Java|Perl
+Arts|1|Who wrote Romeo and Juliet?|William Shakespeare|Charles Dickens|Jane Austen|Mark Twain
+Arts|1|How many strings does a standard guitar have?|6|4|5|8
+Arts|1|Which instrument has 88 keys?|Piano|Violin|Flute|Drums
+Arts|1|Who wrote the Harry Potter books?|J.K. Rowling|Roald Dahl|J.R.R. Tolkien|C.S. Lewis
+Arts|2|Who painted The Starry Night?|Vincent van Gogh|Claude Monet|Pablo Picasso|Salvador Dali
+Arts|2|What are the three primary colours of light?|Red, green and blue|Red, yellow and blue|Cyan, magenta and yellow|Red, green and yellow
+Arts|2|How many lines does a haiku have?|3|2|4|5
+Arts|2|Which composer wrote the Fifth Symphony with the famous da-da-da-DUM opening?|Beethoven|Mozart|Bach|Chopin
+Arts|2|What does forte mean in music?|Loud|Soft|Fast|Slow
+Arts|3|Which author created the detective Sherlock Holmes?|Arthur Conan Doyle|Agatha Christie|Edgar Allan Poe|Raymond Chandler
+Arts|3|Which Spanish artist painted Guernica?|Pablo Picasso|Salvador Dali|Joan Miro|Francisco Goya
+Arts|3|In which city is the Louvre museum?|Paris|London|Rome|Madrid
+Arts|3|Who composed The Four Seasons?|Antonio Vivaldi|Johann Sebastian Bach|Franz Schubert|Claude Debussy
+Arts|3|Who wrote the novel 1984?|George Orwell|Aldous Huxley|Ray Bradbury|H.G. Wells
+Arts|3|What is a painting of a person's face called?|A portrait|A landscape|A still life|A mural`.split("\n").map((l,i)=>{const a=l.split("|");return{k:"h"+i,c:a[0],d:+a[1],q:a[2],a:a[3],w:a.slice(4)}});
+const TQ_CAP=[["France","Paris",1],["Italy","Rome",1],["Spain","Madrid",1],["Germany","Berlin",1],["Japan","Tokyo",1],["China","Beijing",1],["Canada","Ottawa",1],["Australia","Canberra",1],["Brazil","Brasilia",1],["Egypt","Cairo",1],["Russia","Moscow",1],["the United Kingdom","London",1],["Mexico","Mexico City",1],["India","New Delhi",1],["Argentina","Buenos Aires",1],["Greece","Athens",1],["Portugal","Lisbon",1],["Ireland","Dublin",1],["the Netherlands","Amsterdam",1],["Sweden","Stockholm",1],["Norway","Oslo",1],["South Korea","Seoul",1],["Turkey","Ankara",1],["Kenya","Nairobi",1],["Cuba","Havana",1],
+["Austria","Vienna",2],["Switzerland","Bern",2],["Poland","Warsaw",2],["Hungary","Budapest",2],["Czechia","Prague",2],["Finland","Helsinki",2],["Denmark","Copenhagen",2],["Belgium","Brussels",2],["Thailand","Bangkok",2],["Vietnam","Hanoi",2],["Indonesia","Jakarta",2],["the Philippines","Manila",2],["Peru","Lima",2],["Chile","Santiago",2],["Colombia","Bogota",2],["Morocco","Rabat",2],["Nigeria","Abuja",2],["Ghana","Accra",2],["Saudi Arabia","Riyadh",2],["Iran","Tehran",2],["Iraq","Baghdad",2],["Pakistan","Islamabad",2],["New Zealand","Wellington",2],["Ukraine","Kyiv",2],["Romania","Bucharest",2],["Croatia","Zagreb",2],["Ethiopia","Addis Ababa",2],["Venezuela","Caracas",2],["Iceland","Reykjavik",2],["Jamaica","Kingston",2],
+["Bangladesh","Dhaka",3],["Mongolia","Ulaanbaatar",3],["Kazakhstan","Astana",3],["Uzbekistan","Tashkent",3],["Myanmar","Naypyidaw",3],["Tanzania","Dodoma",3],["Turkmenistan","Ashgabat",3],["Nepal","Kathmandu",3],["Madagascar","Antananarivo",3],["Slovakia","Bratislava",3],["Slovenia","Ljubljana",3],["Latvia","Riga",3],["Estonia","Tallinn",3],["Lithuania","Vilnius",3],["Luxembourg","Luxembourg City",3],["Malta","Valletta",3],["Cyprus","Nicosia",3],["Qatar","Doha",3],["Laos","Vientiane",3],["Cambodia","Phnom Penh",3],["Zimbabwe","Harare",3],["Uganda","Kampala",3],["Senegal","Dakar",3],["Algeria","Algiers",3],["Tunisia","Tunis",3],["Azerbaijan","Baku",3],["Georgia","Tbilisi",3],["Armenia","Yerevan",3],["Paraguay","Asuncion",3],["Uruguay","Montevideo",3],["Ecuador","Quito",3]];
+const TQ_EL=[["Hydrogen","H",1,1],["Helium","He",2,1],["Carbon","C",6,1],["Nitrogen","N",7,1],["Oxygen","O",8,1],["Neon","Ne",10,1],["Sodium","Na",11,2],["Magnesium","Mg",12,2],["Aluminium","Al",13,2],["Silicon","Si",14,2],["Phosphorus","P",15,2],["Sulfur","S",16,2],["Chlorine","Cl",17,2],["Potassium","K",19,2],["Calcium","Ca",20,2],["Iron","Fe",26,2],["Copper","Cu",29,2],["Zinc","Zn",30,2],["Silver","Ag",47,3],["Tin","Sn",50,3],["Iodine","I",53,3],["Gold","Au",79,2],["Mercury","Hg",80,3],["Lead","Pb",82,3],["Uranium","U",92,3],["Platinum","Pt",78,3],["Nickel","Ni",28,3],["Titanium","Ti",22,3],["Tungsten","W",74,3],["Lithium","Li",3,2],["Argon","Ar",18,3],["Fluorine","F",9,2]];
+
+const trShuf=(a,R)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const trRoman=n=>{let s="";for(const [v,r] of [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]])while(n>=v){s+=r;n-=v}return s};
+function trNear(a,R,n=3){const out=new Set(),ri=(x,y)=>x+Math.floor(R()*(y-x+1));const big=Math.abs(a)>=50;
+  const base=trShuf(big?[1,-1,2,-2,10,-10,5,-5,20,-20,100,-100]:[1,-1,2,-2,3,-3,4,-4,5,-5,10],R);
+  for(const b of base){const v=a+b;if(v!==a&&!(a>=0&&v<0))out.add(v);if(out.size>=n)break}
+  while(out.size<n){const v=a+ri(-30,30);if(v!==a&&!(a>=0&&v<0))out.add(v)}return[...out]}
+function trMath(R,d){const ri=(a,b)=>a+Math.floor(R()*(b-a+1));let q,a,w,k;const num=(qq,aa)=>({q:qq,a:String(aa),w:trNear(aa,R).map(String)});let o;
+ const t=ri(0,d===1?3:d===2?7:9);
+ if(d===1){const x=ri(2,15),y=ri(2,15),m=ri(2,9),n=ri(2,9),h=ri(2,9);
+  if(t===0)o=num(`${x} + ${y} = ?`,x+y);else if(t===1)o=num(`${x+y} − ${y} = ?`,x);else if(t===2)o=num(`${m} × ${n} = ?`,m*n);else o=num(`How many minutes are in ${h} hours?`,h*60)}
+ else if(d===2){const x=ri(21,89),y=ri(11,79),m=ri(6,12),n=ri(6,12),p=[10,20,25,50][ri(0,3)],b=ri(2,12)*20,s=ri(11,15),u=ri(2,9);
+  if(t===0)o=num(`${x} + ${y} = ?`,x+y);else if(t===1)o=num(`${x+y} − ${y} = ?`,x);else if(t===2)o=num(`${m} × ${n} = ?`,m*n);else if(t===3)o=num(`What is ${p}% of ${b}?`,b*p/100);
+  else if(t===4)o=num(`What is ${s} squared?`,s*s);else if(t===5){const st=ri(1,9),df=ri(2,7);o=num(`What comes next? ${[0,1,2,3].map(i=>st+df*i).join(", ")}, ?`,st+df*4)}
+  else if(t===6){const v=ri(11,39);o={q:`Which Roman numeral means ${v}?`,a:trRoman(v),w:trNear(v,R,6).filter(z=>z>0&&z<50).slice(0,3).map(trRoman)};while(o.w.length<3)o.w.push(trRoman(ri(1,49)===v?v+1:ri(1,49)))}
+  else{const v=ri(5,15);o={q:`What is the binary number ${v.toString(2)} in ordinary (decimal) numbers?`,a:String(v),w:trNear(v,R).map(String)}}}
+ else{const x=ri(123,899),y=ri(112,599),m=ri(12,49),n=ri(3,9),s=ri(16,25),xx=ri(2,12),bb=ri(2,9),cc=ri(1,20),dv=ri(6,15),qq=ri(8,25),pc=[15,30,35,45,60][ri(0,4)],bs=ri(2,12)*20;
+  if(t===0)o=num(`${x} + ${y} = ?`,x+y);else if(t===1)o=num(`${x+y} − ${y} = ?`,x);else if(t===2)o=num(`${m} × ${n} = ?`,m*n);else if(t===3)o=num(`What is ${s} squared?`,s*s);
+  else if(t===4)o=num(`Solve for x: ${bb}x + ${cc} = ${bb*xx+cc}`,xx);else if(t===5)o=num(`${dv*qq} ÷ ${dv} = ?`,qq);else if(t===6)o=num(`What is ${pc}% of ${bs}?`,bs*pc/100);
+  else if(t===7){const st=ri(1,4),r=ri(2,3);o=num(`What comes next? ${[0,1,2,3].map(i=>st*Math.pow(r,i)).join(", ")}, ?`,st*Math.pow(r,4))}
+  else if(t===8){const v=ri(50,399);o={q:`Which Roman numeral means ${v}?`,a:trRoman(v),w:[...new Set(trNear(v,R,6).map(trRoman))].filter(z=>z!==trRoman(v)).slice(0,3)}}
+  else{const v=ri(20,63);o={q:`Convert ${v} to binary.`,a:v.toString(2),w:[...new Set(trNear(v,R,6).filter(z=>z>0&&z<64).map(z=>z.toString(2)))].filter(z=>z!==v.toString(2)).slice(0,3)}}}
+ while(o.w.length<3){const z=String(ri(1,99));if(z!==o.a&&!o.w.includes(z))o.w.push(z)}
+ return{c:"Math",d,q:o.q,a:o.a,w:o.w,k:"m:"+o.q}}
+function trCap(R,d){const pool=TQ_CAP.filter(x=>x[2]===d),e=pool[Math.floor(R()*pool.length)],others=trShuf(TQ_CAP.filter(x=>x!==e),R);
+ if(R()<.55){const w=[];for(const x of others){if(x[1]!==e[1]&&!w.includes(x[1]))w.push(x[1]);if(w.length===3)break}return{c:"Capitals",d,q:`What is the capital of ${e[0]}?`,a:e[1],w,k:"c:"+e[0]}}
+ const w=[];for(const x of others){if(x[0]!==e[0]&&!w.includes(x[0]))w.push(x[0]);if(w.length===3)break}return{c:"Capitals",d,q:`${e[1]} is the capital of which country?`,a:e[0].replace(/^the /,"").replace(/^./,m=>m.toUpperCase()),w:w.map(z=>z.replace(/^the /,"").replace(/^./,m=>m.toUpperCase())),k:"c2:"+e[0]}}
+function trEl(R,d){let pool=TQ_EL.filter(x=>x[3]===d);if(!pool.length)pool=TQ_EL;const e=pool[Math.floor(R()*pool.length)],others=trShuf(TQ_EL.filter(x=>x!==e),R),f=Math.floor(R()*3);
+ if(f===0)return{c:"Elements",d,q:`What is the chemical symbol for ${e[0].toLowerCase()}?`,a:e[1],w:others.slice(0,3).map(x=>x[1]),k:"e0:"+e[0]};
+ if(f===1)return{c:"Elements",d,q:`Which element has the symbol ${e[1]}?`,a:e[0],w:others.slice(0,3).map(x=>x[0]),k:"e1:"+e[0]};
+ const w=new Set();for(const x of trShuf([1,-1,2,-2,3,-3,5,-5,8,-8,10,-10],R)){const v=e[2]+x;if(v>0)w.add(String(v));if(w.size===3)break}
+ return{c:"Elements",d,q:`What is the atomic number of ${e[0].toLowerCase()}?`,a:String(e[2]),w:[...w],k:"e2:"+e[0]}}
+const TQ_GENF={Math:trMath,Capitals:trCap,Elements:trEl};
+function trPick(cat,d,R,used){
+ for(let tries=0;tries<40;tries++){
+  const g=cat==="all"?(R()<.45?TQ_GEN[Math.floor(R()*3)]:null):(TQ_GEN.includes(cat)?cat:null);let base;
+  if(g){base=TQ_GENF[g](R,d)}
+  else{let c=TQ_HAND.filter(x=>(cat==="all"||x.c===cat)&&!used.has(x.k));if(!c.length)c=TQ_HAND.filter(x=>cat==="all"||x.c===cat);
+   const m=Math.min(...c.map(x=>Math.abs(x.d-d)));c=c.filter(x=>Math.abs(x.d-d)===m);base=c[Math.floor(R()*c.length)]}
+  if(!used.has(base.k)||tries===39){used.add(base.k);const opts=trShuf([base.a,...base.w],R);return{c:base.c,d:base.d,q:base.q,o:opts,i:opts.indexOf(base.a),k:base.k}}}}
+const trDiff=(n,R)=>{const r=R();return n<4?1:n<10?(r<.7?1:2):n<18?(r<.2?1:r<.8?2:3):(r<.1?1:r<.5?2:3)};
+
+const TR={cat:"all",mode:"end",run:false,lock:false,iv:0,last:0,q:null,n:0,tot:0,score:0,streak:0,best:0,lives:3,lim:15,t:15,used:new Set(),R:null,asked:0,ok:0,cs:{},ll:{fifty:1,skip:1,time:1},auto:0,hid:[]};
+function trInfo(){const t=S.trivia=S.trivia||{};t.best=t.best||0;t.runs=t.runs||0;t.asked=t.asked||0;t.ok=t.ok||0;t.streak=t.streak||0;t.cat=t.cat||{};return t}
+const trDay=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+function renderTrivia(){
+ const box=$("#trbox");if(!box)return;clearInterval(TR.iv);TR.iv=0;TR.run=false;clearTimeout(TR.auto);
+ const t=trInfo(),acc=t.asked?Math.round(t.ok/t.asked*100):0,dn=t.daily&&t.daily.day===trDay()?t.daily:null,total=TQ_HAND.length+TQ_CAP.length*2+TQ_EL.length*3;
+ const mast=TQ_CATS.slice(1).map(([id,n])=>{const c=t.cat[id];return c&&c.a?`<span class="cchip"><i>${n}</i>${Math.round(c.c/c.a*100)}% · ${c.a}</span>`:""}).join("");
+ box.innerHTML=`<div class="card trhero" style="max-width:860px"><b style="font:800 26px var(--display,system-ui)">Krillion Trivia</b><span class="muted">${total}+ ready-made questions across ten categories, plus endless generated math, sequences, Roman numerals and binary. Beat the clock, build a streak, and keep your lives.</span>
+  <div class="ptdash" style="margin-top:6px"><div class="ptt"><span class="ptk">Best score</span><b>${t.best.toLocaleString()}</b></div><div class="ptt"><span class="ptk">Best streak</span><b>${t.streak}</b></div><div class="ptt"><span class="ptk">Accuracy</span><b>${acc}%</b><span class="muted">${t.ok} of ${t.asked}</span></div><div class="ptt"><span class="ptk">Daily 10</span><b>${dn?dn.score.toLocaleString():"Ready"}</b><span class="muted">${dn?"Done today":"Fresh set every day"}</span></div></div></div>
+  <h3 style="margin:16px 0 6px">Category</h3><div class="row" id="trcats" style="flex-wrap:wrap">${TQ_CATS.map(([id,n])=>`<button data-trc="${id}" class="${TR.cat===id?"sel":""}">${n}</button>`).join("")}</div>
+  <h3 style="margin:16px 0 6px">Play</h3><div class="trg trm3" style="max-width:860px"><button class="pri" data-trm="end"><b>Endless run</b><span class="muted">Three lives. Questions get harder. Chase the high score.</span></button><button data-trm="quick"><b>Quick 10</b><span class="muted">Ten questions, no lives, just your best score.</span></button><button data-trm="daily"><b>Daily 10</b><span class="muted">Same ten for everyone today. Pays shards the first time.</span></button></div>
+  ${mast?`<h3 style="margin:16px 0 6px">Your mastery</h3><div class="cchips">${mast}</div>`:""}
+  <p class="muted" style="margin-top:14px;max-width:860px">Lifelines (one each per run): 50/50, Skip and +8 seconds. Keys: 1 to 4 or A to D to answer, Enter for next. Pays 1 shard per 400 points in Endless (max 40) and 1 per correct answer in Quick 10, doubled in Demon Mode.</p>`;
+ $$("[data-trc]").forEach(b=>b.onclick=()=>{TR.cat=b.dataset.trc;renderTrivia()});
+ $$("[data-trm]").forEach(b=>b.onclick=()=>trStart(b.dataset.trm))}
+function trStart(mode){
+ const seed=mode==="daily"?pbHash("tr"+trDay()):(Math.random()*4e9)>>>0;
+ Object.assign(TR,{mode,run:true,lock:false,n:0,tot:mode==="end"?0:10,score:0,streak:0,best:0,lives:3,used:new Set(),R:rng(seed),R2:rng(seed^0x9e3779b9),asked:0,ok:0,cs:{},ll:{fifty:1,skip:1,time:1},hid:[]});
+ TR.cat0=mode==="daily"?"all":TR.cat;trLoad();TR.last=performance.now();clearInterval(TR.iv);TR.iv=setInterval(trTick,100)}
+function trLoad(){
+ clearTimeout(TR.auto);TR.lock=false;TR.hid=[];const d=trDiff(TR.n,TR.R);TR.q=trPick(TR.cat0,d,TR.R,TR.used);
+ TR.lim=TR.mode==="end"?Math.max(8,16-Math.floor(TR.n/6)):20;TR.t=TR.lim;trDraw()}
+function trDraw(){
+ const box=$("#trbox"),q=TR.q;if(!box||!q)return;const hearts=TR.mode==="end"?`<span class="trhearts" aria-label="${TR.lives} lives">${"♥".repeat(Math.max(0,TR.lives))}<i>${"♥".repeat(Math.max(0,3-TR.lives))}</i></span>`:"";
+ const mult=1+Math.min(1.5,Math.max(0,TR.streak)*.1);
+ box.innerHTML=`<div class="trhud"><span class="pill">Score <b id="trsc">${TR.score.toLocaleString()}</b></span><span class="pill">Streak <b>${TR.streak}</b> · ×${mult.toFixed(1)}</span>${hearts}<span class="pill">${TR.mode==="end"?"Question "+(TR.n+1):(TR.n+1)+" / "+TR.tot}</span><button id="trquit" style="margin-left:auto">Quit</button></div>
+  <div class="trbar"><i id="trtb" style="width:100%"></i></div>
+  <div class="card trq"><span class="muted">${esc((TQ_CATS.find(x=>x[0]===q.c)||[0,q.c])[1])} · ${"★".repeat(q.d)}${"☆".repeat(3-q.d)} · <span id="trtt">${Math.ceil(TR.t)}</span>s</span><h2>${esc(q.q)}</h2></div>
+  <div class="trg" id="tra">${q.o.map((o,i)=>`<button data-tra="${i}" class="${TR.hid.includes(i)?"off":""}"><span class="trkey">${i+1}</span><span>${esc(o)}</span></button>`).join("")}</div>
+  <div class="row" style="margin-top:10px;align-items:center"><button id="trf" ${TR.ll.fifty?"":"disabled"}>50/50</button><button id="trs" ${TR.ll.skip?"":"disabled"}>Skip</button><button id="trt" ${TR.ll.time?"":"disabled"}>+8 s</button><button id="trnext" class="pri" hidden style="margin-left:auto">Next</button></div>`;
+ $$("[data-tra]").forEach(b=>b.onclick=()=>trAnswer(+b.dataset.tra));
+ $("#trquit").onclick=()=>{if(TR.n>0&&!confirm("End this run now?"))return;trEnd(true)};
+ $("#trf").onclick=()=>{if(TR.lock||!TR.ll.fifty)return;TR.ll.fifty=0;const wr=trShuf(TR.q.o.map((_,i)=>i).filter(i=>i!==TR.q.i),TR.R2).slice(0,2);TR.hid=wr;trDraw();trTick(true)};
+ $("#trs").onclick=()=>{if(TR.lock||!TR.ll.skip)return;TR.ll.skip=0;const d=trDiff(TR.n,TR.R2);TR.q=trPick(TR.cat0,d,TR.R2,TR.used);TR.hid=[];TR.t=TR.lim;trDraw()};
+ $("#trt").onclick=()=>{if(TR.lock||!TR.ll.time)return;TR.ll.time=0;TR.t=Math.min(TR.lim+8,TR.t+8);trDraw()};
+ $("#trnext").onclick=trNext;trTick(true)}
+function trTick(force){
+ if(screen!=="trivia"||!TR.run){clearInterval(TR.iv);TR.iv=0;return}
+ const now=performance.now(),dt=Math.min(.25,(now-TR.last)/1000);TR.last=now;
+ if(!force&&!document.hidden&&!TR.lock)TR.t-=dt;
+ const f=Math.max(0,TR.t/TR.lim),b=$("#trtb");if(b){b.style.width=(f*100)+"%";b.className=f<.25?"low":""}const tt=$("#trtt");if(tt)tt.textContent=Math.max(0,Math.ceil(TR.t));
+ if(TR.t<=0&&!TR.lock)trAnswer(-1)}
+function trAnswer(i){
+ if(TR.lock||!TR.run||!TR.q)return;TR.lock=true;const q=TR.q,ok=i===q.i,t=trInfo();
+ const cs=TR.cs[q.c]=TR.cs[q.c]||{a:0,c:0};cs.a++;TR.asked++;
+ if(ok){TR.ok++;cs.c++;TR.streak++;if(TR.streak>TR.best)TR.best=TR.streak;const pts=Math.round((100*q.d+Math.round(50*Math.max(0,TR.t)/TR.lim))*(1+Math.min(1.5,(TR.streak-1)*.1)));TR.score+=pts;sfx("coin");beep(660+Math.min(8,TR.streak)*40,.08,"triangle",.05)}
+ else{TR.streak=0;if(TR.mode==="end")TR.lives--;sfx("die");buzz(60)}
+ $$("[data-tra]").forEach(b=>{const k=+b.dataset.tra;b.disabled=true;if(k===q.i)b.classList.add("ok");else if(k===i)b.classList.add("bad")});
+ const sc=$("#trsc");if(sc)sc.textContent=TR.score.toLocaleString();
+ const nx=$("#trnext");if(nx){nx.hidden=false;nx.textContent=(TR.mode==="end"&&TR.lives<=0)||(TR.mode!=="end"&&TR.n+1>=TR.tot)?"See results":"Next"}
+ if(i<0){const tt=$("#trtt");if(tt)tt.textContent="0"}
+ TR.auto=setTimeout(trNext,ok?950:1700)}
+function trNext(){
+ if(!TR.lock||!TR.run)return;clearTimeout(TR.auto);TR.n++;
+ if((TR.mode==="end"&&TR.lives<=0)||(TR.mode!=="end"&&TR.n>=TR.tot)){trEnd(false);return}
+ trLoad()}
+function trEnd(quit){
+ clearTimeout(TR.auto);clearInterval(TR.iv);TR.iv=0;TR.run=false;const t=trInfo(),box=$("#trbox");
+ const nb=TR.score>t.best&&TR.mode==="end";if(TR.asked){t.runs++;t.asked+=TR.asked;t.ok+=TR.ok;if(TR.best>t.streak)t.streak=TR.best;if(nb)t.best=TR.score;
+  for(const c in TR.cs){const x=t.cat[c]=t.cat[c]||{a:0,c:0};x.a+=TR.cs[c].a;x.c+=TR.cs[c].c}}
+ let sh=0,note="";const dm=S.demon?2:1;
+ if(TR.mode==="end")sh=Math.min(40,Math.floor(TR.score/400))*dm;
+ else if(TR.mode==="quick")sh=TR.ok*dm;
+ else{const first=!(t.daily&&t.daily.day===trDay()&&t.daily.paid);if(TR.asked>=TR.tot&&first){sh=(8+TR.ok*3)*dm;t.daily={day:trDay(),score:TR.score,ok:TR.ok,paid:true}}else{note=first?"Finish all ten to claim the daily reward.":"Daily reward already claimed today.";if(TR.asked>=TR.tot&&t.daily&&t.daily.day===trDay()&&TR.score>t.daily.score)t.daily.score=TR.score}}
+ if(sh){S.shards+=sh}addXp(Math.floor(TR.score/200));save();
+ const acc=TR.asked?Math.round(TR.ok/TR.asked*100):0,cl=Object.entries(TR.cs).map(([c,v])=>`<span class="cchip"><i>${esc((TQ_CATS.find(x=>x[0]===c)||[0,c])[1])}</i>${v.c}/${v.a}</span>`).join("");
+ box.innerHTML=`<div class="card orbcard" style="margin:0 auto"><div class="orbrank" style="color:#ffd23f">${quit?"Run ended":TR.mode==="end"?"Game over":"Round complete"}</div>${nb?'<div class="muted">✦ New best score ✦</div>':""}<div class="orbbig">${TR.score.toLocaleString()}</div>
+  <div class="orbstats"><div class="orbst"><b>${TR.ok}/${TR.asked}</b><span>Correct</span></div><div class="orbst"><b>${acc}%</b><span>Accuracy</span></div><div class="orbst"><b>${TR.best}</b><span>Best streak</span></div><div class="orbst"><b>${sh?"+"+sh:"0"}</b><span>Shards</span></div></div>
+  <div class="cchips" style="justify-content:center">${cl}</div>${note?`<div class="muted">${esc(note)}</div>`:""}
+  <div class="row" style="justify-content:center"><button class="pri" id="trag">Play again</button><button id="trsh">Share image</button><button id="trmn">Menu</button></div></div>`;
+ $("#trag").onclick=()=>trStart(TR.mode);$("#trmn").onclick=renderTrivia;$("#trsh").onclick=()=>shareImage("Krillion Trivia",TR.score.toLocaleString()+" pts",["Correct "+TR.ok+"/"+TR.asked,"Accuracy "+acc+"%","Best streak "+TR.best]);
+ $("#trag").focus({preventScroll:true})}
+addEventListener("keydown",e=>{if(screen!=="trivia"||!TR.run||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||""))return;const k=e.key.toLowerCase();
+ const i="1234".indexOf(k)>=0&&k.length===1?+k-1:"abcd".indexOf(k)>=0&&k.length===1?"abcd".indexOf(k):-1;
+ if(i>=0){if(!TR.lock&&!TR.hid.includes(i)&&TR.q&&i<TR.q.o.length){trAnswer(i);e.preventDefault()}}
+ else if((k==="enter"||k===" ")&&TR.lock){trNext();e.preventDefault()}});
+
 function go(n){
   screen=n;document.body.classList.remove("mgplay");setTimeout(portraitHint,0);if(n!=="game"){G.active=false;G.paused=false;G.held=false;if(G.pf){G.pf=null;pfHud(false)}}
   $$(".scr").forEach(s=>s.hidden=s.id!=="s-"+n);
-  ({levels:renderLevels,custom:renderCustom,shop:renderShop,chal:renderChal,eggs:renderEggs,editor:editorOpen,board:renderBoard,account:renderAccount,chat:renderChat,admin:renderAdmin,daily:renderDaily,story:renderStory,bots:renderBots,hatch:renderHatch,gamble:renderGamble,adventure:renderAdv,gauntlet:renderGnt,clicker:renderClicker,arcade:renderArcade,trial:renderTrial,speedrun:renderSR,records:renderRecords,quest:renderQuest,trade:renderTradeScr,lane:renderLane,surge:renderSurge,orbit:renderOrbit,galaxy:renderGalaxy,depths:renderDepths,beat:renderBeat,xmas:renderXmas,pets:renderPets,arena:renderArena,replays:renderReplays,spectate:renderSpectate,codes:renderCodes,friends:renderFriends,season:renderSeason,community:renderCommunity,access:renderAccess,study:renderStudy,mini:renderMini,home:homeFx})[n]?.();
+  ({levels:renderLevels,custom:renderCustom,shop:renderShop,chal:renderChal,eggs:renderEggs,editor:editorOpen,board:renderBoard,account:renderAccount,chat:renderChat,admin:renderAdmin,daily:renderDaily,story:renderStory,bots:renderBots,hatch:renderHatch,gamble:renderGamble,adventure:renderAdv,gauntlet:renderGnt,clicker:renderClicker,arcade:renderArcade,trial:renderTrial,speedrun:renderSR,records:renderRecords,quest:renderQuest,trade:renderTradeScr,lane:renderLane,surge:renderSurge,orbit:renderOrbit,trivia:renderTrivia,galaxy:renderGalaxy,depths:renderDepths,beat:renderBeat,xmas:renderXmas,pets:renderPets,arena:renderArena,replays:renderReplays,spectate:renderSpectate,codes:renderCodes,friends:renderFriends,season:renderSeason,community:renderCommunity,access:renderAccess,study:renderStudy,mini:renderMini,home:homeFx})[n]?.();
   demonSync();xmasSub();fpsSync();rpBar();pupSync();save();window.scrollTo(0,0);
 }
 $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -6308,7 +6618,7 @@ function chatInit(){S.groups=S.groups||[];S.blocked=S.blocked||[];S.gifts=S.gift
 chatInit();
 
 (function(){
-  const P={replays:'<circle cx="12" cy="12" r="8"/><path d="M10 8.5v7l6-3.5z"/>',arena:'<path d="M5 19 19 5M14 5h5v5M5 5l14 14M5 14v5h5"/>',pets:'<circle cx="7" cy="8" r="2"/><circle cx="17" cy="8" r="2"/><circle cx="4.5" cy="13" r="1.8"/><circle cx="19.5" cy="13" r="1.8"/><path d="M12 12c-3 0-5 3-5 5.5 0 1.6 1.4 2 2.5 1.5 1-.5 1.7-.7 2.5-.7s1.5.2 2.5.7c1.1.5 2.5.1 2.5-1.5 0-2.5-2-5.5-5-5.5z"/>',xmas:'<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M12 9v11M4 13h16M12 9c-3-4-6-1-3 0M12 9c3-4 6-1 3 0"/>',beat:'<path d="M4 18V8M9 18V4M14 18v-7M19 18V6"/>',depths:'<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 8v8M8 10l4 2 4-2"/>',galaxy:'<path d="M12 2l3 7 7 1-5 5 1.5 7L12 18l-6.5 4L7 15 2 10l7-1z"/>',surge:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',orbit:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><circle cx="19" cy="9" r="1.6"/>',community:'<path d="M4 19v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 5a3 3 0 0 1 0 6M18 14a4 4 0 0 1 3 4v1"/>',access:'<circle cx="12" cy="5" r="2"/><path d="M5 8h14M12 8v6m0 0-3 6m3-6 3 6"/>',season:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',friends:'<path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M17 8v6M14 11h6"/>',codes:'<path d="M4 8h16v10H4zM4 12h16M9 8V6a3 3 0 0 1 6 0v2"/>',lane:'<path d="M4 20 9 4M20 20 15 4M12 6v3M12 12v3M12 18v2"/>',trade:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',levels:'<path d="M8 5v14l11-7z"/>',story:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',bots:'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01"/>',custom:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/>',shop:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',hatch:'<path d="M12 3c4 0 7 6 7 11a7 7 0 0 1-14 0c0-5 3-11 7-11z"/>',gamble:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/>',daily:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16"/><path d="M12 9c-3 0-4-4-1.5-4S12 9 12 9zm0 0c3 0 4-4 1.5-4S12 9 12 9z"/>',chal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',editor:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',ai:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',board:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M12 14v4M8 20h8M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',account:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',quest:'<rect x="4" y="10" width="7" height="7" rx="1.5"/><path d="M2 20h20M13 14h4V8h4"/>',records:'<path d="M7 4h10v5a5 5 0 01-10 0zM5 5H3v2a3 3 0 003 3M19 5h2v2a3 3 0 01-3 3M12 14v4M8 21h8"/>',speedrun:'<path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-6"/>',trial:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>',arcade:'<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10v5M5.5 12.5h5M16 11h.01M18 14h.01"/>',clicker:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',adventure:'<path d="M5 21V8l3-2v3l3-3v3l3-3v3l3-2v13z"/><path d="M10 21v-5h4v5"/>',eggs:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'};
+  const P={trivia:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',replays:'<circle cx="12" cy="12" r="8"/><path d="M10 8.5v7l6-3.5z"/>',arena:'<path d="M5 19 19 5M14 5h5v5M5 5l14 14M5 14v5h5"/>',pets:'<circle cx="7" cy="8" r="2"/><circle cx="17" cy="8" r="2"/><circle cx="4.5" cy="13" r="1.8"/><circle cx="19.5" cy="13" r="1.8"/><path d="M12 12c-3 0-5 3-5 5.5 0 1.6 1.4 2 2.5 1.5 1-.5 1.7-.7 2.5-.7s1.5.2 2.5.7c1.1.5 2.5.1 2.5-1.5 0-2.5-2-5.5-5-5.5z"/>',xmas:'<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M12 9v11M4 13h16M12 9c-3-4-6-1-3 0M12 9c3-4 6-1 3 0"/>',beat:'<path d="M4 18V8M9 18V4M14 18v-7M19 18V6"/>',depths:'<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 8v8M8 10l4 2 4-2"/>',galaxy:'<path d="M12 2l3 7 7 1-5 5 1.5 7L12 18l-6.5 4L7 15 2 10l7-1z"/>',surge:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',orbit:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><circle cx="19" cy="9" r="1.6"/>',community:'<path d="M4 19v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 5a3 3 0 0 1 0 6M18 14a4 4 0 0 1 3 4v1"/>',access:'<circle cx="12" cy="5" r="2"/><path d="M5 8h14M12 8v6m0 0-3 6m3-6 3 6"/>',season:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',friends:'<path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M17 8v6M14 11h6"/>',codes:'<path d="M4 8h16v10H4zM4 12h16M9 8V6a3 3 0 0 1 6 0v2"/>',lane:'<path d="M4 20 9 4M20 20 15 4M12 6v3M12 12v3M12 18v2"/>',trade:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',levels:'<path d="M8 5v14l11-7z"/>',story:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',bots:'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01"/>',custom:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/>',shop:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',hatch:'<path d="M12 3c4 0 7 6 7 11a7 7 0 0 1-14 0c0-5 3-11 7-11z"/>',gamble:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/>',daily:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16"/><path d="M12 9c-3 0-4-4-1.5-4S12 9 12 9zm0 0c3 0 4-4 1.5-4S12 9 12 9z"/>',chal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',editor:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',ai:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',board:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M12 14v4M8 20h8M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',account:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',quest:'<rect x="4" y="10" width="7" height="7" rx="1.5"/><path d="M2 20h20M13 14h4V8h4"/>',records:'<path d="M7 4h10v5a5 5 0 01-10 0zM5 5H3v2a3 3 0 003 3M19 5h2v2a3 3 0 01-3 3M12 14v4M8 21h8"/>',speedrun:'<path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-6"/>',trial:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>',arcade:'<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10v5M5.5 12.5h5M16 11h.01M18 14h.01"/>',clicker:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',adventure:'<path d="M5 21V8l3-2v3l3-3v3l3-3v3l3-2v13z"/><path d="M10 21v-5h4v5"/>',eggs:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'};
   const hs=[330,190,260,160,40,20,300,200,50,170,280,120,0,210,150,70];
   $$("#s-home .menu button").forEach((b,i)=>{const k=b.dataset.go||(b.id==="aibtn"?"ai":"");const sp=document.createElement("span");sp.className="ic";sp.style.setProperty("--h",hs[i%hs.length]);sp.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(P[k]||P.levels)+'</svg>';b.prepend(sp)});
 })();

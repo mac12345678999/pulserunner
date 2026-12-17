@@ -746,3 +746,18 @@ APEX PETS, AND MORE POWER-UP SWITCHES
    include them too.
  - The power-up switch for Galaxy Attack (space shooter) and Neon Depths is now also on their
    menu, pause and game-over cards, not just the small button under the screen.
+
+
+=== Krillion Trivia (new mode) ===
+Menu tile and "All modes" chip: Krillion Trivia.
+- 11 categories: Mixed, Science, Space, Geography, History, Nature, Games & tech, Arts & music, plus generated Math, Capitals and Elements.
+- 421+ ready-made questions (153 hand-written; capitals and elements are asked in several forms), plus endless generated math, sequences, Roman numerals, binary and equations. Not literally a trillion: the generators give thousands of distinct variants, not billions.
+- Modes: Endless run (3 lives, harder over time, shrinking timer), Quick 10, Daily 10 (same ten for everyone each day, reward once per day).
+- Scoring: (100 x difficulty + speed bonus up to 50) x streak multiplier (up to x2.5).
+- Lifelines, one each per run: 50/50, Skip (no penalty), +8 s. Keys: 1-4 or A-D, Enter for next.
+- Rewards: Endless 1 shard per 400 points (max 40); Quick 10 = 1 per correct answer; Daily 8 + 3 per correct, first full run of the day. Doubled in Demon Mode. Also season XP.
+- Stats saved in the normal save (S.trivia): best score, streak, accuracy, per-category mastery.
+- Skip and 50/50 use a separate random stream so the Daily 10 stays identical for everyone.
+
+=== Auto-deploy from GitHub ===
+Not part of the zip. See deploy.yml (delivered separately): put it at .github/workflows/deploy.yml in your repo, with the contents of this zip at the repo root.

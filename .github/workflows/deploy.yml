@@ -1,0 +1,38 @@
+# Auto-deploy Pulse Runner to Cloudflare Pages on every push to main.
+# Put this file in your repo at .github/workflows/deploy.yml
+# The repo root should hold the game files (index.html, _worker.js, sw.js, ...).
+# Add two repository secrets (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN   (token with "Cloudflare Pages: Edit")
+#   CLOUDFLARE_ACCOUNT_ID
+# Change PROJECT below to your Cloudflare Pages project name.
+name: Deploy to Cloudflare Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+env:
+  PROJECT: pulserunner
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage site files
+        run: |
+          mkdir -p _site
+          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' --exclude 'README.md' --exclude 'pulserunner-cloudflare*' ./ _site/
+      - name: Check Cloudflare secrets
+        id: cf
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$T" ] && [ -n "$A" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "Cloudflare secrets not set yet, skipping deploy."; fi
+      - uses: cloudflare/wrangler-action@v3
+        if: steps.cf.outputs.ok == 'true'
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy _site --project-name=${{ env.PROJECT }} --branch=main
