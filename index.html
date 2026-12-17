@@ -1009,7 +1009,7 @@ button.lk{opacity:.5}button.lk::after{content:" \1F512";font-size:11px}
  </section>
 
  <section id="s-trivia" class="scr" hidden>
-  <div class="bar"><h2>Krillion Trivia</h2><span class="muted">Answer fast, keep your streak, and don't run out of lives.</span></div>
+  <div class="bar"><h2>Krillion Trivia</h2><span class="muted">Pulse Runner edition. Answer fast, keep your streak, and don't run out of lives.</span></div>
   <div id="trbox" style="margin-top:12px"></div>
  </section>
  <section id="s-orbit" class="scr" hidden>
@@ -4063,7 +4063,7 @@ function pupSettingsUI(){return `<h3>Settings: power-ups</h3><p class="muted" st
 document.addEventListener("click",e=>{if(e.target.id==="pupall"||e.target.id==="pupnone"){const on=e.target.id==="pupall";S.pup={};if(!on)PUPS.forEach(p=>S.pup[p[0]]=false);save();pupSync()}});
 /* ===== Krillion Trivia ===== */
 /* ---------- Krillion Trivia ---------- */
-const TQ_CATS=[["all","Mixed"],["Science","Science"],["Space","Space"],["Geography","Geography"],["History","History"],["Nature","Nature"],["Tech","Games & tech"],["Arts","Arts & music"],["Math","Math"],["Capitals","Capitals"],["Elements","Elements"]];
+const TQ_CATS=[["all","Mixed"],["Pulse","Pulse Runner"],["Science","Science"],["Space","Space"],["Geography","Geography"],["History","History"],["Nature","Nature"],["Tech","Games & tech"],["Arts","Arts & music"],["Math","Math"],["Capitals","Capitals"],["Elements","Elements"]];
 const TQ_GEN=["Math","Capitals","Elements"];
 const TQ_HAND=`Science|1|What gas do plants take in from the air to make food?|Carbon dioxide|Oxygen|Nitrogen|Helium
 Science|1|What is the hardest natural material?|Diamond|Gold|Iron|Quartz
@@ -4254,10 +4254,47 @@ function trEl(R,d){let pool=TQ_EL.filter(x=>x[3]===d);if(!pool.length)pool=TQ_EL
  if(f===1)return{c:"Elements",d,q:`Which element has the symbol ${e[1]}?`,a:e[0],w:others.slice(0,3).map(x=>x[0]),k:"e1:"+e[0]};
  const w=new Set();for(const x of trShuf([1,-1,2,-2,3,-3,5,-5,8,-8,10,-10],R)){const v=e[2]+x;if(v>0)w.add(String(v));if(w.size===3)break}
  return{c:"Elements",d,q:`What is the atomic number of ${e[0].toLowerCase()}?`,a:String(e[2]),w:[...w],k:"e2:"+e[0]}}
-const TQ_GENF={Math:trMath,Capitals:trCap,Elements:trEl};
+/* Pulse Runner pack: facts about this game. Many are built from the live game data (pets, menu) so they stay correct. */
+const PU_FACTS=[
+[1,"How many lives do you get for a whole Endless Surge run?","Three",["One","Five","Unlimited"]],
+[2,"What does Demon Mode do in Pulse Runner?","Runs 20% faster and doubles shard rewards",["Slows the game and halves the spikes","Gives you extra lives","Removes every obstacle"]],
+[1,"Which of these is a Pulse Orbit pickup?","Shield",["Asteroid","Laser","Shockwave"]],
+[2,"Which of these is a hazard in Pulse Orbit?","Laser",["Shield","Slow field","Orb"]],
+[2,"Which rank comes right after Pilot in Pulse Orbit?","Ace",["Commander","Drifter","Legend"]],
+[2,"Which is the top rank in Pulse Orbit?","Legend",["Pilot","Commander","Drifter"]],
+[3,"What score do you need for the Ace rank in Pulse Orbit?","1,500",["500","3,000","6,000"]],
+[3,"What score do you need to reach Legend in Pulse Orbit?","6,000",["3,000","1,500","10,000"]],
+[1,"How many lanes does Pulse Beat have?","Four",["Three","Five","Six"]],
+[1,"How many chapters are in Story Mode?","5",["3","8","10"]],
+[1,"How many towers are in Adventure?","8",["5","10","12"]],
+[2,"How many lives do you get in Krillion Trivia's Endless run?","Three",["One","Five","Ten"]],
+[2,"How much does one click give you in the Clicker?","1 shard",["5 shards","10 shards","A random amount"]],
+[3,"What is the Clicker's maximum?","10,000",["1,000","100,000","50,000"]],
+[1,"Which of these is a Pulse Runner vehicle?","Wave",["Tank","Bicycle","Helicopter"]],
+[2,"Which of these is NOT a vehicle in Customize?","Submarine",["Spider","Wave","UFO"]],
+[1,"What do pets do for you in Pulse Runner?","Earn shards",["Unlock levels","Change the music","Remove spikes"]],
+[2,"Which pet is the strongest in Pulse Runner?","Pulse God",["Eternal Wyrm","Pixel Pup","Neon Cat"]]];
+const PU_SPID=["Scorpion","Hornet","Mantis","Beetle","Centipede"];
+function trModes(){return[...document.querySelectorAll(".menu button[data-go]")].map(b=>[((b.childNodes[0]||{}).textContent||"").trim(),((b.querySelector("small")||{}).textContent||"").trim()]).filter(m=>m[0]&&m[1]&&m[0]!=="Krillion Trivia")}
+function trPulse(R,d){
+ const pets=typeof PETS!=="undefined"?PETS:[],rar=typeof PET_RAR!=="undefined"?PET_RAR:[],modes=trModes(),B=[];
+ PU_FACTS.forEach((f,i)=>B.push([f[0],()=>({c:"Pulse",d:f[0],q:f[1],a:f[2],w:f[3],k:"pf"+i})]));
+ if(modes.length>8){
+  B.push([2,()=>{const m=modes.filter(x=>!x[1].toLowerCase().includes(x[0].toLowerCase())),a=m[Math.floor(R()*m.length)];return{c:"Pulse",d:2,q:`Which Pulse Runner mode is described as "${a[1]}"?`,a:a[0],w:trShuf(modes.filter(x=>x[0]!==a[0]).map(x=>x[0]),R).slice(0,3),k:"pm:"+a[0]}}]);
+  B.push([3,()=>{const a=modes[Math.floor(R()*modes.length)];return{c:"Pulse",d:3,q:`What is ${a[0]} in Pulse Runner?`,a:a[1],w:trShuf(modes.filter(x=>x[0]!==a[0]&&x[1]!==a[1]).map(x=>x[1]),R).slice(0,3),k:"pd:"+a[0]}}])}
+ if(pets.length>20&&rar.length===6){
+  B.push([2,()=>{const p=pets[Math.floor(R()*pets.length)],r=rar.find(x=>x.id===p.r);return{c:"Pulse",d:2,q:`What rarity is the pet ${p.n}?`,a:r.n,w:trShuf(rar.filter(x=>x!==r).map(x=>x.n),R).slice(0,3),k:"pr:"+p.id}}]);
+  const four=(key,lab,dir)=>()=>{let g=[],seen=new Set();for(const p of trShuf(pets,R)){if(!seen.has(p[key])){seen.add(p[key]);g.push(p)}if(g.length===4)break}g.sort((x,y)=>dir*(y[key]-x[key]));const a=g[0];return{c:"Pulse",d:2,q:`Which of these pets ${lab}?`,a:a.n,w:g.slice(1).map(x=>x.n),k:"p4:"+key+dir+":"+g.map(x=>x.id).sort().join()}};
+  B.push([2,four("inc","earns the most shards",1)]);B.push([2,four("inc","earns the fewest shards",-1)]);B.push([2,four("cost","costs the most",1)]);
+  B.push([2,()=>{const n=pets.length,w=new Set();for(const x of trShuf([-20,-10,-5,5,10,20,25],R)){if(n+x>0)w.add(String(n+x));if(w.size===3)break}return{c:"Pulse",d:2,q:"How many pets can you collect in Pulse Runner?",a:String(n),w:[...w],k:"pn"}}]);
+  if(typeof PET_APEX_ORDER!=="undefined")B.push([3,()=>{const ap=PET_APEX_ORDER.map(id=>pets.find(p=>p.id===id)).filter(Boolean),a=ap[Math.floor(R()*ap.length)],oth=pets.filter(p=>p.r==="m"&&!PET_APEX[p.id]);return{c:"Pulse",d:3,q:"Which of these is one of the three Apex pets?",a:a.n,w:trShuf(oth,R).slice(0,3).map(p=>p.n),k:"pa:"+a.id}}])}
+ B.push([2,()=>{const nm=["Tarantula","Widow","Crystal","Mech","Neon"],a=nm[Math.floor(R()*nm.length)];return{c:"Pulse",d:2,q:"Which of these is a Spider style in Customize?",a,w:trShuf(PU_SPID,R).slice(0,3),k:"ps:"+a}}]);
+ const m=Math.min(...B.map(x=>Math.abs(x[0]-d)));const pool=B.filter(x=>Math.abs(x[0]-d)<=m+(R()<.35?1:0));
+ return pool[Math.floor(R()*pool.length)][1]()}
+const TQ_GENF={Math:trMath,Capitals:trCap,Elements:trEl,Pulse:trPulse};
 function trPick(cat,d,R,used){
  for(let tries=0;tries<40;tries++){
-  const g=cat==="all"?(R()<.45?TQ_GEN[Math.floor(R()*3)]:null):(TQ_GEN.includes(cat)?cat:null);let base;
+  const rr=R(),g=cat==="all"?(rr<.35?TQ_GEN[Math.floor(R()*3)]:rr<.6?"Pulse":null):(TQ_GEN.includes(cat)||cat==="Pulse"?cat:null);let base;
   if(g){base=TQ_GENF[g](R,d)}
   else{let c=TQ_HAND.filter(x=>(cat==="all"||x.c===cat)&&!used.has(x.k));if(!c.length)c=TQ_HAND.filter(x=>cat==="all"||x.c===cat);
    const m=Math.min(...c.map(x=>Math.abs(x.d-d)));c=c.filter(x=>Math.abs(x.d-d)===m);base=c[Math.floor(R()*c.length)]}
@@ -4269,9 +4306,9 @@ function trInfo(){const t=S.trivia=S.trivia||{};t.best=t.best||0;t.runs=t.runs||
 const trDay=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 function renderTrivia(){
  const box=$("#trbox");if(!box)return;clearInterval(TR.iv);TR.iv=0;TR.run=false;clearTimeout(TR.auto);
- const t=trInfo(),acc=t.asked?Math.round(t.ok/t.asked*100):0,dn=t.daily&&t.daily.day===trDay()?t.daily:null,total=TQ_HAND.length+TQ_CAP.length*2+TQ_EL.length*3;
+ const t=trInfo(),acc=t.asked?Math.round(t.ok/t.asked*100):0,dn=t.daily&&t.daily.day===trDay()?t.daily:null,total=TQ_HAND.length+TQ_CAP.length*2+TQ_EL.length*3+PU_FACTS.length;
  const mast=TQ_CATS.slice(1).map(([id,n])=>{const c=t.cat[id];return c&&c.a?`<span class="cchip"><i>${n}</i>${Math.round(c.c/c.a*100)}% · ${c.a}</span>`:""}).join("");
- box.innerHTML=`<div class="card trhero" style="max-width:860px"><b style="font:800 26px var(--display,system-ui)">Krillion Trivia</b><span class="muted">${total}+ ready-made questions across ten categories, plus endless generated math, sequences, Roman numerals and binary. Beat the clock, build a streak, and keep your lives.</span>
+ box.innerHTML=`<div class="card trhero" style="max-width:860px"><b style="font:800 26px var(--display,system-ui)">Krillion Trivia</b><span class="muted">${total}+ ready-made questions across eleven categories, including a Pulse Runner pack about this very game (modes, pets, ranks, Demon Mode), plus endless generated math, sequences, Roman numerals and binary. Beat the clock, build a streak, and keep your lives.</span>
   <div class="ptdash" style="margin-top:6px"><div class="ptt"><span class="ptk">Best score</span><b>${t.best.toLocaleString()}</b></div><div class="ptt"><span class="ptk">Best streak</span><b>${t.streak}</b></div><div class="ptt"><span class="ptk">Accuracy</span><b>${acc}%</b><span class="muted">${t.ok} of ${t.asked}</span></div><div class="ptt"><span class="ptk">Daily 10</span><b>${dn?dn.score.toLocaleString():"Ready"}</b><span class="muted">${dn?"Done today":"Fresh set every day"}</span></div></div></div>
   <h3 style="margin:16px 0 6px">Category</h3><div class="row" id="trcats" style="flex-wrap:wrap">${TQ_CATS.map(([id,n])=>`<button data-trc="${id}" class="${TR.cat===id?"sel":""}">${n}</button>`).join("")}</div>
   <h3 style="margin:16px 0 6px">Play</h3><div class="trg trm3" style="max-width:860px"><button class="pri" data-trm="end"><b>Endless run</b><span class="muted">Three lives. Questions get harder. Chase the high score.</span></button><button data-trm="quick"><b>Quick 10</b><span class="muted">Ten questions, no lives, just your best score.</span></button><button data-trm="daily"><b>Daily 10</b><span class="muted">Same ten for everyone today. Pays shards the first time.</span></button></div>

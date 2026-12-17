@@ -761,3 +761,6 @@ Menu tile and "All modes" chip: Krillion Trivia.
 
 === Auto-deploy from GitHub ===
 Not part of the zip. See deploy.yml (delivered separately): put it at .github/workflows/deploy.yml in your repo, with the contents of this zip at the repo root.
+
+=== Krillion Trivia: Pulse Runner edition ===
+New category "Pulse Runner" (second chip) with questions about this game: modes, pets (rarity, income, price, Apex pets), Orbit ranks, Demon Mode, Clicker, Story, Adventure and more. Most are built from the live game data (menu descriptions and the pet list), so they stay correct when the game changes. Mixed rounds now include about a quarter Pulse Runner questions. Daily 10 stays identical for everyone.
