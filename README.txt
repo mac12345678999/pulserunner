@@ -771,3 +771,10 @@ New category "Pulse Runner" (second chip) with questions about this game: modes,
 - Matrix rebuilt: three depths of falling code, mirrored katakana and digits snapped to a grid, bright white heads with a glow, long fading trails with gaps, mutating glyphs, scanlines and a vignette. Glyphs are pre-drawn in a sprite sheet so it stays fast.
 - New background "Circuit Board" (450 shards): glowing orange and teal traces in perspective with data pulses.
 - Low graphics mode skips glows, clouds and the extra Matrix layers.
+
+=== Pulse Browser and moving backgrounds ===
+- New "Browser" mode (menu tile and All-modes chip): a Chrome-style window inside Pulse Runner with up to 8 tabs, back, forward, reload, home, an address bar with suggestions (bookmarks and history), a bookmarks bar, a history panel, a new-tab page with Pulse Runner shortcuts, and "open in a new browser tab". Keys: Alt+Left, Alt+Right, Ctrl+L.
+- Limits, by design: pages are shown in a sandboxed frame, so sites that forbid being framed (Google, YouTube and many others) stay blank; use the open-in-new-tab button for those. Back and forward cover pages you open from the address bar, bookmarks or history, not links clicked inside a page. Only http and https addresses work; javascript:, file:, data: and the game's own address are refused. Words in the address bar search Wikipedia; the suggestion list also offers a DuckDuckGo search in a new tab.
+- Bookmarks and history are stored on this device only, under their own key. They are not part of the Pulse Runner save, cloud backup or exports. Leaving the Browser screen closes the pages (stops any sound).
+- Moving backgrounds: every built-in background now drifts with time even when the camera is still. The page behind all menus follows your chosen background (Circuit Board, Matrix, etc.) and moves. Night Sky got drifting clouds, The Void got dust and comets.
+- Settings > "moving backgrounds": turn the menu-backdrop-follows-background switch off, or keep backgrounds moving even if your device asks for reduced motion (otherwise reduce-motion freezes the menu backdrop).
