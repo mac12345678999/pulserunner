@@ -778,3 +778,10 @@ New category "Pulse Runner" (second chip) with questions about this game: modes,
 - Bookmarks and history are stored on this device only, under their own key. They are not part of the Pulse Runner save, cloud backup or exports. Leaving the Browser screen closes the pages (stops any sound).
 - Moving backgrounds: every built-in background now drifts with time even when the camera is still. The page behind all menus follows your chosen background (Circuit Board, Matrix, etc.) and moves. Night Sky got drifting clouds, The Void got dust and comets.
 - Settings > "moving backgrounds": turn the menu-backdrop-follows-background switch off, or keep backgrounds moving even if your device asks for reduced motion (otherwise reduce-motion freezes the menu backdrop).
+
+=== Home polish: easier-to-find game tiles ===
+- "Your shortcuts" strip at the top of Home: pinned modes first (gold outline), then your most recent modes. Hidden until you pin or open something.
+- Every tile has a star in its corner. Click or press Enter on it to pin or unpin (up to 8). Pins and recents are saved in the normal save.
+- The section chips (Play, Mini-Games, Study, ...) stay at the top while you scroll and now highlight the section you are in; jumping to a section no longer hides its heading under the bar.
+- Tiles line up: icons and text sit at the same height whatever the description length. Study Hub, Mini-Game Pack, Spectate, The Gauntlet and Demon Mode have their own icons instead of the generic play triangle.
+- Pulse Orbit, Krillion Trivia and Browser show a "New" tag until you open them once.
