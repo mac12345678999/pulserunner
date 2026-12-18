@@ -764,3 +764,10 @@ Not part of the zip. See deploy.yml (delivered separately): put it at .github/wo
 
 === Krillion Trivia: Pulse Runner edition ===
 New category "Pulse Runner" (second chip) with questions about this game: modes, pets (rarity, income, price, Apex pets), Orbit ranks, Demon Mode, Clicker, Story, Adventure and more. Most are built from the live game data (menu descriptions and the pet list), so they stay correct when the game changes. Mixed rounds now include about a quarter Pulse Runner questions. Daily 10 stays identical for everyone.
+
+=== Customize preview, better backgrounds, Matrix, Circuit Board ===
+- Customize preview: new "Showcase" view (default). The character is larger and centered, floats gently instead of jumping, with a spotlight, floor shadow and vignette. "Run" keeps the old scrolling run view.
+- Every built-in background has more depth: Night Sky (nebula glow, shooting stars, mountains), Sunset (glowing sun, clouds, ridges, haze), City Lights (far skyline, neon glow, flying cars, haze), Synthwave (moving sun stripes, wireframe mountains, scrolling grid), Winter Night (pine forests, extra snow), Aurora (mountain silhouettes), Candy Sky (clouds, hills, sparkles), Deep Ocean (fish, seaweed, seabed), The Void (ringed planet).
+- Matrix rebuilt: three depths of falling code, mirrored katakana and digits snapped to a grid, bright white heads with a glow, long fading trails with gaps, mutating glyphs, scanlines and a vignette. Glyphs are pre-drawn in a sprite sheet so it stays fast.
+- New background "Circuit Board" (450 shards): glowing orange and teal traces in perspective with data pulses.
+- Low graphics mode skips glows, clouds and the extra Matrix layers.
