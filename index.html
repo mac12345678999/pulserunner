@@ -286,6 +286,10 @@ body.calm .menu button[data-go]::after{display:none}
 
 /* ---------- MEGA polish ---------- */
 #bgfx{opacity:.5}
+/* Matrix / Circuit Board repaint constantly: live blur behind every card would be recomputed each frame, so use a solid glass instead */
+body.bgheavy .card,body.bgheavy .tile,body.bgheavy header,body.bgheavy .topline,body.bgheavy .jump button,body.bgheavy .chips button,body.bgheavy .ov{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.bgheavy .card,body.bgheavy .tile{background-color:rgba(12,13,26,.78)}
+body.bgheavy header{background:rgba(12,13,26,.9)}
 h2{background:linear-gradient(90deg,#fff,#c9b8ff 60%,#8fe9ff);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
 .card{position:relative;overflow:hidden}
 .card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--pink),var(--cyan));opacity:0;transition:opacity .25s}
@@ -1929,17 +1933,37 @@ function mxAtlas(fs,glow){
   const put=(i,row,col,gl)=>{x.save();x.translate(i*cw+cw/2,row*ch);x.scale(-1,1);x.fillStyle=col;if(gl){x.shadowColor="#2bff78";x.shadowBlur=9}x.fillText(MXG[i],0,base);x.restore()};
   for(let i=0;i<n;i++){put(i,0,"rgb(0,200,70)");put(i,1,"#eafff0",glow);put(i,2,"#b8ffd0");put(i,3,"rgb(90,255,140)")}
   return MXA[k]={cv,cw,ch,pad,base}}
+const MXC=new Map();
+/* Each rain layer is painted into its own offscreen strip at ~16 fps (10 in low graphics) and the strip is only slid sideways
+   on the frames in between. That is one drawImage per layer per frame instead of about 400. */
 function mxRain(c,w,gy,cam,t,par,sp,fs,al,seed,fast,glow,l0,l1){
-  const A=mxAtlas(fs,glow),G=MXG.length;
-  layer(c,w,cam,par,sp,(i,x)=>{
-    const spd=(60+hh(i+seed)*110)*fast,len=l0+(hh(i+seed+3)*(l1-l0)|0),span=gy+len*fs,gap=hh(i+seed+8)*gy*1.1,cyc=span+gap,hd=(t*spd+hh(i+seed+5)*cyc*3)%cyc;
-    if(hd>span)return;
-    for(let k=0;k<len;k++){const y=Math.round((hd-k*fs)/fs)*fs;if(y<-fs||y>gy)continue;
-      const gi=Math.floor(hh(i*13+k*7+seed+Math.floor(t*(k?1.2:11)+hh(i*3+k)*9))*G)%G;
-      let row=0,a;
-      if(!k){row=1;a=al}else{const sparkle=hh(i*5+k+Math.floor(t*3))>.97;row=sparkle?2:k<4?3:0;a=al*(sparkle?.95:Math.pow(1-k/len,1.35))}
-      c.globalAlpha=a;c.drawImage(A.cv,gi*A.cw,row*A.ch,A.cw,A.ch,x-A.pad,y-A.base,A.cw,A.ch)}});
-  c.globalAlpha=1}
+  const lo=!!(S.lowfx||S.gfxMode==="low"),hz=lo?10:16,step=Math.floor(t*hz),a=Math.floor(cam*par/sp)-1,cols=Math.ceil(w/sp)+5;
+  const key=w+"x"+gy+"|"+fs+"|"+seed+"|"+sp+"|"+(glow?1:0);let e=MXC.get(key);
+  if(!e){if(MXC.size>14)MXC.clear();e={cv:document.createElement("canvas"),a:null,step:null};e.cv.width=cols*sp;e.cv.height=Math.ceil(gy)+fs+4;MXC.set(key,e)}
+  if(e.a!==a||e.step!==step){
+    e.a=a;e.step=step;const x=e.cv.getContext("2d"),A=mxAtlas(fs,glow),G=MXG.length,tq=step/hz;
+    x.clearRect(0,0,e.cv.width,e.cv.height);
+    for(let n=0;n<cols-1;n++){const i=a+n,px=n*sp;
+      const spd=(60+hh(i+seed)*110)*fast,len=l0+(hh(i+seed+3)*(l1-l0)|0),span=gy+len*fs,gap=hh(i+seed+8)*gy*1.1,cyc=span+gap,hd=(tq*spd+hh(i+seed+5)*cyc*3)%cyc;
+      if(hd>span)continue;
+      for(let k=0;k<len;k++){const y=Math.round((hd-k*fs)/fs)*fs;if(y<-fs||y>gy)continue;
+        const gi=Math.floor(hh(i*13+k*7+seed+Math.floor(tq*(k?1.2:11)+hh(i*3+k)*9))*G)%G;
+        let row=0,al2;
+        if(!k){row=1;al2=al}else{const sparkle=hh(i*5+k+Math.floor(tq*3))>.97;row=sparkle?2:k<4?3:0;al2=al*(sparkle?.95:Math.pow(1-k/len,1.35))}
+        x.globalAlpha=al2;x.drawImage(A.cv,gi*A.cw,row*A.ch,A.cw,A.ch,px-A.pad,y-A.base,A.cw,A.ch)}}
+    x.globalAlpha=1}
+  c.globalAlpha=1;c.drawImage(e.cv,a*sp-cam*par,0)}
+/* static pieces of the Matrix backdrop, painted once per size */
+function mxStatic(kind,w,gy,lo){
+  const key=kind+w+"x"+gy+(lo?"L":"");let e=MXC.get(key);if(e)return e;
+  if(MXC.size>14)MXC.clear();
+  const cv=document.createElement("canvas");cv.width=w;cv.height=Math.ceil(gy);const x=cv.getContext("2d");
+  if(kind==="base")vgrad(x,w,gy,["#000401","#010d05","#03200a"]);
+  else{
+    if(!lo){x.fillStyle=x.createPattern(mxScan(),"repeat");x.fillRect(0,0,w,gy);
+      const v=x.createRadialGradient(w/2,gy*.55,gy*.35,w/2,gy*.55,Math.max(w*.62,gy));v.addColorStop(0,"rgba(0,10,3,0)");v.addColorStop(1,"rgba(0,8,2,.55)");x.fillStyle=v;x.fillRect(0,0,w,gy)}
+    bgHaze(x,w,gy,"rgba(30,255,110,.22)",1)}
+  MXC.set(key,cv);return cv}
 function drawBG(c,w,h,gy,cam,hue,t,bg){
   BGCAM=cam;const cam0=cam;cam=cam+t*12;const LO=!!(S.lowfx||S.gfxMode==="low");
   if(bg==="night"){
@@ -1993,14 +2017,12 @@ function drawBG(c,w,h,gy,cam,hue,t,bg){
     c.fillStyle="#fff";c.globalAlpha=.85;layer(c,w,cam,.5,45,(i,x)=>{const y=(hh(i+8)*gy*1.3+t*(55+hh(i+2)*50))%gy;c.fillRect(x+Math.sin(t+i)*8,y,2.2,2.2)});c.globalAlpha=1;
     ground(c,w,h,gy,"#dfeaf7","#9fc4e8");
   }else if(bg==="matrix"){
-    vgrad(c,w,gy,["#000401","#010d05","#03200a"]);
     {const lo=!!(S.lowfx||S.gfxMode==="low");
-     if(!lo)mxRain(c,w,gy,cam,t,.05,14,9,.42,100,.6,false,6,14);
-     mxRain(c,w,gy,cam,t,.14,15,12,.8,0,1,false,9,26);
+     c.globalAlpha=1;c.drawImage(mxStatic("base",w,gy,lo),0,0);
+     if(!lo)mxRain(c,w,gy,cam,t,.05,18,9,.42,100,.6,false,5,11);
+     mxRain(c,w,gy,cam,t,.14,17,12,.8,0,1,false,8,20);
      mxRain(c,w,gy,cam,t,.3,34,19,1,200,1.6,!lo,8,22);
-     if(!lo){c.fillStyle=c.createPattern(mxScan(),"repeat");c.fillRect(0,0,w,gy);
-      const v=c.createRadialGradient(w/2,gy*.55,gy*.35,w/2,gy*.55,Math.max(w*.62,gy));v.addColorStop(0,"rgba(0,10,3,0)");v.addColorStop(1,"rgba(0,8,2,.55)");c.fillStyle=v;c.fillRect(0,0,w,gy)}}
-    bgHaze(c,w,gy,"rgba(30,255,110,.22)",1);
+     c.drawImage(mxStatic("top",w,gy,lo),0,0)}
     ground(c,w,h,gy,"#010a03","#28ff6e");
   }else if(bg==="pcb"){
     vgrad(c,w,gy,["#02030a","#05070f","#0a0907"]);
@@ -2747,8 +2769,10 @@ function drawHitboxes(c,r,l,cam){
 const FX=$("#bgfx"),fxc=FX.getContext("2d");FX.width=960;FX.height=540;
 const RM=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
 let fxLast=0;
+let fxHeavy=null;
 function drawBgfx(t){
-  if(RM&&!S.bgAnim)t=0;const slow=!!(S.lowfx||S.gfxMode==="low");if(document.hidden)return;if(t-fxLast<(slow?.066:.033)&&t>0)return;fxLast=t;
+  {const hv=!!(S.bgFollow!==false&&(S.sel.bg==="matrix"||S.sel.bg==="pcb"));if(hv!==fxHeavy){fxHeavy=hv;document.body.classList.toggle("bgheavy",hv)}}
+  if(RM&&!S.bgAnim)t=0;const slow=!!(S.lowfx||S.gfxMode==="low");if(document.hidden)return;if(t-fxLast<(slow?.066:fxHeavy?.0625:.033)&&t>0)return;fxLast=t;
   {const id=S.sel.bg;if(S.bgFollow!==false&&id&&id!=="level"){try{const c=fxc;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation="source-over";drawBG(c,960,540,430,t*70,200,t,id);c.fillStyle="rgba(5,4,20,.5)";c.fillRect(0,0,960,540);return}catch(_){}}}
   const c=fxc,w=480,h=270,hz=150;c.setTransform(2,0,0,2,0,0);
   let g=c.createLinearGradient(0,0,0,hz);g.addColorStop(0,"#05041a");g.addColorStop(.7,"#1b0a3d");g.addColorStop(1,"#5a1470");c.fillStyle=g;c.fillRect(0,0,w,hz);
@@ -8099,6 +8123,7 @@ function gaHangar(){
    <div class="row"><button class="pri" id="gaspin">Spin the wheel (${GA_COST} ◆)</button><span class="muted">You have ${S.shards} ◆</span></div>
    <details><summary class="muted">Wheel odds</summary><span class="muted">${["common","rare","epic","legendary"].map(r=>r+" "+Math.round(GA_RATE[r]*100)+"% ("+GA_SHIPS.filter(x=>x.r===r).map(x=>x.n+" "+(gaShipChance(x)*100).toFixed(1)+"%").join(", ")+")").join(" · ")}. If you land a ship you already own you get ${GA_DUP} ◆ back. Pity: every ${GA_PITY}th spin without an epic or legendary is guaranteed to be one. Spins so far: ${b.spins||0}; spins since last epic or better: ${b.pity||0}.</span></details></div>`;
   el.querySelectorAll("[data-gs]").forEach(x=>x.onclick=()=>{b.sel=x.dataset.gs;save();gaHangar()});
+  gaSell();
   $("#gaspin").onclick=gaSpin}
 function gaSpin(){
   const b=gaInfo();if(S.shards<GA_COST){toast("You need "+GA_COST+" shards for a spin");return}
@@ -8140,7 +8165,29 @@ function gaBuddies(){
   const ask=(t,c)=>{if(c<2000)return true;try{return confirm(t)}catch(e){return true}};
   el.querySelectorAll("[data-bb]").forEach(x=>x.onclick=()=>{const d=GA_BUD.find(q=>q.id===x.dataset.bb);if(S.shards<d.cost){toast("You need "+d.cost+" shards");return}if(!ask("Buy "+d.n+" for "+d.cost+" shards?",d.cost))return;S.shards-=d.cost;b.buddies[d.id]=1;b.bud=d.id;save();toast(d.n+" bought and equipped");gaBuddies();gaHangar()});
   el.querySelectorAll("[data-be]").forEach(x=>x.onclick=()=>{b.bud=x.dataset.be;save();gaBuddies()});
-  el.querySelectorAll("[data-bu]").forEach(x=>x.onclick=()=>{const id=x.dataset.bu,lv=b.buddies[id],c=gaBudUp(id,lv);if(lv>=GA_BUD_MAX)return;if(S.shards<c){toast("You need "+c+" shards");return}if(!ask("Upgrade for "+c+" shards?",c))return;S.shards-=c;b.buddies[id]=lv+1;save();gaBuddies();gaHangar()})}
+  el.querySelectorAll("[data-bu]").forEach(x=>x.onclick=()=>{const id=x.dataset.bu,lv=b.buddies[id],c=gaBudUp(id,lv);if(lv>=GA_BUD_MAX)return;if(S.shards<c){toast("You need "+c+" shards");return}if(!ask("Upgrade for "+c+" shards?",c))return;S.shards-=c;b.buddies[id]=lv+1;save();gaBuddies();gaHangar()});
+  gaSell()}
+/* ---------- selling things back (Galaxy Attack and Neon Depths) ---------- */
+const SELL_RATE=.75,GA_SELL={common:40,rare:90,epic:200,legendary:450};
+const sellPay=n=>Math.floor(n*SELL_RATE);
+function sellAsk(m){try{return confirm(m)}catch(e){return true}}
+function gaBudPaid(id){const d=GA_BUD.find(x=>x.id===id),lv=(gaInfo().buddies||{})[id]||0;if(!d||!lv)return 0;let t=d.cost;for(let i=1;i<lv;i++)t+=gaBudUp(id,i);return t}
+function gaSellList(){const b=gaInfo();b.ships=b.ships||{scout:1};b.buddies=b.buddies||{};const L=[];
+  GA_SHIPS.forEach(x=>{if(x.id!=="scout"&&b.ships[x.id])L.push({k:"ship",id:x.id,n:x.n,sub:x.r+" ship",col:GA_RCOL[x.r],v:GA_SELL[x.r]})});
+  GA_BUD.forEach(x=>{const lv=b.buddies[x.id];if(lv)L.push({k:"bud",id:x.id,n:x.n,sub:"buddy, level "+lv,col:x.col,v:sellPay(gaBudPaid(x.id))})});
+  return L}
+function gaSellDo(k,id){const b=gaInfo();b.ships=b.ships||{scout:1};b.buddies=b.buddies||{};
+  if(k==="ship"){delete b.ships[id];if(b.sel===id)b.sel="scout"}
+  else{delete b.buddies[id];if(b.bud===id)delete b.bud}}
+function gaSell(){
+  const el=$("#gasell");if(!el)return;const L=gaSellList(),tot=L.reduce((a,x)=>a+x.v,0);
+  el.innerHTML=`<div class="card"><b>Sell back</b><span class="muted">Ships sell for a set price by rarity. Buddies sell for ${Math.round(SELL_RATE*100)}% of everything you spent on them, upgrades included. The free Scout cannot be sold. If you sell the ship or buddy you are using, you switch to the Scout or to no buddy.</span>
+  ${L.length?`<div style="display:grid;gap:6px;margin-top:6px">${L.map(x=>`<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><span><b style="color:${x.col}">${esc(x.n)}</b> <small class="muted">${x.sub}</small></span><button data-sell="${x.k}:${x.id}">Sell +${x.v} ◆</button></div>`).join("")}</div><div class="row" style="margin-top:8px"><button class="pri" id="gasellall">Sell everything +${tot} ◆</button></div>`:'<span class="muted">You have nothing to sell yet.</span>'}</div>`;
+  const busy=()=>{if(GA.s&&!GA.s.over){toast("Finish or leave your run first");return true}return false};
+  el.querySelectorAll("[data-sell]").forEach(x=>x.onclick=()=>{if(busy())return;const[k,id]=x.dataset.sell.split(":"),it=L.find(q=>q.k===k&&q.id===id);if(!it)return;
+    if(!sellAsk("Sell "+it.n+" for "+it.v+" shards?"))return;gaSellDo(k,id);S.shards+=it.v;save();toast("Sold "+it.n+": +"+it.v+" ◆");gaHangar();gaBuddies()});
+  const all=$("#gasellall");if(all)all.onclick=()=>{if(busy())return;if(!sellAsk("Sell all "+L.length+" ship"+(L.length===1?"":"s")+" and buddies for "+tot+" shards? You go back to the Scout with no buddy."))return;
+    L.forEach(it=>gaSellDo(it.k,it.id));S.shards+=tot;save();toast("Sold everything: +"+tot+" ◆");gaHangar();gaBuddies()}}
 function gaBudDef(s){return s.bud?s.bud.d:null}
 function gaBudStep(s,dt){
   const u=s.bud;if(!u)return;const d=u.d,lv=u.lv,sc=1+.15*(lv-1),tm=1-.06*(lv-1);
@@ -9432,11 +9479,23 @@ async function ndRecords(){
   if(!API){el()&&(el().textContent="The online board needs the server part and a signed-in account. It is off right now.");return}
   try{const L=await recList("nd:run");if(el())el().innerHTML=L.length?'<ol style="margin:6px 0 0 18px">'+L.slice(0,15).map(r=>{const sc=GA_LBMAX-r.v;return`<li>${esc(r.name)}: <b>${sc}</b> <small>${ndScoreLabel(sc)}</small></li>`}).join("")+"</ol>":"Nobody yet. Be the first."}catch(e){if(el())el().textContent="Could not load the online board."}}
 
+/* ---------- Neon Depths: selling Forge purchases back ---------- */
+function ndSellList(){const nd=ndInfo(),L=[];
+  ND_PERK.forEach(p=>{const lv=nd.perk[p.id]||0;if(lv){let t=0;for(let i=0;i<lv;i++)t+=p.cost[i]||0;L.push({k:"perk",id:p.id,n:p.n,sub:"perk, level "+lv,v:sellPay(t)})}});
+  Object.keys(ND_WEP).forEach(id=>{if(id!=="blaster"&&nd.wep[id]&&ND_WCOST[id])L.push({k:"wep",id,n:ND_WEP[id].n,sub:"weapon",v:sellPay(ND_WCOST[id])})});
+  if(nd.cust.rb)L.push({k:"rb",id:"rb",n:"Rainbow attack colour",sub:"ship colour",v:sellPay(ND_RAINBOW_COST)});
+  ND_PILOT.forEach(d=>{const lv=nd.pl[d.id]||0;if(lv){let t=d.cost;for(let i=1;i<lv;i++)t+=ndPilCost(d,i);L.push({k:"pilot",id:d.id,n:d.n,sub:"pilot, level "+lv,v:sellPay(t)})}});
+  return L}
+function ndSellDo(k,id){const nd=ndInfo();
+  if(k==="perk")delete nd.perk[id];
+  else if(k==="wep"){delete nd.wep[id];if(nd.sel===id)nd.sel="blaster"}
+  else if(k==="rb"){delete nd.cust.rb;if(nd.cust.bullet==="rainbow")nd.cust.bullet="auto"}
+  else if(k==="pilot"){delete nd.pl[id];if(nd.pilot===id)nd.pilot=""}}
 /* ---------- forge: perks, ship, pilots ---------- */
 function ndForge(tab,msg){
   const nd=ndInfo();
-  tab=(typeof tab==="string"&&["perks","ship","pilots"].includes(tab))?tab:(ND.ft||"perks");ND.ft=tab;
-  const tabs=`<div class="row" style="justify-content:center;gap:6px;margin:6px 0">${[["perks","Perks & weapons"],["ship","Ship"],["pilots","Pilots"]].map(([k,n])=>`<button data-ft="${k}" class="${tab===k?"pri":""}">${n}</button>`).join("")}</div>`;
+  tab=(typeof tab==="string"&&["perks","ship","pilots","sell"].includes(tab))?tab:(ND.ft||"perks");ND.ft=tab;
+  const tabs=`<div class="row" style="justify-content:center;gap:6px;margin:6px 0">${[["perks","Perks & weapons"],["ship","Ship"],["pilots","Pilots"],["sell","Sell"]].map(([k,n])=>`<button data-ft="${k}" class="${tab===k?"pri":""}">${n}</button>`).join("")}</div>`;
   let body="";
   if(tab==="perks"){
     const perks=ND_PERK.map(p=>{const lv=nd.perk[p.id]||0,max=p.cost.length,c=p.cost[lv];
@@ -9453,6 +9512,11 @@ function ndForge(tab,msg){
       <h3 style="margin:8px 0 4px">Blast strength</h3>
       <input id="ndblast" type="range" min="-2" max="2" step="1" value="${b}" style="width:min(320px,90%)" aria-label="Blast strength">
       <div id="ndbtxt" class="muted"></div>`}
+  else if(tab==="sell"){
+    const L=ndSellList(),tot=L.reduce((a,x)=>a+x.v,0);
+    body=`<p class="muted" style="margin:4px 0">Sell back what you bought with shards. You get ${Math.round(SELL_RATE*100)}% of everything you spent on an item, upgrades included. If you sell your equipped weapon or pilot you switch back to the Blaster or to no pilot. Your Blaster is free and cannot be sold.</p>
+      ${L.length?`<div style="display:grid;gap:6px">${L.map(x=>`<div class="card" style="display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;text-align:left"><span><b>${ndEsc(x.n)}</b> <span class="muted">${x.sub}</span></span><button data-nsell="${x.k}:${x.id}">Sell +${x.v} ◆</button></div>`).join("")}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="pri" id="ndsellall">Sell everything +${tot} ◆</button></div>`:'<p class="muted">You have nothing to sell yet.</p>'}`;
+    ND.sellL=L;ND.sellT=tot}
   else{
     const rows=ND_PILOT.map(d=>{const lv=nd.pl[d.id]||0,eq=nd.pilot===d.id,up=lv>0&&lv<ND_PIL_MAX?ndPilCost(d,lv):0;
       return `<div class="card" style="display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;text-align:left;${eq?"outline:2px solid "+d.col:""}">
@@ -9473,6 +9537,10 @@ function ndForge(tab,msg){
   $$("[data-pb]").forEach(b=>b.onclick=()=>{const d=ND_PILOT.find(x=>x.id===b.dataset.pb);if(d&&!nd.pl[d.id])pay(d.cost,()=>{nd.pl[d.id]=1;nd.pilot=d.id},d.n+" joined you")});
   $$("[data-pu]").forEach(b=>b.onclick=()=>{const d=ND_PILOT.find(x=>x.id===b.dataset.pu),lv=nd.pl[d.id]||0;if(d&&lv&&lv<ND_PIL_MAX)pay(ndPilCost(d,lv),()=>{nd.pl[d.id]=lv+1},d.n+" level "+(lv+1))});
   $$("[data-pe]").forEach(b=>b.onclick=()=>{nd.pilot=b.dataset.pe;save();ndForge(tab)});
+  $$("[data-nsell]").forEach(b=>b.onclick=()=>{const[k,id]=b.dataset.nsell.split(":"),it=(ND.sellL||[]).find(q=>q.k===k&&q.id===id);if(!it)return;
+    if(!sellAsk("Sell "+it.n+" for "+it.v+" shards?"))return;ndSellDo(k,id);S.shards+=it.v;save();beep(520,.12,"triangle",.05,-200);ndForge("sell","Sold "+it.n+": +"+it.v+" ◆")});
+  const sa=$("#ndsellall");if(sa)sa.onclick=()=>{const L=ND.sellL||[],tot=ND.sellT||0;if(!L.length)return;if(!sellAsk("Sell all "+L.length+" item"+(L.length===1?"":"s")+" for "+tot+" shards? Perks, weapons, pilots and the rainbow colour all go back to locked."))return;
+    L.forEach(it=>ndSellDo(it.k,it.id));S.shards+=tot;save();beep(520,.14,"triangle",.05,-200);ndForge("sell","Sold everything: +"+tot+" ◆")};
   if(tab==="ship"){
     const bl=$("#ndblast"),tx=$("#ndbtxt"),show=()=>{const v=+bl.value;tx.textContent=["Feather: damage x"+(1+.18*v).toFixed(2)+", fire rate x"+(1-.12*v).toFixed(2),"Light: damage x"+(1+.18*v).toFixed(2)+", fire rate x"+(1-.12*v).toFixed(2),"Balanced: damage x1.00, fire rate x1.00","Heavy: damage x"+(1+.18*v).toFixed(2)+", fire rate x"+(1-.12*v).toFixed(2)+", bigger shots","Cannon: damage x"+(1+.18*v).toFixed(2)+", fire rate x"+(1-.12*v).toFixed(2)+", bigger shots"][v+2]};
     show();bl.oninput=()=>{nd.cust.blast=+bl.value;show();ndPreview()};bl.onchange=()=>save();ndPreview()}}
@@ -9637,7 +9705,7 @@ addEventListener("blur",()=>{ND.keys={};ND.stick=null;if(ND.s&&ND.s.state==="pla
 
 function renderGalaxy(){
   const box=$("#gabox");
-  if(!$("#gacv")){box.innerHTML=`<div style="position:relative;max-width:960px;margin:0 auto"><canvas id="gacv" width="960" height="540" tabindex="0" aria-label="Galaxy Attack" style="width:100%;border-radius:16px;display:block;touch-action:none;background:#05050c;cursor:crosshair"></canvas><div id="gaov" class="ov" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,3,12,.72);border-radius:16px;text-align:center" hidden></div><div style="position:absolute;right:10px;bottom:10px;display:flex;gap:8px"><button id="gafire" hidden>Fire (hold)</button><button id="gagfx"></button><button id="gaauto"></button><button data-pup="ga"></button><button id="gabomb" hidden>Bomb</button><button id="gapause" hidden>Pause</button></div></div><div id="gahangar" style="max-width:960px;margin:12px auto 0"></div><div id="gabuddies" style="max-width:960px;margin:12px auto 0"></div>`;
+  if(!$("#gacv")){box.innerHTML=`<div style="position:relative;max-width:960px;margin:0 auto"><canvas id="gacv" width="960" height="540" tabindex="0" aria-label="Galaxy Attack" style="width:100%;border-radius:16px;display:block;touch-action:none;background:#05050c;cursor:crosshair"></canvas><div id="gaov" class="ov" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,3,12,.72);border-radius:16px;text-align:center" hidden></div><div style="position:absolute;right:10px;bottom:10px;display:flex;gap:8px"><button id="gafire" hidden>Fire (hold)</button><button id="gagfx"></button><button id="gaauto"></button><button data-pup="ga"></button><button id="gabomb" hidden>Bomb</button><button id="gapause" hidden>Pause</button></div></div><div id="gahangar" style="max-width:960px;margin:12px auto 0"></div><div id="gabuddies" style="max-width:960px;margin:12px auto 0"></div><div id="gasell" style="max-width:960px;margin:12px auto 0"></div>`;
     const cv=$("#gacv"),mv=e=>{const s=GA.s;if(!s||s.state!=="play"||s.paused)return;const r=cv.getBoundingClientRect();s.tx=(e.clientX-r.left)/r.width*GAW;s.ty=(e.clientY-r.top)/r.height*GAH-(e.pointerType==="touch"?56:0)};
     cv.addEventListener("pointerdown",e=>{e.preventDefault();GA.down=true;mv(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
     cv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||GA.down)mv(e)});
