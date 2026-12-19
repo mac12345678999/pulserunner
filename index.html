@@ -1933,11 +1933,13 @@ function mxAtlas(fs,glow){
   const put=(i,row,col,gl)=>{x.save();x.translate(i*cw+cw/2,row*ch);x.scale(-1,1);x.fillStyle=col;if(gl){x.shadowColor="#2bff78";x.shadowBlur=9}x.fillText(MXG[i],0,base);x.restore()};
   for(let i=0;i<n;i++){put(i,0,"rgb(0,200,70)");put(i,1,"#eafff0",glow);put(i,2,"#b8ffd0");put(i,3,"rgb(90,255,140)")}
   return MXA[k]={cv,cw,ch,pad,base}}
+var BGLOW=false;
+function bgLow(){return !!(S.lowfx||S.gfxMode==="low"||(BGLOW&&S.gfxMode!=="high"))}
 const MXC=new Map();
 /* Each rain layer is painted into its own offscreen strip at ~16 fps (10 in low graphics) and the strip is only slid sideways
    on the frames in between. That is one drawImage per layer per frame instead of about 400. */
 function mxRain(c,w,gy,cam,t,par,sp,fs,al,seed,fast,glow,l0,l1){
-  const lo=!!(S.lowfx||S.gfxMode==="low"),hz=lo?10:16,step=Math.floor(t*hz),a=Math.floor(cam*par/sp)-1,cols=Math.ceil(w/sp)+5;
+  const lo=bgLow(),hz=lo?10:16,step=Math.floor(t*hz),a=Math.floor(cam*par/sp)-1,cols=Math.ceil(w/sp)+5;
   const key=w+"x"+gy+"|"+fs+"|"+seed+"|"+sp+"|"+(glow?1:0);let e=MXC.get(key);
   if(!e){if(MXC.size>14)MXC.clear();e={cv:document.createElement("canvas"),a:null,step:null};e.cv.width=cols*sp;e.cv.height=Math.ceil(gy)+fs+4;MXC.set(key,e)}
   if(e.a!==a||e.step!==step){
@@ -1965,7 +1967,7 @@ function mxStatic(kind,w,gy,lo){
     bgHaze(x,w,gy,"rgba(30,255,110,.22)",1)}
   MXC.set(key,cv);return cv}
 function drawBG(c,w,h,gy,cam,hue,t,bg){
-  BGCAM=cam;const cam0=cam;cam=cam+t*12;const LO=!!(S.lowfx||S.gfxMode==="low");
+  BGCAM=cam;const cam0=cam;cam=cam+t*12;const LO=bgLow();
   if(bg==="night"){
     vgrad(c,w,gy,["#04051a","#0e1540","#1b2a66"]);
     if(!LO){glowDot(c,w*.28,gy*.35,gy*.7,"#5a3cff",.11);glowDot(c,w*.66,gy*.5,gy*.55,"#2a6bff",.09)}c.fillStyle="#fff";
@@ -2017,7 +2019,7 @@ function drawBG(c,w,h,gy,cam,hue,t,bg){
     c.fillStyle="#fff";c.globalAlpha=.85;layer(c,w,cam,.5,45,(i,x)=>{const y=(hh(i+8)*gy*1.3+t*(55+hh(i+2)*50))%gy;c.fillRect(x+Math.sin(t+i)*8,y,2.2,2.2)});c.globalAlpha=1;
     ground(c,w,h,gy,"#dfeaf7","#9fc4e8");
   }else if(bg==="matrix"){
-    {const lo=!!(S.lowfx||S.gfxMode==="low");
+    {const lo=bgLow();
      c.globalAlpha=1;c.drawImage(mxStatic("base",w,gy,lo),0,0);
      if(!lo)mxRain(c,w,gy,cam,t,.05,18,9,.42,100,.6,false,5,11);
      mxRain(c,w,gy,cam,t,.14,17,12,.8,0,1,false,8,20);
@@ -2772,7 +2774,7 @@ let fxLast=0;
 let fxHeavy=null;
 function drawBgfx(t){
   {const hv=!!(S.bgFollow!==false&&(S.sel.bg==="matrix"||S.sel.bg==="pcb"));if(hv!==fxHeavy){fxHeavy=hv;document.body.classList.toggle("bgheavy",hv)}}
-  if(RM&&!S.bgAnim)t=0;const slow=!!(S.lowfx||S.gfxMode==="low");if(document.hidden)return;if(t-fxLast<(slow?.066:fxHeavy?.0625:.033)&&t>0)return;fxLast=t;
+  if(RM&&!S.bgAnim)t=0;const slow=bgLow();if(document.hidden)return;if(t-fxLast<(slow?.066:fxHeavy?.0625:.033)&&t>0)return;fxLast=t;
   {const id=S.sel.bg;if(S.bgFollow!==false&&id&&id!=="level"){try{const c=fxc;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation="source-over";drawBG(c,960,540,430,t*70,200,t,id);c.fillStyle="rgba(5,4,20,.5)";c.fillRect(0,0,960,540);return}catch(_){}}}
   const c=fxc,w=480,h=270,hz=150;c.setTransform(2,0,0,2,0,0);
   let g=c.createLinearGradient(0,0,0,hz);g.addColorStop(0,"#05041a");g.addColorStop(.7,"#1b0a3d");g.addColorStop(1,"#5a1470");c.fillStyle=g;c.fillRect(0,0,w,hz);
@@ -5805,7 +5807,7 @@ function renderCustom(){
   renderVeh();
   themeWire();
   $("#v3x").onchange=e=>{S.view3d=e.target.checked;save()};
-  {const g=$("#gfxm");g.value=S.gfxMode||"auto";g.onchange=()=>{S.gfxMode=g.value;save();try{gfxFit()}catch(e){}toast("Graphics: "+g.options[g.selectedIndex].text.split(" (")[0])};$("#hapx").onchange=e=>{S.haptic=e.target.checked;save();if(S.haptic)buzz(40)};$("#fsset").onclick=goFull}
+  {const g=$("#gfxm");g.value=S.gfxMode||"auto";g.onchange=()=>{S.gfxMode=g.value;BGLOW=false;fxN=0;fxMs=0;MXC.clear();save();try{gfxFit()}catch(e){}toast("Graphics: "+g.options[g.selectedIndex].text.split(" (")[0])};$("#hapx").onchange=e=>{S.haptic=e.target.checked;save();if(S.haptic)buzz(40)};$("#fsset").onclick=goFull}
   $("#v3g").onchange=e=>{S.guides=e.target.checked;save()};
   $("#v3s").value=S.view3dSide==="right"?"right":"left";$("#v3s").onchange=e=>{S.view3dSide=e.target.value;save()};
   $("#rcx").onchange=e=>{S.react=e.target.checked;save()};
@@ -6119,7 +6121,15 @@ function gfxGov(dt){
   if(!G.active||G.paused||document.hidden)return;
   GFX.n++;GFX.ms+=dt*1000;if(GFX.n<150)return;
   const avg=GFX.ms/GFX.n;GFX.n=0;GFX.ms=0;
-  if(avg>26&&GFX.q>0){GFX.q--;gfxFit()}}
+  if(avg>26&&GFX.q>0){GFX.q--;gfxFit();if(GFX.q<=1)fxAutoLow("game")}}
+/* Graphics: Auto also simplifies the animated backgrounds (menu backdrop and in-game scenery) when the device cannot keep up. "High" is never touched. */
+let fxN=0,fxMs=0;
+function fxAutoLow(where){if(BGLOW||S.gfxMode==="high"||S.gfxMode==="low"||S.lowfx)return;BGLOW=true;MXC.clear();toast("Backgrounds simplified to keep things smooth. Settings > Graphics: High turns this off.")}
+function fxGov(dt){
+  if(BGLOW||S.gfxMode==="high"||S.gfxMode==="low"||S.lowfx||document.hidden||G.active||(RM&&!S.bgAnim))return;
+  if(S.bgFollow===false||!S.sel.bg||S.sel.bg==="level")return;
+  fxN++;fxMs+=dt*1000;if(fxN<120)return;const avg=fxMs/fxN;fxN=0;fxMs=0;
+  if(avg>34)fxAutoLow("menu")}
 function ipOn(){const r=G.r,pp=G.pp;G.ip=null;if(!r||!pp||r.dead||r.won||G.paused||G.practice&&G.slow)return;const a=Math.max(0,Math.min(1,G.acc/DT));
   if(Math.abs(r.px-pp.x)>150||Math.abs(r.py-pp.y)>150)return;G.ip=[r.px,r.py];r.px=pp.x+(r.px-pp.x)*a;r.py=pp.y+(r.py-pp.y)*a}
 function ipOff(){if(G.ip){G.r.px=G.ip[0];G.r.py=G.ip[1];G.ip=null}}
@@ -6127,7 +6137,7 @@ addEventListener("resize",()=>{GFX.q=Math.max(GFX.q,1);gfxFit()});
 /* ---------- main loop ---------- */
 function frame(ts){
   const dt=Math.min(.05,(ts-(G.last||ts))/1000);G.last=ts;G.t=ts/1000;
-  if(!GFX.chk--){GFX.chk=40;gfxFit()}gctx.setTransform(GFX.sc,0,0,GFX.sc,0,0);gfxGov(dt);
+  if(!GFX.chk--){GFX.chk=40;gfxFit()}gctx.setTransform(GFX.sc,0,0,GFX.sc,0,0);gfxGov(dt);fxGov(dt);
   if(G.active&&G.pf){pfFrame(dt)}else if(G.active){if(!G.paused){G.acc+=dt*(G.practice&&G.slow?G.slow:1)*(G.opts&&G.opts.watch?(G.wspd||1):1);while(G.acc>=DT){if(G.r)G.pp={x:G.r.px,y:G.r.py};watchStep();step(DT);ghostStep();srTick();G.acc-=DT}}G.shake=(G.shake||0)*Math.max(0,1-9*dt);gctx.save();if(S.shake&&G.shake>.3)gctx.translate((Math.random()-.5)*G.shake*2,(Math.random()-.5)*G.shake*2);if(G.opts&&G.opts.remix==="mirror"){gctx.translate(W,0);gctx.scale(-1,1)}{const r=G.r;r.flipA+=((r.flip?1:0)-r.flipA)*Math.min(1,dt*9);const bp=beatPhase(G.t),z=1+.012*(1-bp)**3;let sx=Math.cos(r.flipA*Math.PI);if(Math.abs(sx)<.02)sx=sx<0?-.02:.02;gctx.translate(W/2,H/2);gctx.scale(sx*z,z);gctx.translate(-W/2,-H/2);ipOn();try{render(G.t)}finally{ipOff()}if(G.opts&&G.opts.remix==="dark"){const px=230+SZ/2,py=GY-r.py-SZ/2,g=gctx.createRadialGradient(px,py,90,px,py,330);g.addColorStop(0,"rgba(0,0,14,0)");g.addColorStop(1,"rgba(0,0,14,.95)");gctx.fillStyle=g;gctx.fillRect(0,0,W,H)}}drawVig(gctx);gctx.restore();if(G.flash>0){gctx.fillStyle="rgba(255,255,255,"+Math.min(.6,G.flash)+")";gctx.fillRect(0,0,W,H);G.flash=Math.max(0,G.flash-dt*2.5)}}
   else if(screen==="editor")drawEditor();
   else if(screen==="custom")drawPreview(G.t);
