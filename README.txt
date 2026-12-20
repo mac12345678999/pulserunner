@@ -795,3 +795,12 @@ New category "Pulse Runner" (second chip) with questions about this game: modes,
 === Upgrade: backgrounds adapt to slow devices ===
 - Graphics: Auto now also simplifies the animated backgrounds when your device cannot keep up: if the menu backdrop averages under about 30 frames per second, or the in-game quality governor has to drop the picture quality, backgrounds switch to the same simplified look as Low graphics (Matrix and Circuit Board lose their extra layers and glow, clouds and glows are skipped) and a notice says so.
 - Graphics: High is never touched; Graphics: Low always uses the simple look. Picking any option in Settings > Graphics resets the automatic switch, so you can try full detail again.
+
+=== New game mode: Pulse Defense (tower defense) ===
+- Home > Pulse Defense (next to Pulse Beat). Enemies march along a neon path to your core; build turrets on the open tiles, upgrade the good ones and survive the waves.
+- 3 maps (Zigzag, Spiral, Serpent), 3 difficulties (Easy, Normal, Hard), and two modes: 25 waves, or Endless where enemies keep scaling.
+- 5 turrets: Pulse (fast single shots), Frost (ring that slows everything in range), Arc (chain lightning), Rail (long range, pierces a line of enemies), Mortar (splash shells). Each upgrades twice (level 3 max). Selling returns 70% of everything spent. Each turret can target First, Last, Strongest or Closest.
+- 5 enemy types (Walker, Runner, Swarm, Tank, Boss every 10th wave). Calling a wave early pays +8 in-run cash; clearing a wave pays a bonus. Boss leaks cost 5 lives.
+- Controls: 1-5 pick a turret, click to build, click a turret to select it, U upgrade, X sell, Space next wave, F speed (1x/2x/3x), A auto waves, P or Esc pause. Works with taps on a touch screen. Leaving the screen pauses the run and Pulse Defense offers to resume.
+- Rewards: shards for waves survived (plus a win bonus and a one-time first-clear bonus per map/difficulty/mode); Demon Mode makes enemies tougher, cuts lives and cash, and doubles the payout. Bests are saved in the game save (S.td) and show on the map cards.
+- Balance was checked with a scripted player over every map and difficulty (it wins Easy and Normal comfortably, Hard is close, Endless ends around wave 30), but it has not been checked by human players.
