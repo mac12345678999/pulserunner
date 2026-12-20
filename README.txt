@@ -804,3 +804,9 @@ New category "Pulse Runner" (second chip) with questions about this game: modes,
 - Controls: 1-5 pick a turret, click to build, click a turret to select it, U upgrade, X sell, Space next wave, F speed (1x/2x/3x), A auto waves, P or Esc pause. Works with taps on a touch screen. Leaving the screen pauses the run and Pulse Defense offers to resume.
 - Rewards: shards for waves survived (plus a win bonus and a one-time first-clear bonus per map/difficulty/mode); Demon Mode makes enemies tougher, cuts lives and cash, and doubles the payout. Bests are saved in the game save (S.td) and show on the map cards.
 - Balance was checked with a scripted player over every map and difficulty (it wins Easy and Normal comfortably, Hard is close, Endless ends around wave 30), but it has not been checked by human players.
+
+=== Update: Pulse Defense expansion ===
+- 2 new turrets: Beam (a laser that locks on and does up to 4x damage the longer it stays on one target; switching target resets it) and Amp (does not shoot; speeds up the fire rate of turrets within range by +20/30/40%, the strongest nearby Amp applies, they do not stack). Keys 6 and 7.
+- 2 new enemies: Armored (takes 35% less damage, except from Rail and Mortar, which ignore armor) from wave 7, and Healer (heals nearby enemies 6% of their health every second) from wave 8. Armored enemies have a white outline, healers a green cross.
+- 2 new maps: Hourglass (a long route that pinches in the middle) and Bunker (a compact path looping through the middle of the map). 5 maps in total.
+- Balance re-checked with the scripted player: Easy and Normal are still winnable, Hard is close, and spamming only cheap Pulse turrets no longer wins Normal.
