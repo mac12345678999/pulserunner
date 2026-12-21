@@ -877,6 +877,7 @@ button.lk{opacity:.5}button.lk::after{content:" \1F512";font-size:11px}
    <button data-go="depths">Neon Depths<small>Roguelite in top-down or first-person, pilots and a forge</small></button>
    <button data-go="beat">Pulse Beat<small>Four-lane rhythm game. Hit the notes on the line</small></button>
    <button data-go="defense">Pulse Defense<small>Tower defense: build turrets and stop every wave</small></button>
+   <button data-go="wires">Pulse Wires<small>Pipe puzzle: turn the tiles to power the grid. 100 levels and a daily</small></button>
    <button data-go="arena">Pet Arena<small>Your pets fight in auto-battles</small></button>
    <button data-go="replays">Replays<small>Every level you clear is recorded. Watch it again</small></button>
    <button data-go="spectate">Spectate<small>Sit back and watch an autopilot play any level</small></button>
@@ -1074,6 +1075,11 @@ button.lk{opacity:.5}button.lk::after{content:" \1F512";font-size:11px}
  <section id="s-defense" class="scr" hidden>
   <div class="bar"><h2>Pulse Defense</h2><span class="muted">Build turrets along the neon path and protect your core.</span></div>
   <div id="tdbox" style="margin-top:12px"></div>
+ </section>
+
+ <section id="s-wires" class="scr" hidden>
+  <div class="bar"><h2>Pulse Wires</h2><span class="muted">Rotate the tiles until every one is connected to the source.</span></div>
+  <div id="wrbox" style="margin-top:12px"></div>
  </section>
 
  <section id="s-trivia" class="scr" hidden>
@@ -4658,7 +4664,7 @@ document.addEventListener("change",e=>{if(e.target.id==="bgfw"){S.bgFollow=e.tar
 function go(n){
   screen=n;if(n!=="home"&&favTile(n)){S.recent=[n].concat((S.recent||[]).filter(x=>x!==n)).slice(0,8)}if(NEWM.includes(n)){S.seen=S.seen||{};S.seen[n]=1;document.querySelectorAll('#s-home .menu button[data-go="'+n+'"] .newtag').forEach(x=>x.remove())}if(n!=="browser")brSuspend();document.body.classList.remove("mgplay");setTimeout(portraitHint,0);if(n!=="game"){G.active=false;G.paused=false;G.held=false;if(G.pf){G.pf=null;pfHud(false)}}
   $$(".scr").forEach(s=>s.hidden=s.id!=="s-"+n);
-  ({levels:renderLevels,custom:renderCustom,shop:renderShop,chal:renderChal,eggs:renderEggs,editor:editorOpen,board:renderBoard,account:renderAccount,chat:renderChat,admin:renderAdmin,daily:renderDaily,story:renderStory,bots:renderBots,hatch:renderHatch,gamble:renderGamble,adventure:renderAdv,gauntlet:renderGnt,clicker:renderClicker,arcade:renderArcade,trial:renderTrial,speedrun:renderSR,records:renderRecords,quest:renderQuest,trade:renderTradeScr,lane:renderLane,surge:renderSurge,orbit:renderOrbit,trivia:renderTrivia,defense:renderDefense,browser:renderBrowser,galaxy:renderGalaxy,depths:renderDepths,beat:renderBeat,xmas:renderXmas,pets:renderPets,arena:renderArena,replays:renderReplays,spectate:renderSpectate,codes:renderCodes,friends:renderFriends,season:renderSeason,community:renderCommunity,access:renderAccess,study:renderStudy,mini:renderMini,home:homeFx})[n]?.();
+  ({levels:renderLevels,custom:renderCustom,shop:renderShop,chal:renderChal,eggs:renderEggs,editor:editorOpen,board:renderBoard,account:renderAccount,chat:renderChat,admin:renderAdmin,daily:renderDaily,story:renderStory,bots:renderBots,hatch:renderHatch,gamble:renderGamble,adventure:renderAdv,gauntlet:renderGnt,clicker:renderClicker,arcade:renderArcade,trial:renderTrial,speedrun:renderSR,records:renderRecords,quest:renderQuest,trade:renderTradeScr,lane:renderLane,surge:renderSurge,orbit:renderOrbit,trivia:renderTrivia,defense:renderDefense,wires:renderWires,browser:renderBrowser,galaxy:renderGalaxy,depths:renderDepths,beat:renderBeat,xmas:renderXmas,pets:renderPets,arena:renderArena,replays:renderReplays,spectate:renderSpectate,codes:renderCodes,friends:renderFriends,season:renderSeason,community:renderCommunity,access:renderAccess,study:renderStudy,mini:renderMini,home:homeFx})[n]?.();
   demonSync();xmasSub();fpsSync();rpBar();pupSync();favSync();save();window.scrollTo(0,0);
 }
 $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -5176,6 +5182,115 @@ function renderDefense(){
   if(!TD.s||TD.s.state==="menu"||TD.s.over)tdMenu();else{TD.s.paused=true;tdBar();tdShow(`<h2 style="margin-top:0">Pulse Defense</h2><p class="muted">Your run is paused.</p><div class="row" style="justify-content:center"><button class="pri" id="tdres">Resume</button><button id="tdquit">New game</button></div>`);
     tdOn("tdres",()=>{TD.s.paused=false;tdShow(null);tdBar()});tdOn("tdquit",tdMenu)}
   if(!TD.raf){TD.last=0;TD.raf=requestAnimationFrame(tdLoop)}}
+/* ---------- Pulse Wires (pipe puzzle) ---------- */
+const WR={s:null,raf:0,view:"menu",cur:0,last:0,wired:false};
+const WR_N=100;
+const wrRot=(m,k)=>{k&=3;for(let i=0;i<k;i++)m=((m<<1)&15)|((m>>3)&1);return m};
+const wrDX=[0,1,0,-1],wrDY=[-1,0,1,0];/* N E S W, bits 1 2 4 8 */
+function wrSeed(str){let h=2166136261;for(let i=0;i<str.length;i++)h=Math.imul(h^str.charCodeAt(i),16777619);return h>>>0}
+function wrInfo(){const b=S.wires=S.wires||{};b.st=b.st||{};b.daily=b.daily||"";b.clears=b.clears||0;b.moves=b.moves||0;b.dailyWins=b.dailyWins||0;return b}
+function wrParams(n){return{w:Math.min(9,3+Math.floor((n-1)/7)),lock:n<15?0:Math.min(.28,(n-14)*.0035),extra:n<40?0:Math.min(.1,(n-39)*.002)}}
+function wrTaps(cur,sol){for(let t=0;t<4;t++)if(wrRot(cur,t)===sol)return t;return 0}
+function wrGen(w,h,seed,lockFrac,extra){
+  const R=rng(seed),n=w*h,sol=new Array(n).fill(0),seen=new Array(n).fill(false),act=[(R()*n)|0];seen[act[0]]=true;
+  while(act.length){const k=R()<.5?act.length-1:(R()*act.length)|0,i=act[k],x=i%w,y=(i/w)|0,nb=[];
+    for(let d=0;d<4;d++){const nx=x+wrDX[d],ny=y+wrDY[d];if(nx<0||ny<0||nx>=w||ny>=h)continue;const j=ny*w+nx;if(!seen[j])nb.push([j,d])}
+    if(!nb.length){act.splice(k,1);continue}
+    const[j,d]=nb[(R()*nb.length)|0];sol[i]|=1<<d;sol[j]|=1<<((d+2)&3);seen[j]=true;act.push(j)}
+  if(extra>0)for(let i=0;i<n;i++){const x=i%w,y=(i/w)|0;for(const d of[1,2]){const nx=x+wrDX[d],ny=y+wrDY[d];if(nx>=w||ny>=h)continue;const j=ny*w+nx;if(!(sol[i]&(1<<d))&&R()<extra){sol[i]|=1<<d;sol[j]|=1<<((d+2)&3)}}}
+  const src=(R()*n)|0,lock=new Array(n).fill(false);
+  for(let i=0;i<n;i++)if(lockFrac>0&&R()<lockFrac)lock[i]=true;
+  const mk=()=>sol.map((m,i)=>lock[i]?m:wrRot(m,1+((R()*3)|0)));
+  let cur=mk();
+  for(let tries=0;tries<20&&wrAllLit({w,h,src,cur});tries++)cur=mk();
+  let par=0;for(let i=0;i<n;i++)par+=wrTaps(cur[i],sol[i]);
+  return{w,h,sol,cur,start:cur.slice(),lock,src,par}}
+function wrLitSet(s){
+  const{w,h,cur}=s,lit=new Array(w*h).fill(false),q=[s.src];lit[s.src]=true;
+  while(q.length){const i=q.pop(),x=i%w,y=(i/w)|0;for(let d=0;d<4;d++){if(!(cur[i]&(1<<d)))continue;const nx=x+wrDX[d],ny=y+wrDY[d];if(nx<0||ny<0||nx>=w||ny>=h)continue;const j=ny*w+nx;if(!lit[j]&&(cur[j]&(1<<((d+2)&3)))){lit[j]=true;q.push(j)}}}
+  return lit}
+function wrAllLit(s){return wrLitSet(s).every(Boolean)}
+function wrNewLevel(n,daily){
+  let p,seed;
+  if(daily){const k=new Date().toISOString().slice(0,10);p={w:6,lock:.12,extra:0};seed=wrSeed("wires-daily-"+k)}
+  else{p=wrParams(n);seed=wrSeed("wires-"+n)}
+  const g=wrGen(p.w,p.w,seed,p.lock,p.extra);
+  return Object.assign(g,{lvl:daily?0:n,daily:!!daily,moves:0,hist:[],hinted:false,won:false,stars:0,earn:0,ang:new Array(g.w*g.h).fill(0),hint:-1,hintT:0,t:0,lit:null})}
+function wrStarsFor(s){const m=s.moves,p=s.par;let st=m<=Math.ceil(p*1.2)+1?3:m<=Math.ceil(p*1.6)+2?2:1;if(s.hinted)st=Math.min(st,2);return st}
+function wrTap(s,i,dir){
+  if(!s||s.won||i<0||i>=s.cur.length||s.lock[i])return false;
+  const k=dir<0?3:1;s.cur[i]=wrRot(s.cur[i],k);s.ang[i]+=dir<0?1.5708:-1.5708;s.moves++;s.hist.push([i,k]);s.hint=-1;wrCheck(s);return true}
+function wrUndo(s){if(!s||s.won||!s.hist.length)return false;const[i,k]=s.hist.pop();s.cur[i]=wrRot(s.cur[i],4-k);s.ang[i]+=k===1?1.5708:-1.5708;s.moves--;s.hint=-1;s.lit=wrLitSet(s);return true}
+function wrReset(s){s.cur=s.start.slice();s.moves=0;s.hist=[];s.hint=-1;s.ang.fill(0);s.lit=wrLitSet(s)}
+function wrHint(s){if(!s||s.won)return -1;const bad=[];for(let i=0;i<s.cur.length;i++)if(!s.lock[i]&&wrTaps(s.cur[i],s.sol[i])>0)bad.push(i);
+  if(!bad.length){/* wrong only through a different valid shape: point at any unlit cell */const l=wrLitSet(s);for(let i=0;i<l.length;i++)if(!l[i]&&!s.lock[i])bad.push(i)}
+  if(!bad.length)return -1;s.hint=bad[Math.floor(Math.random()*bad.length)];s.hintT=3;s.hinted=true;return s.hint}
+function wrCheck(s){
+  s.lit=wrLitSet(s);if(!s.lit.every(Boolean))return;
+  s.won=true;s.stars=wrStarsFor(s);const b=wrInfo();b.clears++;b.moves+=s.moves;let earn=0;
+  if(s.daily){const day=new Date().toISOString().slice(0,10);if(b.daily!==day){b.daily=day;b.dailyWins++;earn=20}}
+  else{const old=b.st[s.lvl]||0;if(s.stars>old){earn=old?2*(s.stars-old):3+s.w+2*(s.stars-1);b.st[s.lvl]=s.stars}}
+  earn=Math.round(earn*(S.demon?2:1));s.earn=earn;if(earn)S.shards+=earn;addXp(2+s.w);save();
+  try{sfx("win")}catch(_){}wrWin()}
+const wrStarStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+const wrMax=()=>{const b=wrInfo();let m=0;for(let i=1;i<=WR_N;i++)if(b.st[i])m=i;return m};
+function wrWin(){
+  const s=WR.s,el=document.getElementById("wrwin");if(!el)return;const next=!s.daily&&s.lvl<WR_N;
+  el.hidden=false;el.innerHTML=`<div class="card" style="text-align:center;align-items:center;gap:6px"><h2 style="margin:0">Powered!</h2><div style="font-size:28px;letter-spacing:4px;color:#ffd23f">${wrStarStr(s.stars)}</div><span>${s.moves} move${s.moves===1?"":"s"} (par ${s.par})${s.hinted?" · hint used (max 2 stars)":""}</span>${s.earn?`<span class="pill">+${s.earn} ◆</span>`:'<span class="muted">No shards for a replay</span>'}
+   <div class="row" style="justify-content:center;flex-wrap:wrap">${next?'<button class="pri" id="wrnext">Next level</button>':""}<button id="wrredo">Play again</button><button id="wrlevels">Levels</button></div></div>`;
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+  on("wrnext",()=>wrPlay(s.lvl+1));on("wrredo",()=>{wrReset(s);s.won=false;s.hinted=false;wrUI()});on("wrlevels",wrMenu)}
+function wrPlay(n,daily){WR.s=wrNewLevel(n,daily);WR.s.lit=wrLitSet(WR.s);WR.view="play";WR.cur=0;wrUI();const c=document.getElementById("wrcv");if(c)c.focus()}
+function wrMenu(){WR.view="menu";wrUI()}
+function wrUI(){
+  const box=document.getElementById("wrbox");if(!box)return;const b=wrInfo();
+  if(WR.view==="menu"||!WR.s){
+    const mx=wrMax(),stars=Object.values(b.st).reduce((a,x)=>a+x,0),today=new Date().toISOString().slice(0,10),done=b.daily===today,nextL=Math.min(WR_N,mx+1);
+    let g="";for(let r=0;r<WR_N/10;r++){g+=`<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0">`;for(let i=r*10+1;i<=r*10+10;i++){const lk=i>mx+1,st=b.st[i]||0;g+=`<button data-wl="${i}" ${lk?"disabled":""} class="${i===nextL?"pri":""}" style="min-width:58px;padding:6px 4px;opacity:${lk?.4:1}"><b>${i}</b><small style="display:block;color:#ffd23f;letter-spacing:1px">${lk?"🔒":wrStarStr(st)}</small></button>`}g+="</div>"}
+    box.innerHTML=`<div style="max-width:760px;margin:0 auto"><div class="card" style="gap:8px;text-align:center;align-items:center"><span class="muted">Tap a tile to turn it clockwise (right-click turns it the other way). Connect every tile to the glowing source. Locked tiles cannot move.</span>
+     <div class="row" style="justify-content:center;flex-wrap:wrap"><button class="pri" id="wrcont">${mx?"Continue: level "+nextL:"Start level 1"}</button><button id="wrday">Daily puzzle ${done?"✓":"+20 ◆"}</button></div>
+     <span class="muted">${stars} ★ earned · ${b.clears} puzzles solved${b.dailyWins?" · "+b.dailyWins+" daily wins":""}</span></div><div style="margin-top:12px">${g}</div></div>`;
+    document.getElementById("wrcont").onclick=()=>wrPlay(nextL);document.getElementById("wrday").onclick=()=>wrPlay(0,true);
+    box.querySelectorAll("[data-wl]").forEach(x=>x.onclick=()=>wrPlay(+x.dataset.wl));return}
+  const s=WR.s;
+  box.innerHTML=`<div style="max-width:680px;margin:0 auto"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><b>${s.daily?"Daily puzzle":"Level "+s.lvl} <span class="muted" style="font-weight:400">· ${s.w}×${s.h}${s.lock.some(Boolean)?" · locked tiles":""}</span></b><span id="wrmv" class="pill">Moves ${s.moves} · par ${s.par}</span></div>
+   <canvas id="wrcv" width="640" height="640" tabindex="0" aria-label="Pulse Wires puzzle" style="width:100%;max-width:640px;display:block;margin:0 auto;border-radius:16px;touch-action:manipulation;background:#07061a"></canvas>
+   <div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:10px;gap:6px"><button id="wrundo">Undo (Z)</button><button id="wrreset">Reset (R)</button><button id="wrhint">Hint (H)</button><button id="wrlv">Levels</button></div><div id="wrwin" style="margin-top:12px" hidden></div></div>`;
+  const cv=document.getElementById("wrcv"),on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+  const cell=e=>{const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*s.w),y=Math.floor((e.clientY-r.top)/r.height*s.h);return y*s.w+x};
+  cv.addEventListener("pointerdown",e=>{e.preventDefault();const i=cell(e);WR.cur=i;if(wrTap(s,i,e.button===2?-1:1)){try{beep(520+(s.cur[i]&7)*40,.05,"triangle",.05)}catch(_){}wrMv()}else if(!s.won&&s.lock[i]){try{beep(150,.06,"square",.04)}catch(_){}}});
+  cv.addEventListener("contextmenu",e=>e.preventDefault());
+  on("wrundo",()=>{wrUndo(s);wrMv()});on("wrreset",()=>{wrReset(s);wrMv()});on("wrhint",()=>{wrHint(s)});on("wrlv",wrMenu);
+  if(s.won)wrWin();
+  if(!WR.wired){WR.wired=true;addEventListener("keydown",wrKey)}}
+function wrMv(){const s=WR.s,e=document.getElementById("wrmv");if(e&&s)e.textContent="Moves "+s.moves+" · par "+s.par}
+function wrKey(e){
+  if(screen!=="wires"||WR.view!=="play"||!WR.s||e.ctrlKey||e.metaKey||e.altKey)return;const s=WR.s,k=e.key.toLowerCase(),w=s.w,h=s.h;let c=WR.cur;
+  if(k==="arrowleft"&&c%w>0)c--;else if(k==="arrowright"&&c%w<w-1)c++;else if(k==="arrowup"&&c>=w)c-=w;else if(k==="arrowdown"&&c<w*(h-1))c+=w;
+  if(c!==WR.cur&&k.startsWith("arrow")){e.preventDefault();WR.cur=c;return}
+  if(k===" "||k==="enter"){e.preventDefault();if(s.won){if(!s.daily&&s.lvl<WR_N)wrPlay(s.lvl+1);return}if(wrTap(s,WR.cur,e.shiftKey?-1:1)){try{beep(520,.05,"triangle",.05)}catch(_){}wrMv()}}
+  else if(k==="z"){wrUndo(s);wrMv()}else if(k==="r"&&!s.won){wrReset(s);wrMv()}else if(k==="h"){wrHint(s)}
+  else if(k==="n"&&s.won&&!s.daily&&s.lvl<WR_N)wrPlay(s.lvl+1)}
+function wrDraw(s,c,dt){
+  const W=640,n=s.w,cs=W/n,LOWF=bgLow();c.clearRect(0,0,W,W);const g=c.createLinearGradient(0,0,0,W);g.addColorStop(0,"#0a0822");g.addColorStop(1,"#170c33");c.fillStyle=g;c.fillRect(0,0,W,W);
+  const lit=s.lit||wrLitSet(s),t=performance.now()/1000;s.t+=dt;if(s.hintT>0)s.hintT-=dt;
+  for(let i=0;i<n*n;i++){const x=i%n,y=(i/n|0),cx=(x+.5)*cs,cy=(y+.5)*cs;s.ang[i]*=Math.exp(-16*dt);if(Math.abs(s.ang[i])<.002)s.ang[i]=0;
+    c.fillStyle=lit[i]?"rgba(40,120,200,.16)":"rgba(255,255,255,.035)";c.strokeStyle="rgba(255,255,255,.07)";c.lineWidth=1;const p=4;c.beginPath();c.roundRect?c.roundRect(x*cs+p,y*cs+p,cs-p*2,cs-p*2,12):c.rect(x*cs+p,y*cs+p,cs-p*2,cs-p*2);c.fill();c.stroke();
+    c.save();c.translate(cx,cy);c.rotate(s.ang[i]);c.lineCap="round";const L=cs/2,m=s.cur[i],on=lit[i],wd=Math.max(7,cs*.12);
+    if(on&&!LOWF){c.shadowColor="#5ad7ff";c.shadowBlur=14}
+    for(let d=0;d<4;d++)if(m&(1<<d)){c.strokeStyle=on?"#6fe3ff":"#4a3f86";c.lineWidth=wd;c.beginPath();c.moveTo(0,0);c.lineTo(wrDX[d]*L,wrDY[d]*L);c.stroke();
+      if(on){c.shadowBlur=0;c.strokeStyle="#e9fbff";c.lineWidth=wd*.35;c.stroke();if(!LOWF){c.shadowColor="#5ad7ff";c.shadowBlur=14}}}
+    c.shadowBlur=0;c.fillStyle=on?"#e9fbff":"#6a5cb8";c.beginPath();c.arc(0,0,wd*.75,0,6.283);c.fill();c.restore();
+    if(i===s.src){const pr=1+Math.sin(t*3)*.12;const rg=c.createRadialGradient(cx,cy,2,cx,cy,cs*.34*pr);rg.addColorStop(0,"#fff");rg.addColorStop(.35,"#ff4fa3");rg.addColorStop(1,"rgba(255,79,163,0)");c.fillStyle=rg;c.beginPath();c.arc(cx,cy,cs*.34*pr,0,6.283);c.fill()}
+    if(s.lock[i]){c.fillStyle="rgba(255,210,63,.9)";const lx=x*cs+cs-22,ly=y*cs+14;c.fillRect(lx,ly+5,12,9);c.strokeStyle="rgba(255,210,63,.9)";c.lineWidth=2;c.beginPath();c.arc(lx+6,ly+5,4,3.14,0);c.stroke()}
+    if(s.hint===i&&s.hintT>0){c.strokeStyle="rgba(255,210,63,"+(.5+.5*Math.sin(t*9))+")";c.lineWidth=4;c.strokeRect(x*cs+6,y*cs+6,cs-12,cs-12)}
+    if(WR.cur===i&&!s.won){c.strokeStyle="rgba(255,255,255,.35)";c.lineWidth=2;c.strokeRect(x*cs+8,y*cs+8,cs-16,cs-16)}}
+  if(s.won){c.fillStyle="rgba(5,4,18,.35)";c.fillRect(0,0,W,W)}}
+function wrLoop(ts){
+  WR.raf=0;if(screen!=="wires")return;const dt=Math.min(.05,(ts-(WR.last||ts))/1000);WR.last=ts;
+  const cv=document.getElementById("wrcv");if(cv&&WR.s&&WR.view==="play")wrDraw(WR.s,cv.getContext("2d"),dt);
+  WR.raf=requestAnimationFrame(wrLoop)}
+function renderWires(){if(!document.getElementById("wrbox"))return;if(!(WR.view==="play"&&WR.s&&!WR.s.won))WR.view="menu";wrUI();if(!WR.raf){WR.last=0;WR.raf=requestAnimationFrame(wrLoop)}}
 /* ---------- Demon mode ---------- */
 const DEMON_SPM={L1:1.3,L2:1.3,L3:1.3,L4:1.3,L5:1.3,L6:1.3,L7:1.3,L8:1.3,L9:1.3,L10:1.1,L11:1.2,L12:1.3,L13:1.3,L14:1.3,L15:1.3,L16:1,L17:1.3,L18:1.3,L19:1.3,L20:1.2,L21:1.3,L22:1.3,L23:1.3,L24:1,L25:1.3,L26:1.3,L27:1.3,L28:1.3,L29:1.3,L30:1.3,L31:1.3,L32:1.3,L33:1.3,L34:1.3,L35:1.3,L36:1.2,L37:1.3,L38:1.3,L39:1.3,L40:1.2,L41:1.1,L42:1.3,L43:1.3,L44:1.3,L45:1.3,L46:1.3,L47:1.3,L48:1.2,L49:1.3,L50:1.1,L51:1.3,L52:1.3,L53:1.3,L54:1.3,L55:1.3,L56:1.3,L57:1.3,L58:1.3,L59:1.3};
 function demonSync(){document.body.classList.toggle("demon",!!S.demon);const b=$("#demonbtn");if(b&&b.querySelector){b.classList.toggle("dm-on",!!S.demon);const sm=b.querySelector("small");if(sm)sm.textContent=S.demon?"ON. Every game is harder and pays more. Tap to turn off":"Off. Tap to make every game much harder"}}
@@ -7199,9 +7314,9 @@ function favToggle(k){S.pins=S.pins||[];const i=S.pins.indexOf(k);if(i>=0){S.pin
 document.addEventListener("click",e=>{const p=e.target.closest&&e.target.closest("#s-home .menu .pin");if(p){e.preventDefault();e.stopPropagation();favToggle(p.parentElement.dataset.go)}},true);
 document.addEventListener("keydown",e=>{const p=e.target&&e.target.classList&&e.target.classList.contains("pin")?e.target:null;if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();favToggle(p.parentElement.dataset.go)}},true);
 addEventListener("scroll",()=>{const j=document.getElementById("jump");if(!j||screen!=="home")return;const hs=document.querySelectorAll(".menu .mg"),bs=j.children;let cur=0;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<=170)cur=i});for(let i=0;i<bs.length;i++)bs[i].classList.toggle("on",i===cur&&scrollY>250)},{passive:true});
-const NEWM=["orbit","trivia","browser","defense"];
+const NEWM=["orbit","trivia","browser","defense","wires"];
 (function(){
-  const P={defense:'<path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/><path d="M12 8v6M9 11h6"/>',gauntlet:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',spectate:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',mini:'<rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r=".8"/><circle cx="18" cy="13.5" r=".8"/>',study:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/>',demon:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',browser:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',trivia:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',replays:'<circle cx="12" cy="12" r="8"/><path d="M10 8.5v7l6-3.5z"/>',arena:'<path d="M5 19 19 5M14 5h5v5M5 5l14 14M5 14v5h5"/>',pets:'<circle cx="7" cy="8" r="2"/><circle cx="17" cy="8" r="2"/><circle cx="4.5" cy="13" r="1.8"/><circle cx="19.5" cy="13" r="1.8"/><path d="M12 12c-3 0-5 3-5 5.5 0 1.6 1.4 2 2.5 1.5 1-.5 1.7-.7 2.5-.7s1.5.2 2.5.7c1.1.5 2.5.1 2.5-1.5 0-2.5-2-5.5-5-5.5z"/>',xmas:'<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M12 9v11M4 13h16M12 9c-3-4-6-1-3 0M12 9c3-4 6-1 3 0"/>',beat:'<path d="M4 18V8M9 18V4M14 18v-7M19 18V6"/>',depths:'<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 8v8M8 10l4 2 4-2"/>',galaxy:'<path d="M12 2l3 7 7 1-5 5 1.5 7L12 18l-6.5 4L7 15 2 10l7-1z"/>',surge:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',orbit:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><circle cx="19" cy="9" r="1.6"/>',community:'<path d="M4 19v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 5a3 3 0 0 1 0 6M18 14a4 4 0 0 1 3 4v1"/>',access:'<circle cx="12" cy="5" r="2"/><path d="M5 8h14M12 8v6m0 0-3 6m3-6 3 6"/>',season:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',friends:'<path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M17 8v6M14 11h6"/>',codes:'<path d="M4 8h16v10H4zM4 12h16M9 8V6a3 3 0 0 1 6 0v2"/>',lane:'<path d="M4 20 9 4M20 20 15 4M12 6v3M12 12v3M12 18v2"/>',trade:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',levels:'<path d="M8 5v14l11-7z"/>',story:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',bots:'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01"/>',custom:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/>',shop:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',hatch:'<path d="M12 3c4 0 7 6 7 11a7 7 0 0 1-14 0c0-5 3-11 7-11z"/>',gamble:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/>',daily:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16"/><path d="M12 9c-3 0-4-4-1.5-4S12 9 12 9zm0 0c3 0 4-4 1.5-4S12 9 12 9z"/>',chal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',editor:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',ai:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',board:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M12 14v4M8 20h8M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',account:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',quest:'<rect x="4" y="10" width="7" height="7" rx="1.5"/><path d="M2 20h20M13 14h4V8h4"/>',records:'<path d="M7 4h10v5a5 5 0 01-10 0zM5 5H3v2a3 3 0 003 3M19 5h2v2a3 3 0 01-3 3M12 14v4M8 21h8"/>',speedrun:'<path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-6"/>',trial:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>',arcade:'<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10v5M5.5 12.5h5M16 11h.01M18 14h.01"/>',clicker:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',adventure:'<path d="M5 21V8l3-2v3l3-3v3l3-3v3l3-2v13z"/><path d="M10 21v-5h4v5"/>',eggs:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'};
+  const P={wires:'<path d="M4 12h5l3-6 3 12 3-6h2"/><circle cx="4" cy="12" r="1.6"/>',defense:'<path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/><path d="M12 8v6M9 11h6"/>',gauntlet:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',spectate:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',mini:'<rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r=".8"/><circle cx="18" cy="13.5" r=".8"/>',study:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/>',demon:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',browser:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',trivia:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',replays:'<circle cx="12" cy="12" r="8"/><path d="M10 8.5v7l6-3.5z"/>',arena:'<path d="M5 19 19 5M14 5h5v5M5 5l14 14M5 14v5h5"/>',pets:'<circle cx="7" cy="8" r="2"/><circle cx="17" cy="8" r="2"/><circle cx="4.5" cy="13" r="1.8"/><circle cx="19.5" cy="13" r="1.8"/><path d="M12 12c-3 0-5 3-5 5.5 0 1.6 1.4 2 2.5 1.5 1-.5 1.7-.7 2.5-.7s1.5.2 2.5.7c1.1.5 2.5.1 2.5-1.5 0-2.5-2-5.5-5-5.5z"/>',xmas:'<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M12 9v11M4 13h16M12 9c-3-4-6-1-3 0M12 9c3-4 6-1 3 0"/>',beat:'<path d="M4 18V8M9 18V4M14 18v-7M19 18V6"/>',depths:'<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 8v8M8 10l4 2 4-2"/>',galaxy:'<path d="M12 2l3 7 7 1-5 5 1.5 7L12 18l-6.5 4L7 15 2 10l7-1z"/>',surge:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',orbit:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><circle cx="19" cy="9" r="1.6"/>',community:'<path d="M4 19v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 5a3 3 0 0 1 0 6M18 14a4 4 0 0 1 3 4v1"/>',access:'<circle cx="12" cy="5" r="2"/><path d="M5 8h14M12 8v6m0 0-3 6m3-6 3 6"/>',season:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',friends:'<path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M17 8v6M14 11h6"/>',codes:'<path d="M4 8h16v10H4zM4 12h16M9 8V6a3 3 0 0 1 6 0v2"/>',lane:'<path d="M4 20 9 4M20 20 15 4M12 6v3M12 12v3M12 18v2"/>',trade:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',levels:'<path d="M8 5v14l11-7z"/>',story:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',bots:'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01"/>',custom:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/>',shop:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',hatch:'<path d="M12 3c4 0 7 6 7 11a7 7 0 0 1-14 0c0-5 3-11 7-11z"/>',gamble:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/>',daily:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16"/><path d="M12 9c-3 0-4-4-1.5-4S12 9 12 9zm0 0c3 0 4-4 1.5-4S12 9 12 9z"/>',chal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',editor:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',ai:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',board:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M12 14v4M8 20h8M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',account:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',quest:'<rect x="4" y="10" width="7" height="7" rx="1.5"/><path d="M2 20h20M13 14h4V8h4"/>',records:'<path d="M7 4h10v5a5 5 0 01-10 0zM5 5H3v2a3 3 0 003 3M19 5h2v2a3 3 0 01-3 3M12 14v4M8 21h8"/>',speedrun:'<path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-6"/>',trial:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>',arcade:'<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10v5M5.5 12.5h5M16 11h.01M18 14h.01"/>',clicker:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',adventure:'<path d="M5 21V8l3-2v3l3-3v3l3-3v3l3-2v13z"/><path d="M10 21v-5h4v5"/>',eggs:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'};
   const hs=[330,190,260,160,40,20,300,200,50,170,280,120,0,210,150,70];
   $$("#s-home .menu button").forEach((b,i)=>{const k=b.dataset.go||(b.id==="aibtn"?"ai":b.id==="demonbtn"?"demon":"");const sp=document.createElement("span");sp.className="ic";sp.style.setProperty("--h",hs[i%hs.length]);sp.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(P[k]||P.levels)+'</svg>';b.prepend(sp);if(b.dataset.go){const pn=document.createElement("span");pn.className="pin";pn.setAttribute("role","button");pn.tabIndex=0;pn.setAttribute("aria-label","Pin to shortcuts");pn.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';b.appendChild(pn)}if(NEWM.includes(k)&&!(S.seen||{})[k]){const t=document.createElement("span");t.className="newtag";t.textContent="New";b.appendChild(t)}});
 })();

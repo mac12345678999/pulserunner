@@ -810,3 +810,10 @@ New category "Pulse Runner" (second chip) with questions about this game: modes,
 - 2 new enemies: Armored (takes 35% less damage, except from Rail and Mortar, which ignore armor) from wave 7, and Healer (heals nearby enemies 6% of their health every second) from wave 8. Armored enemies have a white outline, healers a green cross.
 - 2 new maps: Hourglass (a long route that pinches in the middle) and Bunker (a compact path looping through the middle of the map). 5 maps in total.
 - Balance re-checked with the scripted player: Easy and Normal are still winnable, Hard is close, and spamming only cheap Pulse turrets no longer wins Normal.
+
+=== New game mode: Pulse Wires (pipe puzzle) ===
+- Home > Pulse Wires (next to Pulse Defense). A grid of wire tiles with one glowing source. Tap a tile to turn it clockwise (right-click or Shift+Space turns it the other way) until every tile is connected to the source. Locked tiles (padlock) cannot be turned.
+- 100 levels growing from 3x3 to 9x9, with locked tiles from level 15 and extra loops from level 40, plus a daily 6x6 puzzle that is the same for everyone on a given date (20 shards once per day).
+- Puzzles are generated from a seed, built from a connected tree and then scrambled, so every puzzle is solvable by construction (checked over 400 generated puzzles). Levels are the same for everyone.
+- Stars: 3 stars if you finish within par plus about 20%, 2 stars within about 60% over par, otherwise 1. Using Hint caps you at 2 stars. Undo (Z), Reset (R), Hint (H), arrow keys move the cursor and Space turns a tile; on a touch screen just tap.
+- Rewards: first clear of a level pays 3 + grid size shards plus 2 per extra star; improving your stars later pays 2 per extra star; replays pay nothing. Demon Mode doubles payouts. Progress is saved in the game save (S.wires). A level opens when the one before it is cleared.
