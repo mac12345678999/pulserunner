@@ -840,3 +840,13 @@ Also
 - 5 new daily goals for Trivia, Pulse Defense, Pulse Wires, Survivors and Golf.
 - A "Mega update" card on Home, shown until you dismiss it or open one of its links.
 - Balance for the new modes was tuned with scripted players, not by human playtesting.
+
+=== MEGA UPDATE 2 ===
+- Pulse Fishing (new): hold and let go to cast (farther = deeper), press on the "!" to
+  hook, then hold to reel and let go when the fish pulls. 4 waters, 40 fish, a journal
+  and 4 rods. Space works too.
+- Pulse Cards (new): a deck-building climb. 3 acts, 3 bosses, 30+ cards, 10 relics,
+  shops and rest sites. Keys 1-9 play cards, E ends the turn. Runs are saved.
+- Pulse Golf: new 9-hole course, Aurora Drift (27 holes in total).
+- Pulse Survivors: two new weapons (Boomerang, Flame trail) and an easier Demon Mode.
+- 7 new trophies, 2 new daily goals.
