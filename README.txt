@@ -817,3 +817,26 @@ New category "Pulse Runner" (second chip) with questions about this game: modes,
 - Puzzles are generated from a seed, built from a connected tree and then scrambled, so every puzzle is solvable by construction (checked over 400 generated puzzles). Levels are the same for everyone.
 - Stars: 3 stars if you finish within par plus about 20%, 2 stars within about 60% over par, otherwise 1. Using Hint caps you at 2 stars. Undo (Z), Reset (R), Hint (H), arrow keys move the cursor and Space turns a tile; on a touch screen just tap.
 - Rewards: first clear of a level pays 3 + grid size shards plus 2 per extra star; improving your stars later pays 2 per extra star; replays pay nothing. Demon Mode doubles payouts. Progress is saved in the game save (S.wires). A level opens when the one before it is cleared.
+
+=== MEGA UPDATE ===
+
+New mode: Pulse Survivors (Home > Pulse Survivors)
+- Swarm survival. Weapons fire on their own; you move (WASD, arrows, or drag like a joystick), grab gems and pick 1 of 3 upgrades at every level (keys 1-3, 2 rerolls per run).
+- 5 weapons (Bolt, Orbit blades, Nova, Missiles, Lightning), 6 passives, and 5 evolutions: take a weapon to level 5 and its partner passive to level 3.
+- Bosses at 2, 4 and 6 minutes, final boss at 8 minutes; beating it wins. Boss chests give a free upgrade.
+- 3 heroes: Runner; Warden (unlocks after surviving 2:30); Spark (after 5:00). P or Esc pauses; leaving the screen pauses too.
+- Shards for time, kills and bosses, +80 for winning; Demon Mode is tougher and pays double. Saved in S.sv.
+
+New mode: Pulse Golf (Home > Pulse Golf)
+- 18 holes of mini golf with walls, sand, water, bumpers, moving blocks, boost pads and portals. Drag back and let go to shoot, or arrows to aim / power and Space.
+- Front nine, back nine, full round, or practice any single hole (practice pays nothing). 10-stroke limit per hole; water costs a stroke.
+- Shards for finishing a round, more for going under par, holes in one and your first round; Demon Mode has a smaller cup, faster obstacles and double shards.
+- A scripted solver finished all 18 holes in normal and Demon.
+
+Trophies (Home > Trophies)
+- 40 long-term goals across the whole game with shard rewards, claimed one at a time or all at once. They read your existing save, so earlier progress counts.
+
+Also
+- 5 new daily goals for Trivia, Pulse Defense, Pulse Wires, Survivors and Golf.
+- A "Mega update" card on Home, shown until you dismiss it or open one of its links.
+- Balance for the new modes was tuned with scripted players, not by human playtesting.
