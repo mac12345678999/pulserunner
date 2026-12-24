@@ -775,7 +775,7 @@ body.calm .menu button[data-go] .newtag{animation:none}
 .trg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .trg button{text-align:left;display:flex;gap:10px;align-items:center;padding:14px 16px;border-radius:14px;min-height:56px;font-size:16px;line-height:1.25}
 .trg button .muted{display:block;font-size:12.5px;font-weight:400}
-#trbox .trg button>span:last-child{flex:1}
+#tqbox .trg button>span:last-child{flex:1}
 .trkey{flex:0 0 auto;width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.1);display:inline-grid;place-items:center;font:800 14px var(--display,system-ui)}
 .trg button.ok{background:linear-gradient(135deg,#1fa85a,#2fd37a)!important;border-color:#7dffb0!important;color:#04170c!important;opacity:1}
 .trg button.bad{background:linear-gradient(135deg,#a8213a,#e0405e)!important;border-color:#ff93a6!important;color:#fff!important;opacity:1}
@@ -868,6 +868,69 @@ button.lk{opacity:.5}button.lk::after{content:" \1F512";font-size:11px}
 .cgpath{display:flex;flex-direction:column;align-items:center;gap:6px;width:190px;padding:20px 12px;border-radius:16px}
 .cgpath i{font-style:normal;font-size:44px}.cgpath b{font-size:18px}.cgpath span{font-size:12px;opacity:.75}
 @media(max-width:560px){.cgcard{width:30%;min-height:140px}.cgfoe{min-width:100px}.cgfoe i{font-size:38px}}
+/* ---------- polish pass: screen headers, layout, phone menus ---------- */
+.scr>.bar.hd{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"back ic title" "back ic sub";column-gap:12px;row-gap:1px;align-items:center;justify-content:start;margin:2px 0 12px}
+.hdback{grid-area:back;width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:13px;display:grid;place-items:center}
+.hdback svg{width:20px;height:20px}
+.scr>.bar.hd>.ic{grid-area:ic;width:44px;height:44px;border-radius:14px;margin:0;display:grid;place-items:center;color:hsl(var(--h) 100% 78%);background:hsl(var(--h) 90% 60% / .16);border:1px solid hsl(var(--h) 90% 70% / .25)}
+.scr>.bar.hd>.ic svg{width:24px;height:24px}
+.scr>.bar.hd>h2{grid-area:title;margin:0;font-size:24px;line-height:1.2}
+.scr>.bar.hd>span.muted{grid-area:sub;font-size:13px;line-height:1.35;text-align:left}
+.scr>.bar.hd.solo>h2{grid-row:1/3}
+.scr.narrow{max-width:760px;width:100%;margin-left:auto;margin-right:auto;box-sizing:border-box}
+.scr.narrow [style*="max-width"],.scr.narrow .twr{margin-left:auto!important;margin-right:auto!important}
+.scr.narrow .twr{max-width:100%!important;padding:12px;box-sizing:border-box;border-radius:16px}
+.scr .twr{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#s-xmas{position:relative}.xm-snow{border:0!important;background:none!important;box-shadow:none!important}
+@media(min-width:760px){#easybar{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-bottom:10px}#easybar>*{max-width:none!important;margin:0!important}}
+/* the pause card sits above the score bar, not under it */
+#s-game .stage>.ov{z-index:8}
+/* canvas-mode menus: let the stage grow to fit the menu instead of squeezing it */
+.scr div:has(>canvas+.ov:not([hidden])){display:grid;position:relative}
+.scr div:has(>canvas+.ov:not([hidden]))>canvas{grid-area:1/1;align-self:center}
+.scr div:has(>canvas+.ov:not([hidden]))>.ov{grid-area:1/1;position:relative!important;inset:auto!important;padding:12px 4px!important;min-width:0}
+.scr div:has(>canvas+.ov:not([hidden]))>.ov>.box{max-height:none!important;overflow:visible!important}
+.scr div:has(>canvas+.ov:not([hidden])+div)>.ov+div{position:static!important;grid-area:2/1;justify-content:center;flex-wrap:wrap;padding:4px 6px 8px}
+/* home */
+#news .card{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center!important;justify-content:space-between;text-align:left!important;column-gap:14px;row-gap:8px;padding:10px 14px;background:linear-gradient(90deg,rgba(255,79,163,.16),rgba(53,224,255,.08))}
+#news .nwt{flex:1 1 260px;min-width:0}#news .nwt b{display:block}#news .nwt span{font-size:13px}
+#news .row{gap:6px}#news .row button{padding:8px 12px;font-size:13px;min-height:40px}
+@media(max-width:560px){
+ #news .card{justify-content:center;text-align:center!important}
+ .jump{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.jump::-webkit-scrollbar{display:none}.jump button{flex:0 0 auto;white-space:nowrap}
+ .menu{gap:9px!important}
+ .menu button[data-go]:not(.pri),.menu button#aibtn{min-height:96px!important;padding:11px!important;gap:3px!important;border-radius:15px!important;font-size:15px!important}
+ .menu button .ic{width:32px;height:32px;border-radius:10px;margin-bottom:4px}.menu button .ic svg{width:18px;height:18px}
+ .menu button small{font-size:11.5px!important;line-height:1.3!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ #demonbtn{min-height:80px!important}
+ .hero p{font-size:14px}
+ /* top bar: logo and controls on one compact block */
+ header .hud{display:flex!important;flex-wrap:nowrap;justify-content:space-between;gap:5px;overflow:visible}
+ header .hud>*{min-width:0;padding:6px 4px!important;font-size:12px!important}
+ header .hud>.pill,header .hud>#who{flex:1 1 0!important}
+ header .hud>#fpsbtn,header .hud>#snd,header .hud>#mus,header .hud>#home{flex:0 0 40px;width:40px;font-size:0!important;background-repeat:no-repeat;background-position:center;background-size:19px}
+ #fpsbtn::after{content:"FPS";font-size:11px;font-weight:800}
+ #snd::after,#mus::after,#home::after{content:"";display:block;width:19px;height:19px;margin:0 auto;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+ #snd{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9z'/%3E%3Cpath d='M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11'/%3E%3C/svg%3E")}
+ #snd.off{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9z'/%3E%3Cpath d='M17 9l5 6M22 9l-5 6'/%3E%3C/svg%3E")}
+ #mus{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E")}
+ #mus.off{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V9M9 5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E")}
+ #home{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5'/%3E%3C/svg%3E")}
+ /* long lists: two columns */
+ .pet-grid{grid-template-columns:1fr 1fr!important;gap:8px!important}
+ .pet-grid>.pet{padding:10px!important;min-width:0}.pet-grid>.pet>.muted:first-of-type{display:none}.pet-grid button{padding:8px 4px!important;font-size:12.5px!important}
+ .trog{grid-template-columns:1fr 1fr!important;gap:8px!important}.trog>.card{padding:11px!important;gap:6px!important}.trog>.card>b{font-size:14px}.trog .muted{font-size:12px}
+}
+/* Pulse Cards start screen */
+.cgintro{max-width:640px;margin:0 auto;text-align:center;background:linear-gradient(180deg,rgba(40,24,80,.85),rgba(8,8,26,.9));border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:22px 16px}
+.cgintro h3{font-size:22px;margin:4px 0 8px;text-transform:none;letter-spacing:0;color:#fff}
+.cgfan{display:flex;justify-content:center;height:190px;margin-bottom:8px;pointer-events:none}
+.cgfan .cgcard{width:112px!important;flex:0 0 112px;min-height:160px!important;padding-left:6px;padding-right:6px}
+.cgfan .cgcard{margin:0 -10px;opacity:1}.cgfan .cgcard:nth-child(1){transform:rotate(-9deg) translateY(12px)}.cgfan .cgcard:nth-child(3){transform:rotate(9deg) translateY(12px)}.cgfan .cgcard:nth-child(2){z-index:1}
+.cgstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.cgstats>div{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 2px}
+.cgstats b{display:block;font-size:20px}.cgstats span{font-size:11px;opacity:.7}
+.cgintro .pri{min-width:220px;min-height:48px;font-size:16px}
 </style>
 <canvas id="bgfx" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;border:0;border-radius:0;z-index:-1;background:#07061a"></canvas>
 <div class="ov" id="lock" hidden style="position:fixed;inset:0;z-index:100;background:#07061aee"><div class="box"><h2>Pulse Runner is locked</h2><p class="muted">Enter your password to play.</p><input type="password" id="lockpw" autocomplete="current-password" placeholder="Password" aria-label="Password"><div class="row" style="justify-content:center"><button class="pri" id="lockgo">Unlock</button></div><span class="muted" id="lockmsg"></span><details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Forgot it?</summary><p class="muted">There is no way to recover it. You can erase this device's save and start fresh.</p><button id="lockwipe">Erase save and unlock</button></details></div></div>
@@ -892,34 +955,35 @@ button.lk{opacity:.5}button.lk::after{content:" \1F512";font-size:11px}
    <button class="ft ft-shop" data-go="shop"><span class="ftart"></span><b>Shop</b><small>Skins, trails, colours</small></button>
   </div>
   <nav class="jump" id="jump" aria-label="Jump to a section"></nav>
-  <p class="muted" style="margin:0 0 12px">Tap, click or press Space to jump. Hold to keep jumping. Reach the end, grab the coins, spend your shards.</p>
-  <div class="menu">
+    <div class="menu">
    <h3 class="mg">Play</h3>
    <button class="pri" data-go="levels">Play<small>59 levels and your own</small></button>
    <button id="demonbtn" onclick="demonToggle()">Demon Mode<small></small></button>
    <button data-go="story">Story Mode<small>5 chapters with bosses</small></button>
    <button data-go="adventure">Adventure<small>8 towers: one for every mode</small></button>
-  <button data-go="gauntlet">The Gauntlet<small>The hardest level of every mode, one run</small></button>
+   <button data-go="gauntlet">The Gauntlet<small>The hardest level of every mode, one run</small></button>
    <button data-go="quest">Cube Quest<small>Steer the cube yourself</small></button>
    <button data-go="speedrun">Speedruns<small>Race the clock through a set</small></button>
    <button data-go="trial">Time Trials<small>Race the record cube</small></button>
-   <button data-go="lane">Lane Rush<small>Lane Dash and a 3D mode: dodge, jump, power up</small></button>
    <button data-go="surge">Endless Surge<small>Endless stages that keep getting harder. How far can you get?</small></button>
+   <button data-go="lane">Lane Rush<small>Lane Dash and a 3D mode: dodge, jump, power up</small></button>
+   <button data-go="replays">Replays<small>Every level you clear is recorded. Watch it again</small></button>
+   <button data-go="spectate">Spectate<small>Sit back and watch an autopilot play any level</small></button>
+   <h3 class="mg">Arcade and action</h3>
    <button data-go="orbit">Pulse Orbit<small>Circle the core, switch rings, dodge to the beat</small></button>
-   <button data-go="trivia">Krillion Trivia<small>Hundreds of questions, endless math, streaks and lifelines</small></button>
    <button data-go="galaxy">Galaxy Attack<small>Space shooter with waves and boss motherships</small></button>
    <button data-go="depths">Neon Depths<small>Roguelite in top-down or first-person, pilots and a forge</small></button>
    <button data-go="beat">Pulse Beat<small>Four-lane rhythm game. Hit the notes on the line</small></button>
-   <button data-go="defense">Pulse Defense<small>Tower defense: build turrets and stop every wave</small></button>
-   <button data-go="wires">Pulse Wires<small>Pipe puzzle: turn the tiles to power the grid. 100 levels and a daily</small></button>
    <button data-go="survive">Pulse Survivors<small>Outlast the swarm, level up, beat the final boss</small></button>
    <button data-go="golf">Pulse Golf<small>27 holes of neon mini golf</small></button>
    <button data-go="fishing">Pulse Fishing<small>Cast, reel and fill a journal with 40 fish</small></button>
-   <button data-go="cards">Pulse Cards<small>Deck-building climb: three acts, three bosses</small></button>
-   <button data-go="arena">Pet Arena<small>Your pets fight in auto-battles</small></button>
-   <button data-go="replays">Replays<small>Every level you clear is recorded. Watch it again</small></button>
-   <button data-go="spectate">Spectate<small>Sit back and watch an autopilot play any level</small></button>
    <button data-go="arcade">Arcade<small>Add and play web games</small></button>
+   <h3 class="mg">Brain and strategy</h3>
+   <button data-go="cards">Pulse Cards<small>Deck-building climb: three acts, three bosses</small></button>
+   <button data-go="defense">Pulse Defense<small>Tower defense: build turrets and stop every wave</small></button>
+   <button data-go="wires">Pulse Wires<small>Pipe puzzle: turn the tiles to power the grid. 100 levels and a daily</small></button>
+   <button data-go="trivia">Krillion Trivia<small>Hundreds of questions, endless math, streaks and lifelines</small></button>
+   <button data-go="arena">Pet Arena<small>Your pets fight in auto-battles</small></button>
    <h3 class="mg">Mini-Games</h3>
    <button data-go="mini">Mini-Game Pack<small>14 quick games: Snake, Pong, 2048, Minesweeper and more</small></button>
    <h3 class="mg">Study</h3>
@@ -1148,7 +1212,7 @@ button.lk{opacity:.5}button.lk::after{content:" \1F512";font-size:11px}
 
  <section id="s-trivia" class="scr" hidden>
   <div class="bar"><h2>Krillion Trivia</h2><span class="muted">Pulse Runner edition. Answer fast, keep your streak, and don't run out of lives.</span></div>
-  <div id="trbox" style="margin-top:12px"></div>
+  <div id="tqbox" style="margin-top:12px"></div>
  </section>
  <section id="s-browser" class="scr" hidden>
   <div class="bar"><h2>Browser</h2><span class="muted">Tabs, bookmarks and history without leaving Pulse Runner.</span></div>
@@ -1286,7 +1350,7 @@ try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S=Object.assig
 const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 if(S.day.k!==dayKey()) S.day={k:dayKey(),jumps:0,deaths:0,coins:0,wins:0,claimed:{}};
 for(const k of ["laneRuns","laneM","quest","ms"])if(!(k in S.day))S.day[k]=0;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} $("#shards").textContent=S.shards+" ◆"; $("#eggcount").textContent=Object.keys(S.eggs).length+" of 64 found"; $("#snd").textContent=S.mute?"Sound off":"Sound on";try{cloudSoon()}catch(e){}try{dailySub()}catch(e){}$("#mus").textContent=S.musicOn?"Music on":"Music off"}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} $("#shards").textContent=S.shards+" ◆"; $("#eggcount").textContent=Object.keys(S.eggs).length+" of 64 found"; $("#snd").textContent=S.mute?"Sound off":"Sound on";$("#snd").classList.toggle("off",!!S.mute);try{cloudSoon()}catch(e){}try{dailySub()}catch(e){}$("#mus").textContent=S.musicOn?"Music on":"Music off";$("#mus").classList.toggle("off",!S.musicOn)}
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 const owns=id=>FREE.has(id)||!!S.owned[id];
 
@@ -4557,7 +4621,7 @@ const TR={cat:"all",mode:"end",run:false,lock:false,iv:0,last:0,q:null,n:0,tot:0
 function trInfo(){const t=S.trivia=S.trivia||{};t.best=t.best||0;t.runs=t.runs||0;t.asked=t.asked||0;t.ok=t.ok||0;t.streak=t.streak||0;t.cat=t.cat||{};return t}
 const trDay=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 function renderTrivia(){
- const box=$("#trbox");if(!box)return;clearInterval(TR.iv);TR.iv=0;TR.run=false;clearTimeout(TR.auto);
+ const box=$("#tqbox");if(!box)return;clearInterval(TR.iv);TR.iv=0;TR.run=false;clearTimeout(TR.auto);
  const t=trInfo(),acc=t.asked?Math.round(t.ok/t.asked*100):0,dn=t.daily&&t.daily.day===trDay()?t.daily:null,total=TQ_HAND.length+TQ_CAP.length*2+TQ_EL.length*3+PU_FACTS.length;
  const mast=TQ_CATS.slice(1).map(([id,n])=>{const c=t.cat[id];return c&&c.a?`<span class="cchip"><i>${n}</i>${Math.round(c.c/c.a*100)}% · ${c.a}</span>`:""}).join("");
  box.innerHTML=`<div class="card trhero" style="max-width:860px"><b style="font:800 26px var(--display,system-ui)">Krillion Trivia</b><span class="muted">${total}+ ready-made questions across eleven categories, including a Pulse Runner pack about this very game (modes, pets, ranks, Demon Mode), plus endless generated math, sequences, Roman numerals and binary. Beat the clock, build a streak, and keep your lives.</span>
@@ -4576,7 +4640,7 @@ function trLoad(){
  clearTimeout(TR.auto);TR.lock=false;TR.hid=[];const d=trDiff(TR.n,TR.R);TR.q=trPick(TR.cat0,d,TR.R,TR.used);
  TR.lim=TR.mode==="end"?Math.max(8,16-Math.floor(TR.n/6)):20;TR.t=TR.lim;trDraw()}
 function trDraw(){
- const box=$("#trbox"),q=TR.q;if(!box||!q)return;const hearts=TR.mode==="end"?`<span class="trhearts" aria-label="${TR.lives} lives">${"♥".repeat(Math.max(0,TR.lives))}<i>${"♥".repeat(Math.max(0,3-TR.lives))}</i></span>`:"";
+ const box=$("#tqbox"),q=TR.q;if(!box||!q)return;const hearts=TR.mode==="end"?`<span class="trhearts" aria-label="${TR.lives} lives">${"♥".repeat(Math.max(0,TR.lives))}<i>${"♥".repeat(Math.max(0,3-TR.lives))}</i></span>`:"";
  const mult=1+Math.min(1.5,Math.max(0,TR.streak)*.1);
  box.innerHTML=`<div class="trhud"><span class="pill">Score <b id="trsc">${TR.score.toLocaleString()}</b></span><span class="pill">Streak <b>${TR.streak}</b> · ×${mult.toFixed(1)}</span>${hearts}<span class="pill">${TR.mode==="end"?"Question "+(TR.n+1):(TR.n+1)+" / "+TR.tot}</span><button id="trquit" style="margin-left:auto">Quit</button></div>
   <div class="trbar"><i id="trtb" style="width:100%"></i></div>
@@ -4610,7 +4674,7 @@ function trNext(){
  if((TR.mode==="end"&&TR.lives<=0)||(TR.mode!=="end"&&TR.n>=TR.tot)){trEnd(false);return}
  trLoad()}
 function trEnd(quit){
- clearTimeout(TR.auto);clearInterval(TR.iv);TR.iv=0;TR.run=false;const t=trInfo(),box=$("#trbox");
+ clearTimeout(TR.auto);clearInterval(TR.iv);TR.iv=0;TR.run=false;const t=trInfo(),box=$("#tqbox");
  const nb=TR.score>t.best&&TR.mode==="end";if(TR.asked){t.runs++;t.asked+=TR.asked;t.ok+=TR.ok;bump("tq",TR.ok);if(TR.best>t.streak)t.streak=TR.best;if(nb)t.best=TR.score;
   for(const c in TR.cs){const x=t.cat[c]=t.cat[c]||{a:0,c:0};x.a+=TR.cs[c].a;x.c+=TR.cs[c].c}}
  let sh=0,note="";const dm=S.demon?2:1;
@@ -5811,14 +5875,14 @@ function renderTrophies(){
   const box=document.getElementById("trobox");if(!box)return;const L=troList(),done=L.filter(t=>t.done).length,rd=L.filter(t=>t.done&&!t.got);
   const groups=[...new Set(L.map(t=>t.g))],rank=t=>t.done&&!t.got?0:!t.done?1:2;
   box.innerHTML=`<div class="card" style="max-width:640px;margin:0 auto;gap:8px;text-align:center;align-items:center"><b>${done} of ${L.length} trophies earned</b><div class="meter" style="width:100%"><i style="width:${done/L.length*100}%"></i></div><span class="muted">Progress you already made counts.</span>${rd.length?`<button class="pri" id="troall">Claim all (+${rd.reduce((a,t)=>a+t.r,0)} ◆)</button>`:""}</div>`+
-   groups.map(g=>`<h3 style="margin:18px 0 8px">${g}</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px">${L.filter(t=>t.g===g).sort((a,b)=>rank(a)-rank(b)||b.v/b.goal-a.v/a.goal).map(t=>`<div class="card" data-tro="${t.id}" style="display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:8px;min-width:0;${t.done?"border-color:#ffd23f":""}"><b>${t.done?"🏆 ":""}${t.n}</b><span class="muted" style="flex:1">${t.d}</span><div class="meter"><i style="width:${t.v/t.goal*100}%"></i></div><span class="muted">${t.v.toLocaleString()} / ${t.goal.toLocaleString()} · ${t.r} ◆</span>${t.got?'<span class="muted">Claimed</span>':`<button data-trc="${t.id}" ${t.done?'class="pri"':"disabled"}>Claim</button>`}</div>`).join("")}</div>`).join("");
+   groups.map(g=>`<h3 style="margin:18px 0 8px">${g}</h3><div class="trog" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px">${L.filter(t=>t.g===g).sort((a,b)=>rank(a)-rank(b)||b.v/b.goal-a.v/a.goal).map(t=>`<div class="card" data-tro="${t.id}" style="display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:8px;min-width:0;${t.done?"border-color:#ffd23f":""}"><b>${t.done?"🏆 ":""}${t.n}</b><span class="muted" style="flex:1">${t.d}</span><div class="meter"><i style="width:${t.v/t.goal*100}%"></i></div><span class="muted">${t.v.toLocaleString()} / ${t.goal.toLocaleString()} · ${t.r} ◆</span>${t.got?'<span class="muted">Claimed</span>':t.done?`<button class="pri" data-trc="${t.id}">Claim</button>`:""}</div>`).join("")}</div>`).join("");
   tdOn("troall",()=>{troClaim();renderTrophies();troSub()});
   box.querySelectorAll("[data-trc]").forEach(x=>x.onclick=()=>{troClaim([x.dataset.trc]);renderTrophies();troSub()})}
 const NEWS_VER="mega2";
 function newsSync(){
   const el=document.getElementById("news");if(!el)return;if(S.newsSeen===NEWS_VER){el.hidden=true;el.innerHTML="";return}
   if(el.innerHTML){el.hidden=false;return}el.hidden=false;
-  el.innerHTML=`<div class="card" style="margin:0 0 10px;gap:8px;border-color:#ff4fa3;text-align:center;align-items:center"><b>Mega update 2 is here</b><span class="muted">Fishing, a card-battling climb, 9 new golf holes and 2 new Survivors weapons.</span><div class="row" style="justify-content:center;flex-wrap:wrap"><button class="pri" data-news="fishing">Pulse Fishing</button><button class="pri" data-news="cards">Pulse Cards</button><button data-news="trophies">Trophies</button><button data-news="x">Dismiss</button></div></div>`;
+  el.innerHTML=`<div class="card" style="margin:0 0 10px;border-color:#ff4fa3"><div class="nwt"><b>Mega update 2 is here</b><span class="muted">Fishing, a card-battling climb, 9 new golf holes and 2 new Survivors weapons.</span></div><div class="row" style="justify-content:center;flex-wrap:wrap"><button class="pri" data-news="fishing">Pulse Fishing</button><button class="pri" data-news="cards">Pulse Cards</button><button data-news="trophies">Trophies</button><button data-news="x">Dismiss</button></div></div>`;
   el.querySelectorAll("[data-news]").forEach(b=>b.onclick=()=>{S.newsSeen=NEWS_VER;const k=b.dataset.news;if(k==="x"){save();newsSync()}else go(k)})}
 newsSync();
 /* ---------- Pulse Fishing ---------- */
@@ -6112,8 +6176,8 @@ function cgAct(fn){const b=cgInfo(),r=b.run;if(!r)return;fn(r);save();renderCard
 function renderCards(){
   const box=document.getElementById("cgbox");if(!box)return;const b=cgInfo(),r=b.run;
   if(!r){CGU.sel=-1;CGU.pick=null;
-    box.innerHTML=`<div class="card" style="max-width:640px;margin:0 auto;text-align:center"><h3>Climb three acts with a deck you build as you go</h3><p class="muted">Each turn you get 3 energy and 5 cards. Enemies show what they plan to do. Beat The Overlord to win.</p>
-      <p>${b.runs} runs · ${b.wins} wins · ${b.bosses} bosses beaten · best floor ${b.best}</p><button class="pri" id="cgstart">Start a run${S.demon?" (Demon)":""}</button></div>`;
+    box.innerHTML=`<div class="cgintro"><div class="cgfan">${["heavy","nova","power"].map(k=>cgCardHtml(k,'tabindex="-1" aria-hidden="true"').replace("<button","<div").replace("</button>","</div>")).join("")}</div><h3>Climb three acts with a deck you build as you go</h3><p class="muted">Each turn you get 3 energy and 5 cards. Enemies show what they plan to do. Beat The Overlord to win.</p>
+      <div class="cgstats">${[["Runs",b.runs],["Wins",b.wins],["Bosses",b.bosses],["Best floor",b.best]].map(q=>`<div><b>${q[1]}</b><span>${q[0]}</span></div>`).join("")}</div><button class="pri" id="cgstart">Start a run${S.demon?" (Demon)":""}</button></div>`;
     document.getElementById("cgstart").onclick=()=>{b.run=cgNew();save();renderCards()};return}
   const head=`<div class="cgtop"><span>Act ${r.act+1} of 3 · Step ${Math.min(r.step+1,CG_STEPS+1)} of ${CG_STEPS+1}${r.dm?" · Demon":""}</span><span>❤ ${r.hp}/${r.max}</span><span>🪙 ${r.coins}</span><button data-cg="deck">Deck (${r.deck.length})</button><button data-cg="quit">Give up</button></div>
     <div class="cgrel">${r.relics.map(k=>`<span class="cgtag" title="${CG_RELICS[k][1]}">✦ ${CG_RELICS[k][0]}</span>`).join("")}</div>`;
@@ -8187,7 +8251,7 @@ function favToggle(k){S.pins=S.pins||[];const i=S.pins.indexOf(k);if(i>=0){S.pin
 document.addEventListener("click",e=>{const p=e.target.closest&&e.target.closest("#s-home .menu .pin");if(p){e.preventDefault();e.stopPropagation();favToggle(p.parentElement.dataset.go)}},true);
 document.addEventListener("keydown",e=>{const p=e.target&&e.target.classList&&e.target.classList.contains("pin")?e.target:null;if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();favToggle(p.parentElement.dataset.go)}},true);
 addEventListener("scroll",()=>{const j=document.getElementById("jump");if(!j||screen!=="home")return;const hs=document.querySelectorAll(".menu .mg"),bs=j.children;let cur=0;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<=170)cur=i});for(let i=0;i<bs.length;i++)bs[i].classList.toggle("on",i===cur&&scrollY>250)},{passive:true});
-const NEWM=["orbit","trivia","browser","defense","wires","survive","golf","trophies","fishing","cards"];
+const NEWM=["survive","golf","fishing","cards"];
 (function(){
   const P={survive:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',golf:'<path d="M7 21V3l11 4-11 4"/><path d="M4 21h9"/>',fishing:'<path d="M3 12c4-6 10-6 14 0-4 6-10 6-14 0z"/><path d="M17 12l4-4v8z"/><circle cx="7" cy="11" r="1"/>',cards:'<rect x="4" y="6" width="11" height="15" rx="2"/><path d="M9 6V4a1 1 0 011-1h9a1 1 0 011 1v12a1 1 0 01-1 1h-4"/>',trophies:'<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H4c0 3 2 5 4 5M16 6h4c0 3-2 5-4 5M12 13v4M8 21h8M9 21l1-4h4l1 4"/>',wires:'<path d="M4 12h5l3-6 3 12 3-6h2"/><circle cx="4" cy="12" r="1.6"/>',defense:'<path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/><path d="M12 8v6M9 11h6"/>',gauntlet:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',spectate:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',mini:'<rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r=".8"/><circle cx="18" cy="13.5" r=".8"/>',study:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/>',demon:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',browser:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',trivia:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',replays:'<circle cx="12" cy="12" r="8"/><path d="M10 8.5v7l6-3.5z"/>',arena:'<path d="M5 19 19 5M14 5h5v5M5 5l14 14M5 14v5h5"/>',pets:'<circle cx="7" cy="8" r="2"/><circle cx="17" cy="8" r="2"/><circle cx="4.5" cy="13" r="1.8"/><circle cx="19.5" cy="13" r="1.8"/><path d="M12 12c-3 0-5 3-5 5.5 0 1.6 1.4 2 2.5 1.5 1-.5 1.7-.7 2.5-.7s1.5.2 2.5.7c1.1.5 2.5.1 2.5-1.5 0-2.5-2-5.5-5-5.5z"/>',xmas:'<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M12 9v11M4 13h16M12 9c-3-4-6-1-3 0M12 9c3-4 6-1 3 0"/>',beat:'<path d="M4 18V8M9 18V4M14 18v-7M19 18V6"/>',depths:'<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 8v8M8 10l4 2 4-2"/>',galaxy:'<path d="M12 2l3 7 7 1-5 5 1.5 7L12 18l-6.5 4L7 15 2 10l7-1z"/>',surge:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',orbit:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><circle cx="19" cy="9" r="1.6"/>',community:'<path d="M4 19v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 5a3 3 0 0 1 0 6M18 14a4 4 0 0 1 3 4v1"/>',access:'<circle cx="12" cy="5" r="2"/><path d="M5 8h14M12 8v6m0 0-3 6m3-6 3 6"/>',season:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',friends:'<path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M17 8v6M14 11h6"/>',codes:'<path d="M4 8h16v10H4zM4 12h16M9 8V6a3 3 0 0 1 6 0v2"/>',lane:'<path d="M4 20 9 4M20 20 15 4M12 6v3M12 12v3M12 18v2"/>',trade:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',levels:'<path d="M8 5v14l11-7z"/>',story:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',bots:'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01"/>',custom:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/>',shop:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',hatch:'<path d="M12 3c4 0 7 6 7 11a7 7 0 0 1-14 0c0-5 3-11 7-11z"/>',gamble:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/>',daily:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16"/><path d="M12 9c-3 0-4-4-1.5-4S12 9 12 9zm0 0c3 0 4-4 1.5-4S12 9 12 9z"/>',chal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',editor:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',ai:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',board:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M12 14v4M8 20h8M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',account:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',quest:'<rect x="4" y="10" width="7" height="7" rx="1.5"/><path d="M2 20h20M13 14h4V8h4"/>',records:'<path d="M7 4h10v5a5 5 0 01-10 0zM5 5H3v2a3 3 0 003 3M19 5h2v2a3 3 0 01-3 3M12 14v4M8 21h8"/>',speedrun:'<path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-6"/>',trial:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>',arcade:'<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10v5M5.5 12.5h5M16 11h.01M18 14h.01"/>',clicker:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',adventure:'<path d="M5 21V8l3-2v3l3-3v3l3-3v3l3-2v13z"/><path d="M10 21v-5h4v5"/>',eggs:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'};
   const hs=[330,190,260,160,40,20,300,200,50,170,280,120,0,210,150,70];
@@ -8611,7 +8675,7 @@ function gntEnd(won,quit){
   showOv(`<h2>${quit?"Run ended":"Out of hearts"}</h2><p>You reached stage ${GNT.i+1} of ${GNT_ST.length} (${GNT_ST[GNT.i].n}) with ${GNT.deaths} death${GNT.deaths===1?"":"s"}.</p>${GNT.got?`<p class="pill" style="align-self:center">+${GNT.got} ◆ banked</p>`:""}<p class="muted">Best: stage ${g.best}.</p><div class="row" style="justify-content:center"><button class="pri" id="gntagain">Try again</button><button id="gntmn">Gauntlet</button></div>`);
   $("#gntagain").onclick=()=>gntPlay(0,true);$("#gntmn").onclick=()=>go("gauntlet")}
 function renderAdv(){
-  {const ab=$("#advbox");let eb=$("#easybar2");if(!eb){eb=document.createElement("div");eb.id="easybar2";ab.parentNode.insertBefore(eb,ab)}eb.innerHTML=easyBar();easyWire()}
+  {const ab=$("#advbox");let eb=$("#easybar2");if(!eb){eb=document.createElement("div");eb.id="easybar2";ab.parentNode.insertBefore(eb,ab)}eb.innerHTML=easyBar("easyx2");easyWire("easyx2")}
   const tid=twDef(S.twSel||"main").id,D=twDef(tid),N=D.N,a=advSt(tid);let top=1;while(top<N&&a.cl[top])top++;
   const done=Object.keys(a.cl).length;
   const t2lock=tid==="main2"&&!advSt("main").cl[24];
@@ -11499,12 +11563,28 @@ function musicMakerWire(){
 function easeSrc(src){return src.trim().split(/\s+/).map(t=>{let m=/^t(\d+)\.(\d+)$/.exec(t);if(m){const a=Math.max(0,+m[1]-1),b=Math.max(0,+m[2]-1);return a+b?"t"+a+"."+b:".1"}
   return t}).join(" ")}
 function easeLevel(l){if(!l.src||l.easedFrom)return l;const e=Object.assign({},l,{src:easeSrc(l.src),easedFrom:l.id});e.objs=compile(e.src);delete e.cols;return e}
-function easyBar(){return `<details class="card" style="max-width:640px;margin-bottom:10px;padding:8px 14px"><summary style="cursor:pointer;display:flex;align-items:center;gap:10px;list-style:none"><input type="checkbox" id="easyx" ${S.easy?"checked":""} onclick="event.stopPropagation()"><label for="easyx" onclick="event.stopPropagation()"><b>Easy mode</b></label><span class="muted" style="font-size:12px">Wider ship and wave tunnels. Tap for details</span></summary><span class="muted">Wider ship and wave tunnels only. Spikes stay exactly the same. Clearing a level still counts. Fewest-click records, ghosts and tournament entries are turned off while it is on. Your own custom levels are unchanged.</span></details>`}
-function easyWire(){const e=$("#easyx");if(e)e.onchange=()=>{S.easy=e.checked;if(S.easy&&S.demon){S.demon=false;demonSync();const d=$("#dmx");if(d){d.textContent="Off";d.classList.remove("sel")}}save();toast(S.easy?"Easy mode on":"Easy mode off")}}
+function easyBar(id="easyx"){return `<details class="card" style="max-width:640px;margin-bottom:10px;padding:8px 14px"><summary style="cursor:pointer;display:flex;align-items:center;gap:10px;list-style:none"><input type="checkbox" id="${id}" ${S.easy?"checked":""} onclick="event.stopPropagation()"><label for="${id}" onclick="event.stopPropagation()"><b>Easy mode</b></label><span class="muted" style="font-size:12px">Wider ship and wave tunnels. Tap for details</span></summary><span class="muted">Wider ship and wave tunnels only. Spikes stay exactly the same. Clearing a level still counts. Fewest-click records, ghosts and tournament entries are turned off while it is on. Your own custom levels are unchanged.</span></details>`}
+function easyWire(id="easyx"){const e=$("#"+id);if(e)e.onchange=()=>{S.easy=e.checked;if(S.easy&&S.demon){S.demon=false;demonSync();const d=$("#dmx");if(d){d.textContent="Off";d.classList.remove("sel")}}save();toast(S.easy?"Easy mode on":"Easy mode off")}}
 
 
+
+/* ---------- polish pass ---------- */
+const NARROW=["study","surge","speedrun","gauntlet","replays","community","friends","codes","trade","access","account","records","trial","gamble","admin","trivia","clicker","xmas","arena","wires"];
+function polishInit(){
+  document.querySelectorAll("section.scr[id]").forEach(sec=>{
+    const n=sec.id.slice(2);if(n==="home")return;if(NARROW.includes(n))sec.classList.add("narrow");
+    const bar=sec.querySelector(":scope > .bar");if(!bar||bar.classList.contains("hd"))return;
+    bar.classList.add("hd");if(!bar.querySelector(":scope > span"))bar.classList.add("solo");
+    const tile=document.querySelector('#s-home .menu button[data-go="'+n+'"] .ic');
+    if(tile)bar.prepend(tile.cloneNode(true));
+    const back=document.createElement("button");back.type="button";back.className="hdback";back.setAttribute("aria-label","Back to home");
+    back.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+    back.onclick=()=>go("home");bar.prepend(back)});
+  /* when a canvas-mode menu closes, bring the playfield back into view */
+  document.querySelectorAll(".scr canvas + .ov").forEach(o=>new MutationObserver(()=>{if(!o.hidden)return;const cv=o.previousElementSibling;if(!cv||!cv.offsetParent)return;const r=cv.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)cv.scrollIntoView({block:"nearest"})}).observe(o,{attributes:true,attributeFilter:["hidden"]}))}
 /* ---------- install as an app (Chrome / Edge / Android; works on the online version) ---------- */
 (function(){const j=document.getElementById("jump");if(!j)return;document.querySelectorAll(".menu .mg").forEach((h,i)=>{h.id="mg"+i;const b=document.createElement("button");b.textContent=h.textContent.trim();b.onclick=()=>h.scrollIntoView({behavior:"smooth",block:"start"});j.appendChild(b)})})();
+try{polishInit()}catch(e){console.error(e)}
 setTimeout(()=>{try{arcAuto()}catch(e){}},4000);addEventListener("online",()=>{try{arcAuto()}catch(e){}});
 setTimeout(()=>{try{fpsSync();xmasSub();rpWire()}catch(e){}},0);
 let PWA_EV=null;

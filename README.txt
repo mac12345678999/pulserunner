@@ -850,3 +850,14 @@ Also
 - Pulse Golf: new 9-hole course, Aurora Drift (27 holes in total).
 - Pulse Survivors: two new weapons (Boomerang, Flame trail) and an easier Demon Mode.
 - 7 new trophies, 2 new daily goals.
+
+=== POLISH UPDATE ===
+- Every screen has the same header: back button, the mode's icon and its name.
+- Menus inside games (Golf, Defense, Survivors, Beat, Galaxy) now grow to fit instead of
+  being cut off on phones.
+- Tidier Home: three smaller game groups, a slim news banner and a compact phone top bar.
+- Pulse Cards has a new start screen. Trophy "claim" buttons show only when claimable.
+- Fixed: the Time Trials screen was blank (it clashed with Krillion Trivia).
+- Fixed: the Easy mode switch in Adventure did nothing.
+- Fixed: the Pause card could hide under the score bar on phones.
+- Tested in a headless browser only, not on a real phone.
