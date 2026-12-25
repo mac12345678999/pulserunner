@@ -861,3 +861,18 @@ Also
 - Fixed: the Easy mode switch in Adventure did nothing.
 - Fixed: the Pause card could hide under the score bar on phones.
 - Tested in a headless browser only, not on a real phone.
+
+=== CHRISTMAS MEGA UPDATE ===
+- Sleigh Run (new): hold to fly (Space or left side), drop presents down glowing
+  chimneys (X or right side). 6 nights with stars, plus Endless. Towers, clouds,
+  drones, gusts, present bags, hearts and a star magnet.
+- Pulse Racers (new): top-down drift racing. Arrows / A D steer, hold Space while
+  turning to drift and let go to boost, down brakes, P pauses. 5 tracks, 5 cars,
+  a 5-race Neon Cup, best times.
+- Pulse Brawl (new): knock rivals off the stage. Move A D / arrows, W or Space jumps
+  (twice), J hits, hold K to smash, L dashes. 10-fight ladder and free play.
+- Christmas presents on Home: one from Dec 24 and one from Dec 25, open until Dec 31
+  (by the device's date). Snow on Home in December (off in low graphics or reduced motion).
+- On phones the three new games use a taller, closer view with touch buttons.
+- 7 new trophies and 3 new daily goals.
+- Tested in a headless browser with scripted players, not on a real phone or by a person.
