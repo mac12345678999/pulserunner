@@ -876,3 +876,11 @@ Also
 - On phones the three new games use a taller, closer view with touch buttons.
 - 7 new trophies and 3 new daily goals.
 - Tested in a headless browser with scripted players, not on a real phone or by a person.
+
+=== NEW GAMES MEGA UPDATE ===
+- 11 new games: Core Merge, Neon Slicer, Grapple Swing, Bubble Burst, Block Fit,
+  Sky Climber, Deep Drill, Blast Grid, Light Cycles, Air Hockey, Neon Hoops.
+- Game Hall: four medals per game (they pay shards once), best scores, and one
+  daily challenge with a streak bonus. The day follows the device's date.
+- 7 new trophies and 2 new daily goals.
+- Tested in a headless browser with scripted players, not on a real phone or by a person.
