@@ -884,3 +884,15 @@ Also
   daily challenge with a streak bonus. The day follows the device's date.
 - 7 new trophies and 2 new daily goals.
 - Tested in a headless browser with scripted players, not on a real phone or by a person.
+
+=== NEW YEAR UPDATE ===
+- Fireworks Show (12th arcade game): burst rockets at the top of their climb and
+  chain their neighbours. Black rockets are duds.
+- Two players on one device: Air Hockey and Light Cycles live (P1 WASD, P2 arrows,
+  touch too), plus a score duel with the same layout in every arcade game.
+  Two player runs pay no shards and do not change best scores.
+- New Year card on Home (26 Dec to 14 Jan, by the device's date): countdown, then a
+  500 shard gift from 1 January.
+- Pulse Rewind: your save's totals as a picture you can download.
+- 3 new trophies and 1 new daily goal.
+- Tested in a headless browser with scripted players, not on a real phone or by people.
