@@ -56,29 +56,42 @@ function verifyLane(seed, n, ev) {
 }
 const laneWinner = (b) => { let w = null; for (const k in b) { const r = b[k]; if (!w || r.m > w.m || (r.m === w.m && r.ts < w.ts)) w = { l: k, name: r.n, m: r.m, ts: r.ts }; } return w; };
 
-// ---- the admin account: name "mac", password "canada". Wrong guesses get a warning, then a 5 minute ban (per IP). ----
-const ADMIN_NAME = "mac", ADMIN_PW = "canada", BAN_MS = 5 * 60000;
+// ---- the admin account is named "mac". Its password is NOT in this file: it is the ADMIN_PASSWORD secret set in Cloudflare.
+// Admin sign-in stays off until that secret exists. Wrong guesses get a warning, then a 5 minute ban (per IP). ----
+const ADMIN_NAME = "mac", ADMIN_MIN = 10, BAN_MS = 5 * 60000;
+const adminPw = (env) => { const p = String((env && env.ADMIN_PASSWORD) || "").trim(); return p.length >= ADMIN_MIN ? p : null; };
+const ADMIN_OFF = "Admin sign-in is off. The site owner needs to set ADMIN_PASSWORD (" + ADMIN_MIN + " or more characters) in Cloudflare, then redeploy.";
+// an admin session is tied to the password it was made with, so changing the secret signs every old session out
+async function adminTag(env, token) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(adminPw(env)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return hex(new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(token))));
+}
 const ipOf = (req) => req.headers.get("cf-connecting-ip") || "x";
 async function banLeft(KV, req) {
   const st = await KV.get("mb:" + ipOf(req), "json");
   return st && st.until > Date.now() ? st.until - Date.now() : 0;
 }
 const banMsg = (ms) => "You are banned from signing in for " + Math.ceil(ms / 60000) + " more minute(s) because of too many wrong admin password attempts.";
-async function adminAttempt(KV, req, pw) {
+async function adminAttempt(KV, env, req, pw) {
+  const secret = adminPw(env);
+  if (!secret) return { err: ADMIN_OFF, status: 503 };
   const key = "mb:" + ipOf(req), now = Date.now();
   let st = (await KV.get(key, "json")) || { n: 0, until: 0 };
   if (st.until > now) return { err: banMsg(st.until - now), status: 403 };
   if (st.until && st.until <= now) st = { n: 0, until: 0 };
-  if (pw === ADMIN_PW) { await KV.delete(key); return { ok: true }; }
+  if (same(pw, secret)) { await KV.delete(key); return { ok: true }; }
   st.n++;
   if (st.n >= 2) { st.until = now + BAN_MS; await KV.put(key, JSON.stringify(st), { expirationTtl: 900 }); return { err: "Wrong password again. You are banned from signing in for 5 minutes.", status: 403 }; }
   await KV.put(key, JSON.stringify(st), { expirationTtl: 1800 });
   return { err: "Wrong password. Warning: one more wrong attempt and you will be banned for 5 minutes.", status: 401 };
 }
-async function adminSignIn(KV) {
-  const raw = await KV.get("u:" + ADMIN_NAME), u = raw ? JSON.parse(raw) : null, salt = hex(crypto.getRandomValues(new Uint8Array(16)));
-  if (!u || !same(await pbkdf2(ADMIN_PW, u.salt), u.h)) await KV.put("u:" + ADMIN_NAME, JSON.stringify({ name: ADMIN_NAME, salt, h: await pbkdf2(ADMIN_PW, salt), t: (u && u.t) || Date.now() }));
-  return J({ name: ADMIN_NAME, token: await newToken(KV, ADMIN_NAME) });
+async function adminSignIn(KV, env) {
+  const raw = await KV.get("u:" + ADMIN_NAME), u = raw ? JSON.parse(raw) : null;
+  // the account record only reserves the name; it holds no password hash
+  if (!u || u.h) await KV.put("u:" + ADMIN_NAME, JSON.stringify({ name: ADMIN_NAME, t: (u && u.t) || Date.now() }));
+  const t = hex(crypto.getRandomValues(new Uint8Array(32)));
+  await KV.put("t:" + t, ADMIN_NAME + "#" + await adminTag(env, t), { expirationTtl: 60 * 60 * 24 * 60 });
+  return J({ name: ADMIN_NAME, token: t });
 }
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const hex = (u8) => [...u8].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -105,9 +118,13 @@ async function newToken(KV, lname) {
   await KV.put("t:" + t, lname, { expirationTtl: 60 * 60 * 24 * 60 });
   return t;
 }
-async function who(KV, req) {
+async function who(KV, env, req) {
   const m = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.get("authorization") || "");
-  return m ? await KV.get("t:" + m[1]) : null;
+  const v = m ? await KV.get("t:" + m[1]) : null;
+  if (!v) return null;
+  if (v === ADMIN_NAME) return null; // made with the old built-in password
+  if (v.startsWith(ADMIN_NAME + "#")) return adminPw(env) && same(v, ADMIN_NAME + "#" + await adminTag(env, m[1])) ? ADMIN_NAME : null;
+  return v;
 }
 
 const banOf = async (KV, ln) => { const b = await KV.get("bn:" + ln, "json"); if (!b) return null; if (b.until && b.until < Date.now()) { await KV.delete("bn:" + ln); return null; } return b; };
@@ -179,7 +196,7 @@ export default {
       if (await limited(KV, req)) return J({ error: "Too many tries. Wait a few minutes." }, 429);
       const name = String(body.name || ""), pw = String(body.pw || "");
       { const bl = await banLeft(KV, req); if (bl) return J({ error: banMsg(bl) }, 403); }
-      if (name.toLowerCase() === ADMIN_NAME) { const r = await adminAttempt(KV, req, pw); return r.ok ? adminSignIn(KV) : J({ error: r.err }, r.status); }
+      if (name.toLowerCase() === ADMIN_NAME) { const r = await adminAttempt(KV, env, req, pw); return r.ok ? adminSignIn(KV, env) : J({ error: r.err }, r.status); }
       if (!NAME_RE.test(name)) return J({ error: "Username must be 3 to 16 letters, numbers or _" }, 400);
       if (pw.length < 4 || pw.length > 100) return J({ error: "Password must be 4 or more characters" }, 400);
       const ln = name.toLowerCase();
@@ -193,13 +210,20 @@ export default {
       if (await limited(KV, req)) return J({ error: "Too many tries. Wait a few minutes." }, 429);
       const ln = String(body.name || "").toLowerCase(), pw = String(body.pw || "");
       { const bl = await banLeft(KV, req); if (bl) return J({ error: banMsg(bl) }, 403); }
-      if (ln === ADMIN_NAME) { const r = await adminAttempt(KV, req, pw); return r.ok ? adminSignIn(KV) : J({ error: r.err }, r.status); }
+      if (ln === ADMIN_NAME) { const r = await adminAttempt(KV, env, req, pw); return r.ok ? adminSignIn(KV, env) : J({ error: r.err }, r.status); }
       const raw = NAME_RE.test(ln) ? await KV.get("u:" + ln) : null;
       if (!raw) return J({ error: "Wrong username or password" }, 401);
       const u = JSON.parse(raw);
       if (!same(await pbkdf2(pw, u.salt), u.h)) return J({ error: "Wrong username or password" }, 401);
       { const bn = await banOf(KV, ln); if (bn) return J({ error: banText(bn) }, 403); }
       return J({ name: u.name, token: await newToken(KV, ln) });
+    }
+
+    // checks the admin password for the "skip the start page" and "admin login" buttons, without signing in
+    if (route === "admincheck" && req.method === "POST") {
+      if (await limited(KV, req)) return J({ error: "Too many tries. Wait a few minutes." }, 429);
+      const r = await adminAttempt(KV, env, req, String(body.pw || ""));
+      return r.ok ? J({ ok: true }) : J({ error: r.err }, r.status);
     }
 
     if (route === "board" && req.method === "GET") {
@@ -291,7 +315,7 @@ export default {
       return J({ list: list.slice(0, 40) });
     }
 
-    const me = await who(KV, req);
+    const me = await who(KV, env, req);
     if (!me) return J({ error: "Sign in first" }, 401);
 
     { const bn = await banOf(KV, me); if (bn) return J({ error: banText(bn) }, 403); }

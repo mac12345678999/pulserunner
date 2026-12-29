@@ -1501,6 +1501,7 @@ const defSave=()=>({shards:0,owned:{},sel:{shape:"square",c1:"#35e0ff",c2:"#ff4f
   stats:{jumps:0,deaths:0,wins:0,coins:0,customWins:0,built:0,maxPct:0,clicks:0},hit:{show:false,size:0},view3d:true,groups:[],blocked:[],gifts:{},env:{},envDay:{d:"",n:0},react:true,ed:{auto:true,draft:null},mon:{},pw:null,admin:false,acct:null,sfxPack:"classic",sfxMap:{},minClicks:{},bgc:{top:"#1a1040",bot:"#5a1a8a",acc:"#35e0ff",deco:"stars",img:""},day:{k:"",jumps:0,deaths:0,coins:0,wins:0,claimed:{}},life:{},eggs:{},custom:[]});
 let S=defSave();
 try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S=Object.assign(defSave(),o);S.stats=Object.assign(defSave().stats,o.stats||{});S.sel=Object.assign(defSave().sel,o.sel||{});}else if(r===null)S.simple={on:true,base:{d:0,w:0,f:0},steps:{},told:{}}}catch(e){}
+if(S.admin&&S.adminV!==2)S.admin=false;
 const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 if(S.day.k!==dayKey()) S.day={k:dayKey(),jumps:0,deaths:0,coins:0,wins:0,claimed:{}};
 for(const k of ["laneRuns","laneM","quest","ms"])if(!(k in S.day))S.day[k]=0;
@@ -6095,7 +6096,7 @@ function simpleSync(){
   tdOn("stall",()=>{if(!m.preview){S.shards+=100;toast("Everything unlocked. +100 ◆")}m.on=false;save();simpleSync();window.scrollTo(0,0)});
   tdOn("stleave",()=>{m.on=false;save();simpleSync()});
   tdOn("stsign",()=>go("account"));
-  const skip=async()=>{const pw=$("#stpw").value;if(!pw)return;if(await adminCheck("mac",pw)){S.guestName="mac";grantAdmin();simpleSync()}else $("#stmsg").textContent="That is not the admin password."};
+  const skip=async()=>{const pw=$("#stpw").value;if(!pw)return;$("#stmsg").textContent="Checking…";const no=await adminCheck(pw);if(!no){S.guestName="mac";grantAdmin();simpleSync()}else if($("#stmsg"))$("#stmsg").textContent=no};
   tdOn("stskip",skip);const inp=$("#stpw");if(inp)inp.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")skip()}}
 /* runs on every save, to cheer when a step gets done while you are away from Home */
 function simpleNote(){const m=S.simple;if(!m||!m.on||!simpleOn())return;const st=simpleSteps();m.told=m.told||{};
@@ -10091,14 +10092,13 @@ async function register(){
     updateWho();toast("Welcome, "+raw);renderAccount()}
   catch(e){msg.textContent="Something went wrong. Try again."}
 }
-const ADMIN_H="0809730db40a656cfefa6e04bee7c55ba6fe040540954a1bc34f029bcd12f2f4";
-async function adminCheck(name,pw){
-  const n=String(name||"").trim().toLowerCase();if(n!=="mac"||!pw)return false;
-  const hasSub=!!(window.crypto&&crypto.subtle);
-  if(!hasSub)return pw==="canada";
-  try{return (await hashPw(n+"|"+pw,"pr-admin"))===ADMIN_H}catch(e){return false}
+/* the admin password is a private setting on the server: this page holds no copy or fingerprint of it */
+async function adminCheck(pw){
+  if(!pw)return"Type the admin password.";
+  if(!API)return"Admin login only works on the online site.";
+  try{await api("admincheck","POST",{pw});return""}catch(e){return e.status?e.message:"Could not reach the server."}
 }
-function grantAdmin(){if(S.admin)return;S.admin=true;if(S.simple&&!S.simple.preview)S.simple.on=false;save();updateWho();try{simpleSync()}catch(e){}toast("Admin unlocked")}
+function grantAdmin(){if(S.admin)return;S.admin=true;S.adminV=2;if(S.simple&&!S.simple.preview)S.simple.on=false;save();updateWho();try{simpleSync()}catch(e){}toast("Admin unlocked")}
 function adminCard(){
   return S.admin?'<div class="card"><b>Admin is on</b><span class="muted">The Admin button is on the home screen. You skip the new player start page.</span><div class="row" style="flex-wrap:wrap"><button id="admoff">Turn admin off</button><button id="admstarter">See the new player page</button></div></div>'
    :'<div class="card"><b>Admin login</b><input type="text" id="admn" maxlength="16" placeholder="Name" autocomplete="off"><input type="password" id="admp" placeholder="Password" autocomplete="off"><div class="row"><button id="admgo">Log in as admin</button></div><span class="muted" id="admmsg"></span></div>';
@@ -10106,7 +10106,7 @@ function adminCard(){
 function adminWire(){
   tdOn("admstarter",()=>simplePreview());
   if($("#admoff"))$("#admoff").onclick=()=>{S.admin=false;save();updateWho();renderAccount()};
-  if($("#admgo"))$("#admgo").onclick=async()=>{if(await adminCheck($("#admn").value,$("#admp").value)){S.guestName=String($("#admn").value).trim().slice(0,16);grantAdmin();renderAccount()}else $("#admmsg").textContent="That is not an admin login."};
+  if($("#admgo"))$("#admgo").onclick=async()=>{const m=$("#admmsg");if(String($("#admn").value).trim().toLowerCase()!=="mac"){m.textContent="That is not an admin login.";return}m.textContent="Checking…";const no=await adminCheck($("#admp").value);if(!no){S.guestName="mac";grantAdmin();renderAccount()}else m.textContent=no};
 }
 async function hashPw(pw,salt){
   const data=salt+"|"+pw;
@@ -10115,7 +10115,7 @@ async function hashPw(pw,salt){
 }
 function showLock(){
   const el=$("#lock");el.hidden=false;$("#lockpw").value="";$("#lockmsg").textContent="";setTimeout(()=>$("#lockpw").focus(),50);
-  const go=async()=>{const pw=$("#lockpw").value;if(!pw)return;const h=await hashPw(pw,S.pw.salt);if(h===S.pw.h){el.hidden=true;if(await adminCheck(S.guestName,pw))grantAdmin()}else{$("#lockmsg").textContent="Wrong password.";$("#lockpw").select()}};
+  const go=async()=>{const pw=$("#lockpw").value;if(!pw)return;const h=await hashPw(pw,S.pw.salt);if(h===S.pw.h){el.hidden=true}else{$("#lockmsg").textContent="Wrong password.";$("#lockpw").select()}};
   $("#lockgo").onclick=go;$("#lockpw").onkeydown=e=>{if(e.key==="Enter")go()};
   $("#lockwipe").onclick=()=>{if($("#lockwipe").dataset.sure!=="1"){$("#lockwipe").dataset.sure="1";$("#lockwipe").textContent="Tap again to erase everything";return}try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
 }
@@ -10126,7 +10126,7 @@ function pwCard(){
 function pwWire(){
   const m=$("#pwmsg");
   if($("#pwset"))$("#pwset").onclick=async()=>{const a=$("#pwnew").value,b2=$("#pwnew2").value;if(a.length<4){m.textContent="Use at least 4 characters.";return}if(a!==b2){m.textContent="The two passwords do not match.";return}
-    const salt=Math.random().toString(36).slice(2,12);S.pw={salt,h:await hashPw(a,salt)};if(await adminCheck(S.guestName,a))grantAdmin();save();toast("Password lock on");renderAccount()};
+    const salt=Math.random().toString(36).slice(2,12);S.pw={salt,h:await hashPw(a,salt)};save();toast("Password lock on");renderAccount()};
   if($("#pwlock"))$("#pwlock").onclick=showLock;
   if($("#pwchg"))$("#pwchg").onclick=async()=>{const cur=$("#pwcur").value,nw=$("#pwnew").value;if(await hashPw(cur,S.pw.salt)!==S.pw.h){m.textContent="Current password is wrong.";return}
     if(!nw){S.pw=null;save();toast("Password removed");renderAccount();return}
@@ -14906,7 +14906,7 @@ function accountLocal(){
       const name=$("#auser").value.trim(),pw=$("#apass").value,m=$("#amsg");
       if(profane(name)){m.textContent="Pick a different username.";return}
       m.textContent="Working…";
-      try{const j=await api(kind,"POST",{name,pw});S.acct={name:j.name,token:j.token};S.guestName=j.name;if(await adminCheck(j.name,pw))grantAdmin();save();updateWho();await pullAcct();renderAccount()}
+      try{const j=await api(kind,"POST",{name,pw});S.acct={name:j.name,token:j.token};S.guestName=j.name;if(String(j.name).toLowerCase()==="mac")grantAdmin();save();updateWho();await pullAcct();renderAccount()}
       catch(e){m.textContent=e.message||"Could not do that."}
     };
     $("#alogin").onclick=go("login");$("#areg").onclick=go("register");

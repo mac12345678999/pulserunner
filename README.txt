@@ -30,8 +30,17 @@ claimed automatically the next time they open Lane Rush (within 3 weeks). Needs 
 Redeem codes: the account named "mac" can create codes (shards and/or items, max uses, optional expiry) from the Codes screen.
 Everyone else can redeem each code once. Codes are checked on the server. Register the "mac" account on your live site first.
 
-Admin account: the server treats the name "mac" with the password "canada" as the admin. A wrong password gets a warning,
-a second wrong attempt bans that IP address from signing in or registering for 5 minutes. Nobody else can take the name "mac".
+Admin account (name "mac"): the password is a private Cloudflare setting, not part of the game files.
+To turn admin sign-in on:
+  1. In the Cloudflare dashboard open Workers & Pages and select your Pages project.
+  2. Settings > Variables and Secrets > Add.
+  3. Variable name: ADMIN_PASSWORD (exactly that). Value: your new password, 10 or more characters.
+  4. Choose Encrypt, then Save.
+  5. Deploy the site again so the new setting is used.
+Use a long password you have not used anywhere else, and never put it in the game files or GitHub.
+Until it is set, nobody can sign in as admin. A wrong password gets a warning, a second wrong attempt blocks that
+IP address from signing in for 5 minutes. Changing the secret signs out old admin logins. Nobody else can take the name "mac".
+Admin login needs the online site; it does not work when the game is opened as a file.
 
 FRIENDS AND FOLLOWING
 - Menu > Friends (needs the online version and an account).
