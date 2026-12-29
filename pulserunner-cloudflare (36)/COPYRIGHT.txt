@@ -1,0 +1,14 @@
+Copyright (c) 2026 Pulse Runner. All rights reserved.
+
+Pulse Runner is an original game. The game code, levels, characters, art and in-game sounds are original to Pulse Runner unless noted below.
+You may not copy, resell or re-upload this game as your own.
+
+Pulse Runner is an independent game and is not made by, affiliated with, or endorsed by the makers of Geometry Dash or any other game.
+Any trademarks belong to their respective owners.
+
+Third-party: the fonts Inter, Space Grotesk, Chakra Petch and Barlow are loaded from Google Fonts under the SIL Open Font License 1.1.
+
+Songs, images and levels that players add or share remain the responsibility of the person adding them.
+
+To use your own name or company on the notice, replace "Pulse Runner" in this file and in the footer text of index.html (search for "All rights reserved").
+This notice is not legal advice. For a formal license or registration, talk to a lawyer.
