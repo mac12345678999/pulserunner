@@ -908,3 +908,16 @@ Also
 - Bosses only start when you use their stone. Demon Mode makes them tougher.
 - 7 new trophies and 2 new daily goals. Progress is stored in your normal save.
 - Tested in a headless browser with scripted players, not on a real phone or by a person.
+
+=== STORY, BOSS LOOKS AND A SIMPLER START ===
+- Pulse World has a story: each boss speaks before and after its fight, "Story" in the
+  menu replays it, and each of the five characters has a second quest.
+- Each boss drops something only it gives: 2 faces from the first two, a trail from the
+  third, 2 shapes from the next two, and a face plus a trail from the last one.
+  Bosses you already beat hand them over automatically.
+- New players start on a short page with three steps (play a level, customize, visit
+  the world), then everything opens. Existing saves never see it.
+- Admins skip it: use the folded "Admin" line on that page. Admins can preview it from
+  Profile with "See the new player page".
+- 1 new trophy (72 in all).
+- Tested in a headless browser with scripted players, not on a real phone or by a person.
