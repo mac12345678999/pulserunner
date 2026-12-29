@@ -896,3 +896,15 @@ Also
 - Pulse Rewind: your save's totals as a picture you can download.
 - 3 new trophies and 1 new daily goal.
 - Tested in a headless browser with scripted players, not on a real phone or by people.
+
+=== PULSE WORLD UPDATE ===
+- Pulse World: an open world you walk around in, with your cube and your best pet.
+  Pulse Plaza plus five districts (Neon City, Frost Peaks, Ember Forge, Crystal Caves,
+  Sky Gardens) joined by gates that open as you beat bosses.
+- 6 boss fights, 5 quests, 45 hidden stars, 17 chests, a daily treasure, glitches to
+  zap, an upgrade stall, a map with fast travel, and 25 doors into your other modes.
+- Controls: WASD or arrows, Space to dash, E to use, M for the map, Esc for the menu.
+  Zapping is automatic, or hold the mouse to aim. On a phone, drag to walk.
+- Bosses only start when you use their stone. Demon Mode makes them tougher.
+- 7 new trophies and 2 new daily goals. Progress is stored in your normal save.
+- Tested in a headless browser with scripted players, not on a real phone or by a person.
