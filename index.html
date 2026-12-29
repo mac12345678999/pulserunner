@@ -2707,7 +2707,7 @@ function newRun(){return {flip:false,flipA:0,clicks:0,assist:(!G.demon&&(S.hit.s
 function resetRun(){
   G.r=newRun();G.rec=[];G.rl=[0,0];G.ghost=null;if(G.opts&&G.opts.watch&&G.watch){G.watch.i=0;G.watch.k=0}
   if(G.opts&&G.opts.trial&&!G.opts.test){const g=ghostPick(G.lvl.id,G.opts.trial);if(g){G.ghost={r:newRun(),ev:g.e,k:0,i:0,c:g.c,label:g.label}}}
-  $("#tinfo").textContent=G.ghost?G.ghost.label+" 0/"+G.ghost.c:"";
+  $("#tinfo").textContent=G.ghost?G.ghost.label+" 0/"+G.ghost.c:G.opts&&G.opts.link?"Beat "+G.opts.link.by+": "+chlGoal(G.opts.link):"";
   $("#att").textContent="Attempt "+G.att;$("#clk").textContent="0 clicks";
   if(G.lvl&&G.lvl.adapt){G.lvl.sched=bossSched(G.lvl);G.lvl.bossTag=" · TIER "+monSt(G.lvl.adapt.key).t;if(G.att===1&&!G.opts.test){const lv0=G.lvl;setTimeout(()=>{if(G.lvl===lv0&&lv0&&lv0.adapt)toast(monIntro(lv0))},500)}}
 }
@@ -2717,6 +2717,7 @@ function die(){
   const pct=Math.min(99,Math.floor(r.px/G.lvl.end*100));r.pct=pct;if(G.lvl.adapt&&!(G.opts.test||G.opts.watch))monDie(G.lvl,r);
   if(!(G.opts.test||G.opts.watch)){bump("deaths");S.stats.maxPct=Math.max(S.stats.maxPct,pct);const id=G.lvl.id;if(id&&pct>(S.best[id]||0)&&!r.assist)S.best[id]=pct}
   if(pct===69&&!(G.opts.test||G.opts.watch))eggFound("nice","Nice.",69);
+  {const c=G.opts.link;if(c&&c.p&&!c.passed&&pct>c.p&&!r.assist&&!G.lvl.easedFrom&&!G.demon){c.passed=true;toast("You passed "+c.by+"'s "+c.p+"%!")}}
   if(!(G.opts.test||G.opts.watch)){if(pct===50)eggFound("half","Halfway there.",EGG_REW.half);if(G.dj&&G.dj.p===pct&&pct>0)G.dj.n++;else G.dj={p:pct,n:1};if(G.dj.n>=3)eggFound("deja","Deja vu.",EGG_REW.deja)}
   if(!(G.opts.test||G.opts.watch)){if(pct<=1)eggFound("regret","Instant regret.",10);if(pct===99)eggFound("close","So close.",50)}
   if(G.opts.spec){SPEC.fails=(SPEC.fails||0)+1;setTimeout(specStuck,500)}
@@ -2750,19 +2751,21 @@ function win(){
   if(G.dmx){gain*=3;S.dw=S.dw||{};if(!S.dw[l.id]){S.dw[l.id]=1;gain+=300;toast("First Demon clear: "+l.name)}}
   S.shards+=gain;save();
   const next=l.builtin?LEVELS[LEVELS.indexOf(l)+1]:null;
-  showOv(`<h2>Level complete</h2><p>Coins ${r.got.size} of ${list.length} · Attempts ${G.att} · Clicks ${r.clicks}${l.easedFrom?" · Easy mode, no click records":clean?rec:G.practice?" · Practice run, no records":" · Assist hitboxes on, no records"}</p><p class="pill" style="align-self:center">+${gain} ◆</p><div class="row" style="justify-content:center">${next?'<button class="pri" id="ovnext">Next level</button>':''}<button id="ovagain">Replay</button><button id="ovshare">Share image</button><button id="ovmenu">Menu</button></div>`);
+  showOv(`<h2>Level complete</h2><p>Coins ${r.got.size} of ${list.length} · Attempts ${G.att} · Clicks ${r.clicks}${l.easedFrom?" · Easy mode, no click records":clean?rec:G.practice?" · Practice run, no records":" · Assist hitboxes on, no records"}</p>${G.opts.link?'<p id="ovchl" style="font-weight:700;color:var(--gold)">'+esc(chlVerdict(G.opts.link,r,clean&&!l.easedFrom&&!G.demon))+'</p>':''}<p class="pill" style="align-self:center">+${gain} ◆</p><div class="row" style="justify-content:center">${next?'<button class="pri" id="ovnext">Next level</button>':''}<button id="ovagain">Replay</button><button id="ovshare">Share image</button>${chlCan()?'<button id="ovlink">Challenge a friend</button>':''}<button id="ovmenu">Menu</button></div>`);
   if(next)$("#ovnext").onclick=()=>startLevel(next,{});
   $("#ovagain").onclick=()=>{startLevel(l,G.opts)};
   $("#ovshare").onclick=()=>shareImage("Level complete",l.name,["Clicks "+r.clicks,"Attempts "+G.att,"Coins "+r.got.size+" of "+list.length]);
-  $("#ovmenu").onclick=()=>go(G.opts.comm||G.opts.tourn?"community":G.opts.adv?"adventure":G.opts.fromTrial?"trial":G.opts.bot&&!G.opts.fromPlay?"bots":"levels");
+  if($("#ovlink"))$("#ovlink").onclick=()=>chlShare(l,r.assist||l.easedFrom?{}:G.demon?{done:1}:{cl:r.clicks});
+  $("#ovmenu").onclick=()=>go(G.opts.link?"home":G.opts.comm||G.opts.tourn?"community":G.opts.adv?"adventure":G.opts.fromTrial?"trial":G.opts.bot&&!G.opts.fromPlay?"bots":"levels");
   checkChallenges(true);
 }
 function showOv(html){const o=$("#ov");o.style.height="";o.style.bottom="";o.innerHTML='<div class="box">'+html+'</div>';o.hidden=false}
 function pauseGame(){if(G.pf)return pfPause();if(!G.active||G.r.won||G.paused)return;G.paused=true;if(++G.pcn>=10&&!(G.opts&&(G.opts.test||G.opts.watch)))eggFound("cold","Cold feet.",EGG_REW.cold);save();
-  showOv(`<h2>Paused</h2><div class="row" style="justify-content:center"><button class="pri" id="rs">Resume</button><button id="rt">Restart</button><button id="ex">Exit</button></div>`);
+  showOv(`<h2>Paused</h2><div class="row" style="justify-content:center"><button class="pri" id="rs">Resume</button><button id="rt">Restart</button>${chlCan()?'<button id="pzlink">Challenge a friend</button>':''}<button id="ex">Exit</button></div>`);
+  if($("#pzlink"))$("#pzlink").onclick=()=>chlShare(G.lvl,chlMyScore());
   $("#rs").onclick=resume;$("#rt").onclick=()=>{G.att=1;G.paused=false;$("#ov").hidden=true;resetRun()};$("#ex").onclick=exitGame}
 function resume(){G.paused=false;$("#ov").hidden=true;if(!(G.opts&&G.opts.watch))G.held=false;if(G.pf){G.pf.k={l:0,r:0,j:0};G.acc=0}G.cv.focus()}
-function exitGame(){if(G.opts&&G.opts.gnt)GNT.on=false;const pq=!!G.pf&&G.opts.pq!==undefined;if(G.pf)PSR.on=false;G.active=false;G.paused=false;if(G.opts.sr)SR.on=false;go(pq?"quest":G.opts.test?"editor":G.opts.sr?"speedrun":G.opts.story?"story":G.opts.gnt?"gauntlet":G.opts.adv?"adventure":G.opts.fromTrial?"trial":G.opts.spec?"spectate":G.opts.bot&&!G.opts.fromPlay?"bots":"levels")}
+function exitGame(){if(G.opts&&G.opts.gnt)GNT.on=false;const pq=!!G.pf&&G.opts.pq!==undefined;if(G.pf)PSR.on=false;G.active=false;G.paused=false;if(G.opts.sr)SR.on=false;go(pq?"quest":G.opts.link?"home":G.opts.test?"editor":G.opts.sr?"speedrun":G.opts.story?"story":G.opts.gnt?"gauntlet":G.opts.adv?"adventure":G.opts.fromTrial?"trial":G.opts.spec?"spectate":G.opts.bot&&!G.opts.fromPlay?"bots":"levels")}
 
 const r0easy=()=>!!(S.easy&&G.lvl&&G.lvl.easedFrom);
 function step(dt){
@@ -4996,6 +4999,7 @@ function lvParse(str){
   try{prepare(lvlFromCustom(u))}catch(e){bad("That level could not be loaded.")}
   return u}
 function lvShareWire(){
+  $$("[data-chl]").forEach(b=>b.onclick=()=>{const u=S.custom[+b.dataset.chl];chlShare(lvlFromCustom(u),(S.best[u.id]||0)>=100?{done:1}:S.best[u.id]?{p:S.best[u.id]}:{})});
   $$("[data-cs]").forEach(b=>b.onclick=async()=>{const u=S.custom[+b.dataset.cs],c=lvCode(u);try{await navigator.clipboard.writeText(c);toast("Level code copied. Send it to a friend.")}catch(e){window.prompt("Copy this level code:",c)}});
   $$("[data-cpub]").forEach(b=>b.onclick=async()=>{const u=S.custom[+b.dataset.cpub];
     if(!API||!S.acct){toast("Publishing needs an account on the online version.");return}
@@ -5031,7 +5035,7 @@ function renderBotDays(){
 function renderLevels(){
   $("#lvlgrid").innerHTML=LEVELS.map((l,i)=>{const n=levelCoins(l).length,g=(S.coins[l.id]||[]).length;
     return `<div class="card"><b>${esc(l.name)}</b>${starHtml(STARS[l.id]||3)}<span class="muted">${l.diff} · Best ${S.best[l.id]||0}% · Coins ${g}/${n}</span><div class="row"><button class="pri" data-play="${i}">Play</button>${(S.best[l.id]||0)>=100?`<button data-rmx="${i}">Remix</button>`:""}</div></div>`}).join("");
-  $("#mylvl").innerHTML=S.custom.length?S.custom.map((u,i)=>`<div class="card"><b>${esc(u.name)}</b>${starHtml(estStars(u.objs))}<span class="muted">${u.objs.length} objects · Best ${S.best[u.id]||0}%</span><div class="row"><button class="pri" data-cp="${i}">Play</button><button data-ce="${i}">Edit</button>${(S.songs||[]).length?`<select data-ctk="${i}" aria-label="Song for this level"><option value="">Default music</option>${S.songs.map(x=>`<option value="${x.id}" ${u.trk===x.id?"selected":""}>${esc(x.n)}</option>`).join("")}</select>`:""}<button data-cs="${i}">Share</button><button data-cpub="${i}">Publish</button><button data-cd="${i}">Delete</button></div></div>`).join(""):`<p class="muted">Nothing here yet. Build one in the Level Maker.</p>`;
+  $("#mylvl").innerHTML=S.custom.length?S.custom.map((u,i)=>`<div class="card"><b>${esc(u.name)}</b>${starHtml(estStars(u.objs))}<span class="muted">${u.objs.length} objects · Best ${S.best[u.id]||0}%</span><div class="row"><button class="pri" data-cp="${i}">Play</button><button data-ce="${i}">Edit</button>${(S.songs||[]).length?`<select data-ctk="${i}" aria-label="Song for this level"><option value="">Default music</option>${S.songs.map(x=>`<option value="${x.id}" ${u.trk===x.id?"selected":""}>${esc(x.n)}</option>`).join("")}</select>`:""}<button data-cs="${i}">Share</button><button data-chl="${i}">Challenge link</button><button data-cpub="${i}">Publish</button><button data-cd="${i}">Delete</button></div></div>`).join(""):`<p class="muted">Nothing here yet. Build one in the Level Maker.</p>`;
   renderBotDays();lvShareWire();
   {const lg=$("#lvlgrid");let eb=$("#easybar");if(!eb){eb=document.createElement("div");eb.id="easybar";lg.parentNode.insertBefore(eb,lg)}eb.innerHTML=easyBar()+demonBar();easyWire();const dx=$("#dmx");if(dx)dx.onclick=()=>{demonToggle();renderLevels()}}
   $$("[data-play]").forEach(b=>b.onclick=()=>startLevel(LEVELS[+b.dataset.play],{}));
@@ -14869,6 +14873,79 @@ function renderGamble(keep){
 $("#aibtn").onclick=()=>{go("editor");setTimeout(()=>$("#aipanel").scrollIntoView({behavior:"smooth"}),50)};
 cloudInit();
 
+/* ---------- "beat my score" links: the level and the score travel inside the link, nothing is stored on a server ---------- */
+const CHL_MAX=60000;
+const chlB64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const chlUnb64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+async function chlPipe(u,way,cap){
+  const rd=new Blob([u]).stream().pipeThrough(way).getReader(),out=[];let n=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;n+=value.length;if(n>cap){rd.cancel();throw new Error("too big")}out.push(value)}
+  const a=new Uint8Array(n);let i=0;for(const c of out){a.set(c,i);i+=c.length}return a}
+async function chlEncode(o){
+  const u=new TextEncoder().encode(JSON.stringify(o));
+  try{if(window.CompressionStream)return"z"+chlB64(await chlPipe(u,new CompressionStream("deflate-raw"),CHL_MAX*4))}catch(e){}
+  return"j"+chlB64(u)}
+async function chlDecode(str){
+  const m=/^([zj])([A-Za-z0-9_-]+)$/.exec(str);if(!m||str.length>CHL_MAX)return null;
+  try{let u=chlUnb64(m[2]);if(m[1]==="z")u=await chlPipe(u,new DecompressionStream("deflate-raw"),200000);return chlClean(JSON.parse(new TextDecoder().decode(u)))}catch(e){return null}}
+/* everything in a link is typed by a stranger until checked here */
+function chlClean(d){
+  if(!d||d.v!==1)return null;
+  let level=null;
+  if(typeof d.l==="string")level=LEVELS.find(x=>x.id===d.l)||null;
+  else if(Array.isArray(d.c)){try{
+    const u=lvParse("PRL1-"+btoa(unescape(encodeURIComponent(JSON.stringify({n:d.c[0],o:d.c[1]})))));
+    let k=0;for(const ch of JSON.stringify(u.objs))k=(Math.imul(k,31)+ch.charCodeAt(0))>>>0;u.id="k"+k.toString(36); /* same level, same id, so your best is kept */
+    level=lvlFromCustom(u)}catch(e){return null}}
+  if(!level)return null;
+  let by=cleanT(d.by,16);if(!by||profane(by))by="A friend";
+  const s=d.s||{},int=(v,max)=>Number.isInteger(v)&&v>0&&v<=max?v:0;
+  return{by,level,cl:int(s.cl,5000),p:int(s.p,99),done:s.done===1?1:0}}
+const chlGoal=c=>c.cl?"finish it in "+c.cl+" click"+(c.cl===1?"":"s")+" or fewer":c.done?"finish it":c.p?"get past "+c.p+"%":"give it a go";
+const chlBuiltin=l=>!!l&&LEVELS.some(x=>x.id===l.id);
+/* only ordinary level play can be sent: not races, towers, story, daily and the other special runs */
+function chlCan(){
+  const o=G.opts||{},l=G.lvl;
+  if(!l||G.pf||["test","watch","daily","trial","sr","rush","surge","story","adv","tourn","gnt","remix","spec"].some(k=>o[k]))return false;
+  return chlBuiltin(l)||(!l.boss&&!l.adapt&&Array.isArray(l.objs)&&l.objs.length>=10)}
+function chlMyScore(){
+  const l=G.lvl,r=G.r;
+  if(chlBuiltin(l)&&(S.minClicks||{})[l.id])return{cl:S.minClicks[l.id]};
+  if((S.best[l.id]||0)>=100)return{done:1};
+  const now=r&&!r.assist&&!r.won&&!l.easedFrom?Math.min(99,Math.floor(r.px/l.end*100)):0,p=Math.max(S.best[l.id]||0,now);
+  return p>0?{p}:{}}
+async function chlShare(l,score){
+  if(!/^https?:$/.test(location.protocol)){toast("Challenge links only work on the online site.");return}
+  if(!chlBuiltin(l)&&l.objs.length<10){toast("Add a few more objects before sharing this level.");return}
+  const by=S.acct?S.acct.name:(S.guestName&&S.guestName!=="Guest"?S.guestName:""),d={v:1,by,s:score||{}};
+  if(chlBuiltin(l))d.l=l.id;else d.c=[l.name,l.objs.map(o=>o.slice(0,3))];
+  const code=await chlEncode(d);
+  if(code.length>CHL_MAX){toast("This level is too big for a link. Use Share to copy its code.");return}
+  const url=location.origin+location.pathname+"#beat="+code;
+  const text="Beat my score in Pulse Runner: "+l.name+" ("+chlGoal(Object.assign({cl:0,p:0,done:0},d.s))+")";
+  if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({title:"Pulse Runner",text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(url);toast("Challenge link copied. Paste it to a friend.")}catch(e){window.prompt("Copy this challenge link:",url)}}
+/* what the win screen says when the run came from a link */
+function chlVerdict(c,r,counts){
+  if(!counts)return"Assist, practice, Easy and Demon runs don't count against "+c.by+".";
+  if(c.cl)return r.clicks<c.cl?"You beat "+c.by+"! "+r.clicks+" clicks to their "+c.cl+".":r.clicks===c.cl?"You tied "+c.by+" at "+c.cl+" clicks.":c.by+" still leads: their "+c.cl+" clicks, yours "+r.clicks+".";
+  if(c.p)return"You beat "+c.by+"'s "+c.p+"%!";
+  if(c.done)return"You matched "+c.by+": level finished.";
+  return"Challenge cleared."}
+async function chlBoot(){
+  if(!location.hash.startsWith("#beat="))return;
+  const lock=$("#lock");if(lock&&!lock.hidden){setTimeout(chlBoot,500);return}
+  const str=location.hash.slice(6);
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+  const c=await chlDecode(str);
+  if(!c){toast("That challenge link is broken or cut off.");return}
+  if(screen==="game"&&G.active)pauseGame();
+  const m=frModal('<b id="chlh" style="font-size:20px"></b><span id="chlt"></span><span class="muted">The score comes from your friend\'s link.</span><div class="row"><button class="pri" id="chlgo">Play</button></div>');m.querySelector(".card").style.background="#161233";
+  m.querySelector("#chlh").textContent=c.by+" challenges you";
+  m.querySelector("#chlt").textContent=c.level.name+": "+chlGoal(c)+".";
+  m.querySelector("#chlgo").onclick=()=>{m.remove();if(screen==="game")exitGame();go("home");startLevel(c.level,{link:c})}}
+addEventListener("hashchange",()=>chlBoot());
+
 /* ---------- optional online accounts: work when hosted with the included Cloudflare worker ---------- */
 let API=false;
 async function api(path,method,body){
@@ -14931,11 +15008,11 @@ async function apiProbe(){
 }
 applyAcc();
 $("#introbtn").onclick=()=>theater();$("#pwabtn").onclick=pwaInstall;pwaBtn();
-if(!S.introSeen&&!navigator.webdriver)setTimeout(()=>introPlay(),350);
+if(!S.introSeen&&!navigator.webdriver&&!location.hash.startsWith("#beat="))setTimeout(()=>introPlay(),350);
 {const _s=save;save=function(){_s();apiSched();clearTimeout(bdT);bdT=setTimeout(badgeCheck,1500)}}
 apiProbe();
 if(S.pw)showLock();
 $("#lgc").textContent="© "+new Date().getFullYear()+" Pulse Runner. All rights reserved.";
-save();go("home");requestAnimationFrame(frame);
+save();go("home");requestAnimationFrame(frame);chlBoot();
 </script>
 </body></html>

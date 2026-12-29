@@ -930,3 +930,8 @@ Also
   Profile with "See the new player page".
 - 1 new trophy (72 in all).
 - Tested in a headless browser with scripted players, not on a real phone or by a person.
+
+=== CHALLENGE LINKS ===
+"Challenge a friend" (win screen and pause menu) and "Challenge link" (Play > My levels) make a link with the level
+and your score inside it. Opening it shows the challenge and starts that level. Needs the online site.
+Nothing is stored on the server. Scores in a link are not verified, so someone could edit one.
