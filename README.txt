@@ -943,6 +943,9 @@ The buttons are named after your device
 Works with Face ID, fingerprint readers and Windows Hello, on the online (https) site only. Your fingerprint or face
 never leaves your device; the server keeps a public key (KV keys pk:* and pkl:*). Each web address is separate, so
 it must be turned on again if you move the site to a new domain. The device password lock can open with it too.
+On a computer: Macs and most PCs have no face reader. "Use my phone's Face ID" shows a QR code; scan it with the
+phone where Face ID is already on for this site. Both need Bluetooth on. A Windows PC with a Windows Hello camera can
+use its own face sign-in: set up face recognition in Windows settings, then turn it on in the game.
 
 === CHAT IN PULSE WORLD ===
 The Chat button (or T) opens your direct messages without leaving the world; new messages appear at the top.

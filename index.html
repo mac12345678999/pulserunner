@@ -15184,6 +15184,8 @@ function tidName(){const u=navigator.userAgent,z=window.screen,tall=Math.max(z.w
   if(/iPhone|iPod/.test(u))return tall?"Face ID":"Touch ID";
   return/Macintosh/.test(u)?"Touch ID":/Windows/.test(u)?"Windows Hello":"face or fingerprint"}
 const tidCap=()=>{const n=tidName();return n[0].toUpperCase()+n.slice(1)};
+/* a computer can borrow the face reader on your phone */
+function tidPc(){const u=navigator.userAgent;return/^https?:$/.test(location.protocol)&&!!window.PublicKeyCredential&&!/iPhone|iPad|iPod|Android/.test(u)&&!(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)}
 async function tidProbe(){
   try{TID_OK=/^https?:$/.test(location.protocol)&&!!window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){TID_OK=false}
   if(TID_OK&&screen==="account")renderAccount()}
@@ -15195,9 +15197,9 @@ async function tidEnable(){
   const r=c.response;
   await api("pk/register","POST",{id:tidB64(c.rawId),publicKey:tidB64(r.getPublicKey()),alg:r.getPublicKeyAlgorithm(),clientDataJSON:tidB64(r.clientDataJSON),authenticatorData:tidB64(r.getAuthenticatorData())});
   S.tid={id:tidB64(c.rawId),name:o.name};save()}
-async function tidLogin(){
+async function tidLogin(phone){
   const o=await api("pk/options","POST",{for:"login"});
-  const c=await navigator.credentials.get({publicKey:{challenge:tidUn(o.challenge),rpId:o.rpId,userVerification:"required",timeout:60000}});
+  const c=await navigator.credentials.get({publicKey:Object.assign({challenge:tidUn(o.challenge),rpId:o.rpId,userVerification:"required",timeout:phone?120000:60000},phone?{hints:["hybrid"]}:{})});
   const r=c.response;
   return api("pk/login","POST",{id:tidB64(c.rawId),clientDataJSON:tidB64(r.clientDataJSON),authenticatorData:tidB64(r.authenticatorData),signature:tidB64(r.signature)})}
 /* the on-device password lock can open with Touch ID too; this never talks to the server */
@@ -15254,7 +15256,7 @@ function accountLocal(){
     $("#async").onclick=async()=>{try{await api("save","PUT",{d:apiSaveStr()});await api("score","POST",apiProfile());$("#amsg").textContent="Synced."}catch(e){$("#amsg").textContent="Could not sync: "+e.message}};
     $("#aout").onclick=()=>{S.acct=null;save();updateWho();renderAccount()};
   }else{
-    b.innerHTML=`<div class="card"><b>Account</b><span class="muted">Pick a username and a password. No email.</span><input type="text" id="auser" maxlength="16" placeholder="Username (3-16 letters, numbers or _)" autocomplete="username"><input type="password" id="apass" placeholder="Password (4+ characters)" autocomplete="current-password"><div class="row" style="flex-wrap:wrap"><button class="pri" id="alogin">Log in</button><button id="areg">Create account</button>${TID_OK?'<button id="atid">Log in with '+tidName()+'</button>':""}</div><span class="muted" id="amsg"></span></div>`+pwCard()+adminCard();
+    b.innerHTML=`<div class="card"><b>Account</b><span class="muted">Pick a username and a password. No email.</span><input type="text" id="auser" maxlength="16" placeholder="Username (3-16 letters, numbers or _)" autocomplete="username"><input type="password" id="apass" placeholder="Password (4+ characters)" autocomplete="current-password"><div class="row" style="flex-wrap:wrap"><button class="pri" id="alogin">Log in</button><button id="areg">Create account</button>${TID_OK?'<button id="atid">Log in with '+tidName()+'</button>':""}${tidPc()?'<button id="aphone">Use my phone\'s Face ID</button>':""}</div>${tidPc()?'<span class="muted" style="font-size:13px">For the phone button: first turn on Face ID on your phone, on this same website, and keep Bluetooth on for both.</span>':""}<span class="muted" id="amsg"></span></div>`+pwCard()+adminCard();
     const go=kind=>async()=>{
       const name=$("#auser").value.trim(),pw=$("#apass").value,m=$("#amsg");
       if(profane(name)){m.textContent="Pick a different username.";return}
@@ -15263,6 +15265,9 @@ function accountLocal(){
       catch(e){m.textContent=e.message||"Could not do that."}
     };
     $("#alogin").onclick=go("login");$("#areg").onclick=go("register");
+    tdOn("aphone",async()=>{const m=$("#amsg");m.textContent="Scan the QR code with your phone's camera. If you do not see one, pick the phone or other options choice.";
+      try{await signedIn(await tidLogin(true));renderAccount()}
+      catch(e){m.textContent=e&&e.status?(/not set up/.test(e.message)?"That is not set up yet. On your phone, log in and turn on Face ID first.":e.message.replace(/Touch ID/g,"Face ID")):e&&e.name==="NotAllowedError"?"Phone sign-in was cancelled or timed out.":"Phone sign-in did not work on this computer."}});
     tdOn("atid",async()=>{const m=$("#amsg");m.textContent="Waiting for "+tidName()+"…";try{const j=await tidLogin();await signedIn(j);S.tid={id:(S.tid||{}).id||"",name:j.name};save();renderAccount()}catch(e){m.textContent=tidWhy(e)}});
   }
   pwWire();adminWire();return true;
