@@ -4962,7 +4962,7 @@ function go(n){
   screen=n;if(n!=="home"&&favTile(n)){S.recent=[n].concat((S.recent||[]).filter(x=>x!==n)).slice(0,8)}if(NEWM.includes(n)){S.seen=S.seen||{};S.seen[n]=1;document.querySelectorAll('#s-home .menu button[data-go="'+n+'"] .newtag').forEach(x=>x.remove())}if(n!=="browser")brSuspend();document.body.classList.remove("mgplay");setTimeout(portraitHint,0);if(n!=="game"){G.active=false;G.paused=false;G.held=false;if(G.pf){G.pf=null;pfHud(false)}}
   $$(".scr").forEach(s=>s.hidden=s.id!=="s-"+n);
   ({levels:renderLevels,custom:renderCustom,shop:renderShop,chal:renderChal,eggs:renderEggs,editor:editorOpen,board:renderBoard,account:renderAccount,chat:renderChat,admin:renderAdmin,daily:renderDaily,story:renderStory,bots:renderBots,hatch:renderHatch,gamble:renderGamble,adventure:renderAdv,gauntlet:renderGnt,clicker:renderClicker,arcade:renderArcade,trial:renderTrial,speedrun:renderSR,records:renderRecords,quest:renderQuest,trade:renderTradeScr,lane:renderLane,surge:renderSurge,orbit:renderOrbit,trivia:renderTrivia,defense:renderDefense,wires:renderWires,survive:renderSurvive,golf:renderGolf,fishing:renderFishing,cards:renderCards,racers:renderRacers,brawl:renderBrawl,sleigh:renderSleigh,trophies:renderTrophies,browser:renderBrowser,galaxy:renderGalaxy,depths:renderDepths,beat:renderBeat,xmas:renderXmas,pets:renderPets,arena:renderArena,replays:renderReplays,spectate:renderSpectate,codes:renderCodes,friends:renderFriends,season:renderSeason,community:renderCommunity,access:renderAccess,study:renderStudy,mini:renderMini,...akRoutes(),world:wdRender,hall:renderHall,rewind:renderRewind,home:homeFx})[n]?.();
-  demonSync();try{if(S.simple&&S.simple.on){if(n==="custom")S.simple.steps.look=1;if(n==="home")simpleSync()}}catch(e){console.error(e)}if(n==="home")try{welcomeMaybe()}catch(e){}try{wdPill(n)}catch(e){console.error(e)}xmasSub();fpsSync();rpBar();pupSync();favSync();newsSync();troSub();save();window.scrollTo(0,0);try{xgSync();xsnSync()}catch(e){console.error(e)}
+  demonSync();try{if(S.simple&&S.simple.on){if(n==="custom")S.simple.steps.look=1;if(n==="home")simpleSync()}}catch(e){console.error(e)}try{welcomeMaybe()}catch(e){}try{wdPill(n)}catch(e){console.error(e)}xmasSub();fpsSync();rpBar();pupSync();favSync();newsSync();troSub();save();window.scrollTo(0,0);try{xgSync();xsnSync()}catch(e){console.error(e)}
 }
 $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 $("#home").onclick=()=>go("home");
@@ -15188,7 +15188,7 @@ const tidCap=()=>{const n=tidName();return n[0].toUpperCase()+n.slice(1)};
 function tidPc(){const u=navigator.userAgent;return/^https?:$/.test(location.protocol)&&!!window.PublicKeyCredential&&!/iPhone|iPad|iPod|Android/.test(u)&&!(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)}
 async function tidProbe(){
   try{TID_OK=/^https?:$/.test(location.protocol)&&!!window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){TID_OK=false}
-  if(TID_OK&&screen==="account")renderAccount()}
+  if(TID_OK&&screen==="account")renderAccount();welcomeTid()}
 const tidWhy=e=>e&&e.name==="NotAllowedError"?tidCap()+" was cancelled or timed out.":(e&&e.status?e.message.replace(/Touch ID/g,tidName()):tidCap()+" did not work on this device.");
 async function tidEnable(){
   const o=await api("pk/options","POST",{for:"register"});
@@ -15272,26 +15272,35 @@ function accountLocal(){
   }
   pwWire();adminWire();return true;
 }
-/* the first visit: ask for an account before anything else (only where accounts work) */
+/* the first visit: an account is required (only where accounts work; if the server fails, the player is let in for now) */
+let WL_LATER=false;
+function welcomeClose(){const m=$("#welcome");if(!m)return;m.remove();document.querySelectorAll("[data-wlinert]").forEach(e=>{e.inert=false;e.removeAttribute("data-wlinert")})}
+function welcomeTid(){const b=$("#wltid");if(b&&TID_OK){b.textContent="Log in with "+tidName();b.hidden=false}}
 function welcomeMaybe(preview){
-  if($("#welcome")||screen!=="home")return;
-  if(!preview&&(!S.welcome||S.acct||!API||location.hash.startsWith("#beat=")))return;
+  if($("#welcome")||screen==="game")return;
+  if(!preview&&(!S.welcome||S.acct||S.admin||!API||WL_LATER))return;
   const m=document.createElement("div");m.id="welcome";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-labelledby","wlh");
-  m.style.cssText="position:fixed;inset:0;z-index:150;background:rgba(5,4,16,.86);display:flex;padding:16px;overflow:auto";
-  m.innerHTML='<div class="card" style="max-width:400px;width:100%;margin:auto;text-align:center"><h2 id="wlh" style="margin:0">Create your account</h2><span class="muted">Welcome to Pulse Runner! An account keeps your progress and puts you on the leaderboards. No email needed.</span><input type="text" id="wluser" maxlength="16" placeholder="Username (3-16 letters, numbers or _)" autocomplete="username" aria-label="Username"><input type="password" id="wlpass" placeholder="Password (4+ characters)" autocomplete="new-password" aria-label="Password"><button class="pri" id="wlreg" style="min-height:48px">Create account</button><button id="wllog">I have an account: log in</button><span class="muted" id="wlmsg" aria-live="polite"></span><button id="wlskip" style="background:none;border:0;box-shadow:none;text-decoration:underline;font-size:13px">Play without an account</button></div>';
-  document.body.appendChild(m);
-  const say=t=>{$("#wlmsg").textContent=t};let busy=false;
-  const send=async kind=>{
-    const name=$("#wluser").value.trim(),pw=$("#wlpass").value;
-    if(preview){say("This is only a preview.");return}
-    if(busy)return;if(!name||!pw){say("Type a username and a password first.");return}
-    if(profane(name)){say("Pick a different username.");return}
-    busy=true;say("Working…");
-    try{const j=await api(kind,"POST",{name,pw});await signedIn(j);m.remove();go("home");toast(kind==="register"?"Account created. Hi, "+j.name+"!":"Welcome back, "+j.name+"!")}
-    catch(e){busy=false;say(e.message||"Could not do that.")}};
-  $("#wlreg").onclick=()=>send("register");$("#wllog").onclick=()=>send("login");
-  $("#wlskip").onclick=()=>{if(!preview){delete S.welcome;save()}m.remove()};
+  m.style.cssText="position:fixed;inset:0;z-index:150;background:rgba(5,4,16,.93);display:flex;padding:16px;overflow:auto";
+  m.innerHTML='<div class="card" style="max-width:400px;width:100%;margin:auto;text-align:center"><h2 id="wlh" style="margin:0">Create your account</h2><span class="muted">Welcome to Pulse Runner! Make an account to start playing. No email needed.</span><input type="text" id="wluser" maxlength="16" placeholder="Username (3-16 letters, numbers or _)" autocomplete="username" aria-label="Username"><input type="password" id="wlpass" placeholder="Password (4+ characters)" autocomplete="new-password" aria-label="Password"><button class="pri" id="wlreg" style="min-height:48px">Create account</button><button id="wllog">I have an account: log in</button><button id="wltid" hidden></button>'+(tidPc()?'<button id="wlphone">Use my phone\'s Face ID</button>':"")+'<span class="muted" id="wlmsg" aria-live="polite"></span><button id="wlskip" '+(preview?"":"hidden ")+'style="background:none;border:0;box-shadow:none;text-decoration:underline;font-size:13px">'+(preview?"Close preview":"Play for now, sign up later")+'</button></div>';
+  [...document.body.children].forEach(e=>{if(!e.inert&&!/^(intro|movie|lock)$/.test(e.id)&&e.tagName!=="SCRIPT"){e.inert=true;e.setAttribute("data-wlinert","")}});
+  document.body.appendChild(m);welcomeTid();
+  const say=t=>{const e=$("#wlmsg");if(e)e.textContent=t};let busy=false;
+  const done=hi=>{welcomeClose();go("home");toast(hi)};
+  /* only a broken or swamped server opens a way round; a wrong password does not */
+  const failed=(e,text)=>{busy=false;say(text);if(!preview&&(!e.status||e.status>=500||e.status===429))$("#wlskip").hidden=false};
+  const run=async(wait,job,hello,why)=>{if(preview){say("This is only a preview.");return}if(busy)return;busy=true;say(wait);
+    try{const j=await job();done(hello(j))}catch(e){failed(e,why(e))}};
+  const send=kind=>{const name=$("#wluser").value.trim(),pw=$("#wlpass").value;
+    if(!preview&&(!name||!pw)){say("Type a username and a password first.");return}
+    if(!preview&&profane(name)){say("Pick a different username.");return}
+    run("Working…",async()=>{const j=await api(kind,"POST",{name,pw});await signedIn(j);return j},j=>kind==="register"?"Account created. Hi, "+j.name+"!":"Welcome back, "+j.name+"!",e=>e.message||"Could not do that.")};
+  const key=phone=>run(phone?"Scan the QR code with your phone's camera.":"Waiting for "+tidName()+"…",async()=>{const j=await tidLogin(phone);await signedIn(j);if(!phone){S.tid={id:(S.tid||{}).id||"",name:j.name};save()}return j},j=>"Welcome back, "+j.name+"!",
+    e=>e.status?e.message.replace(/Touch ID/g,phone?"Face ID":tidName()):phone?"Phone sign-in did not finish.":tidWhy(e));
+  $("#wlreg").onclick=()=>send("register");$("#wllog").onclick=()=>send("login");$("#wltid").onclick=()=>key(false);if($("#wlphone"))$("#wlphone").onclick=()=>key(true);
+  $("#wlskip").onclick=()=>{if(!preview)WL_LATER=true;welcomeClose()};
   m.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter"&&e.target.tagName==="INPUT")send("register")}}
+/* nothing behind the box may react to the keyboard */
+addEventListener("keydown",e=>{if(!$("#welcome")||$("#intro")||!$("#lock").hidden||(e.target.closest&&e.target.closest("#welcome")))return;e.stopImmediatePropagation();if(e.key!=="Tab")e.preventDefault()},true);
 let API_WHY="";
 function apiWhyCard(){
   if(API)return"";

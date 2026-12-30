@@ -957,6 +957,7 @@ dragging the mouse also turns. On a phone, drag up to walk and sideways to turn.
 switches back to the flat map view; your choice is remembered.
 
 === FIRST VISIT ===
-A first-time player on the online site is asked to create an account (or log in). "Play without an account" skips it
-and it is not asked again. People who have played on that device before do not see it. To see it yourself, open the
-site in a private window.
+A first-time player on the online site must create an account (or log in) before playing. People who have played on
+that device before are not asked. If the account server is down or says "too many tries", a "Play for now" link
+appears so nobody is locked out; they are asked again next time. The admin logs in here with the name mac and the
+admin password. To see it yourself, open the site in a private window.
