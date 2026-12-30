@@ -175,6 +175,87 @@ async function aiPlan(env, KV, req, body) {
   } catch (e) { return J({ error: "upstream" }, 502); }
   finally { clearTimeout(to); }
 }
+// ---- Touch ID / Face ID sign-in (passkeys). The server keeps only a public key; fingerprints never leave the device. ----
+const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = (s) => { if (typeof s !== "string" || !s || s.length > 4000 || !/^[A-Za-z0-9_-]+$/.test(s)) return null; try { return Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)); } catch (e) { return null; } };
+const sha256 = async (u8) => new Uint8Array(await crypto.subtle.digest("SHA-256", u8));
+async function newChallenge(KV, what) {
+  const c = b64u(crypto.getRandomValues(new Uint8Array(32)));
+  await KV.put("wc:" + c, what, { expirationTtl: 300 });
+  return c;
+}
+// what every Touch ID answer must get right: our one-time challenge, our site, and a verified person
+async function pkCheck(KV, url, body, type, what) {
+  const cd = unb64u(body.clientDataJSON), ad = unb64u(body.authenticatorData);
+  if (!cd || !ad || ad.length < 37) return null;
+  let c; try { c = JSON.parse(new TextDecoder().decode(cd)); } catch (e) { return null; }
+  if (!c || c.type !== type || c.origin !== url.origin || !/^[A-Za-z0-9_-]{43}$/.test(String(c.challenge))) return null;
+  if ((await KV.get("wc:" + c.challenge)) !== what) return null;
+  await KV.delete("wc:" + c.challenge); // works once
+  if (!same(hex(ad.slice(0, 32)), hex(await sha256(enc.encode(url.hostname))))) return null;
+  if ((ad[32] & 5) !== 5) return null; // "present" and "verified" flags
+  return { cd, ad };
+}
+function derToRaw(sig) { // elliptic curve signatures arrive DER encoded; WebCrypto wants r then s
+  if (sig[0] !== 0x30) return null;
+  let i = sig[1] & 0x80 ? 2 + (sig[1] & 0x7f) : 2;
+  const out = new Uint8Array(64);
+  for (let part = 0; part < 2; part++) {
+    if (sig[i] !== 2) return null;
+    const n = sig[i + 1]; let v = sig.slice(i + 2, i + 2 + n); i += 2 + n;
+    while (v.length > 32 && v[0] === 0) v = v.slice(1);
+    if (v.length > 32) return null;
+    out.set(v, part * 32 + 32 - v.length);
+  }
+  return out;
+}
+const pkKey = (alg, spki) => crypto.subtle.importKey("spki", spki, alg === -7 ? { name: "ECDSA", namedCurve: "P-256" } : { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+async function pkVerify(alg, spki, sig, data) {
+  try {
+    const key = await pkKey(alg, spki);
+    if (alg !== -7) return await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, sig, data);
+    const raw = derToRaw(sig);
+    return !!raw && await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, raw, data);
+  } catch (e) { return false; }
+}
+async function pkLogin(env, KV, url, body) {
+  const no = (m) => J({ error: m }, 401), id = String(body.id || "");
+  const rec = /^[A-Za-z0-9_-]{16,1400}$/.test(id) && id.length <= 480 ? await KV.get("pk:" + id, "json") : null;
+  if (!rec) return no("Touch ID is not set up here for this device. Log in with your password, then turn it on.");
+  const got = await pkCheck(KV, url, body, "webauthn.get", "login"), sig = unb64u(body.signature), spki = unb64u(rec.spki);
+  if (!got || !sig || !spki) return no("Touch ID sign-in did not check out. Try again.");
+  const hash = await sha256(got.cd), data = new Uint8Array(got.ad.length + hash.length);
+  data.set(got.ad); data.set(hash, got.ad.length);
+  if (!(await pkVerify(rec.alg, spki, sig, data))) return no("Touch ID sign-in did not check out. Try again.");
+  if (rec.u === ADMIN_NAME) { // tied to the admin password it was set up under, like admin sessions
+    if (!adminPw(env) || !rec.k || !same(rec.k, await adminTag(env, id))) return no("The admin password changed. Log in with the new password, then turn Touch ID on again.");
+    return adminSignIn(KV, env);
+  }
+  const u = await KV.get("u:" + rec.u, "json");
+  if (!u) return no("That account no longer exists.");
+  const bn = await banOf(KV, rec.u);
+  if (bn) return J({ error: banText(bn) }, 403);
+  return J({ name: u.name, token: await newToken(KV, rec.u) });
+}
+async function pkRegister(env, KV, url, body, me) {
+  const id = String(body.id || ""), raw = unb64u(id), spki = unb64u(body.publicKey), alg = body.alg;
+  const bad = () => J({ error: "Could not set up Touch ID. Try again." }, 400);
+  if (!raw || raw.length < 12 || id.length > 480 || !spki || (alg !== -7 && alg !== -257)) return bad();
+  const got = await pkCheck(KV, url, body, "webauthn.create", "reg:" + me);
+  if (!got || !(got.ad[32] & 64) || got.ad.length < 55) return bad();
+  const n = (got.ad[53] << 8) | got.ad[54];
+  if (b64u(got.ad.slice(55, 55 + n)) !== id) return bad(); // the key must be the one the device just made
+  try { await pkKey(alg, spki); } catch (e) { return bad(); }
+  const old = await KV.get("pk:" + id, "json");
+  if (old && old.u !== me) return bad();
+  const rec = { u: me, alg, spki: body.publicKey, t: Date.now() };
+  if (me === ADMIN_NAME) rec.k = await adminTag(env, id);
+  await KV.put("pk:" + id, JSON.stringify(rec));
+  const list = ((await KV.get("pkl:" + me, "json")) || []).filter((x) => x !== id); list.push(id);
+  while (list.length > 5) await KV.delete("pk:" + list.shift());
+  await KV.put("pkl:" + me, JSON.stringify(list));
+  return J({ ok: true });
+}
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -224,6 +305,16 @@ export default {
       if (await limited(KV, req)) return J({ error: "Too many tries. Wait a few minutes." }, 429);
       const r = await adminAttempt(KV, env, req, String(body.pw || ""));
       return r.ok ? J({ ok: true }) : J({ error: r.err }, r.status);
+    }
+
+    if (route === "pk/options" && req.method === "POST" && body.for === "login") {
+      if (await limited(KV, req)) return J({ error: "Too many tries. Wait a few minutes." }, 429);
+      return J({ challenge: await newChallenge(KV, "login"), rpId: url.hostname });
+    }
+    if (route === "pk/login" && req.method === "POST") {
+      if (await limited(KV, req)) return J({ error: "Too many tries. Wait a few minutes." }, 429);
+      { const bl = await banLeft(KV, req); if (bl) return J({ error: banMsg(bl) }, 403); }
+      return pkLogin(env, KV, url, body);
     }
 
     if (route === "board" && req.method === "GET") {
@@ -319,6 +410,18 @@ export default {
     if (!me) return J({ error: "Sign in first" }, 401);
 
     { const bn = await banOf(KV, me); if (bn) return J({ error: banText(bn) }, 403); }
+
+    // turning Touch ID on or off needs you to be signed in already
+    if (route === "pk/options" && req.method === "POST") {
+      const u = (await KV.get("u:" + me, "json")) || {};
+      return J({ challenge: await newChallenge(KV, "reg:" + me), rpId: url.hostname, name: u.name || me, userId: b64u(await sha256(enc.encode("pr-user|" + me))) });
+    }
+    if (route === "pk/register" && req.method === "POST") return pkRegister(env, KV, url, body, me);
+    if (route === "pk/remove" && req.method === "POST") {
+      for (const id of (await KV.get("pkl:" + me, "json")) || []) await KV.delete("pk:" + id);
+      await KV.delete("pkl:" + me);
+      return J({ ok: true });
+    }
 
     if (route === "mystatus" && req.method === "GET") {
       const m = (await KV.get("mdi", "json")) || {};

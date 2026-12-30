@@ -935,3 +935,13 @@ Also
 "Challenge a friend" (win screen and pause menu) and "Challenge link" (Play > My levels) make a link with the level
 and your score inside it. Opening it shows the challenge and starts that level. Needs the online site.
 Nothing is stored on the server. Scores in a link are not verified, so someone could edit one.
+
+=== TOUCH ID SIGN-IN ===
+Profile > Account: log in with your password once, then "Turn on Touch ID". Next time use "Log in with Touch ID".
+Works with Face ID, fingerprint readers and Windows Hello, on the online (https) site only. Your fingerprint or face
+never leaves your device; the server keeps a public key (KV keys pk:* and pkl:*). Each web address is separate, so
+it must be turned on again if you move the site to a new domain. The device password lock can open with it too.
+
+=== CHAT IN PULSE WORLD ===
+The Chat button (or T) opens your direct messages without leaving the world; new messages appear at the top.
+It is the same public relay as the Chat screen, so names are not verified and messages are not private.

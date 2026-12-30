@@ -976,7 +976,7 @@ body.starter #s-home>*:not(#starter){display:none!important}
 @media (max-width:430px){#starter .st-step{flex-wrap:wrap}#starter .st-t{flex-basis:calc(100% - 50px)}#starter .st-step button{width:100%}}
 </style>
 <canvas id="bgfx" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;border:0;border-radius:0;z-index:-1;background:#07061a"></canvas>
-<div class="ov" id="lock" hidden style="position:fixed;inset:0;z-index:100;background:#07061aee"><div class="box"><h2>Pulse Runner is locked</h2><p class="muted">Enter your password to play.</p><input type="password" id="lockpw" autocomplete="current-password" placeholder="Password" aria-label="Password"><div class="row" style="justify-content:center"><button class="pri" id="lockgo">Unlock</button></div><span class="muted" id="lockmsg"></span><details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Forgot it?</summary><p class="muted">There is no way to recover it. You can erase this device's save and start fresh.</p><button id="lockwipe">Erase save and unlock</button></details></div></div>
+<div class="ov" id="lock" hidden style="position:fixed;inset:0;z-index:100;background:#07061aee"><div class="box"><h2>Pulse Runner is locked</h2><p class="muted">Enter your password to play.</p><input type="password" id="lockpw" autocomplete="current-password" placeholder="Password" aria-label="Password"><div class="row" style="justify-content:center;flex-wrap:wrap"><button class="pri" id="lockgo">Unlock</button><button id="locktid" hidden>Use Touch ID</button></div><span class="muted" id="lockmsg"></span><details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Forgot it?</summary><p class="muted">There is no way to recover it. You can erase this device's save and start fresh.</p><button id="lockwipe">Erase save and unlock</button></details></div></div>
 <div class="wrap">
  <header>
   <div class="logo" id="logo" title="pulserunner">pulserunner</div>
@@ -8471,7 +8471,7 @@ function wdKey(e){
   if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)){if(k===" "&&s.ui&&e.target&&e.target.tagName==="BUTTON")return;e.preventDefault()}
   WD.keys[k]=down;if(!down||e.repeat)return;
   if(s.ui){if(k==="enter"&&(e.target||{}).tagName!=="BUTTON"){const p=$("#wdov button.pri");if(p){e.preventDefault();p.click()}return}if(k==="escape"&&!s.dead)wdShow(null);else if(k==="m"&&s.ui==="map")wdShow(null);return}
-  if(k===" "||k==="shift"||k==="k")wdDash();else if(k==="e"||k==="enter")wdUse();else if(k==="m")wdMap();else if(k==="escape"||k==="p")wdPause()}
+  if(k===" "||k==="shift"||k==="k")wdDash();else if(k==="e"||k==="enter")wdUse();else if(k==="m")wdMap();else if(k==="t"){e.preventDefault();wdChat()}else if(k==="escape"||k==="p")wdPause()}
 function wdWire(){const cv=WD.cv;
   cv.addEventListener("pointerdown",e=>{e.preventDefault();cv.focus({preventScroll:true});const p=wdPos(e);
     if(e.pointerType==="mouse"){WD.mouse={x:p.x,y:p.y,down:true}}else{WD.touch=true;wdTouchUI();if(!WD.stick)WD.stick={id:e.pointerId,ox:p.x,oy:p.y,x:p.x,y:p.y}}
@@ -8481,7 +8481,7 @@ function wdWire(){const cv=WD.cv;
   cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);cv.addEventListener("contextmenu",e=>e.preventDefault());
   const hold=(id,on,off)=>{const b=$("#"+id);if(!b)return;b.addEventListener("pointerdown",e=>{e.preventDefault();on();try{b.setPointerCapture(e.pointerId)}catch(_){}});if(off)for(const ev of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(ev,off)};
   hold("wddash",wdDash);hold("wduse",wdUse);hold("wdzap",()=>{WD.btn.zap=true},()=>{WD.btn.zap=false});
-  tdOn("wdbmap",()=>{WD.s.ui==="map"?wdShow(null):wdMap()});tdOn("wdbmenu",()=>{if(WD.s.dead)return;WD.s.ui?wdShow(null):wdPause()});
+  tdOn("wdbmap",()=>{WD.s.ui==="map"?wdShow(null):wdMap()});tdOn("wdbchat",()=>{String(WD.s.ui).startsWith("chat")?wdShow(null):wdChat()});tdOn("wdbmenu",()=>{if(WD.s.dead)return;WD.s.ui?wdShow(null):wdPause()});
   if(!WD.wired){WD.wired=true;addEventListener("keydown",wdKey);addEventListener("keyup",wdKey);
     addEventListener("blur",()=>{WD.keys={};WD.btn={};WD.stick=null;if(WD.mouse)WD.mouse.down=false;if(screen==="world"&&WD.s&&WD.s.boss&&!WD.s.ui)wdPause()});
     addEventListener("resize",()=>{if(screen==="world")wdFit()});addEventListener("pagehide",()=>{if(screen==="world")wdSavePos()})}}
@@ -8500,10 +8500,10 @@ function wdStall(){const w=wdS();
 function wdPause(){const s=WD.s;if(!s||s.dead)return;const w=wdS(),pet=wdPet(),own=wdPets();
   const quests=WDQKEYS.filter(k=>w.q[k]&&w.q[k].st>0).map(k=>`<span class="muted">${WDQ[k].t}: ${w.q[k].st===3?"done ✓":w.q[k].st===2?"go see "+WDNPC[wdBase(k)].n:wdQProg(k)+"/"+WDQ[k].n}</span>`).join("<br>");
   wdShow(`<h2 style="margin-top:0">Pulse World</h2><p style="margin:0">★ ${wdCount(w.st)}/${WDSTARS} · chests ${wdCount(w.ch)}/${WDCHESTS} · bosses ${["city","frost","ember","cave","sky","king"].filter(k=>w.boss[k]).length}/6</p>${quests?`<p style="margin:0">${quests}</p>`:""}
-  <div class="row" style="justify-content:center;flex-wrap:wrap"><button class="pri" id="wdbres">Resume</button><button id="wdbm2">Map</button><button id="wdbstory">Story</button>${s.boss?'<button id="wdbflee">Run from the boss</button>':'<button id="wdbplz">Go to the plaza</button>'}</div>
+  <div class="row" style="justify-content:center;flex-wrap:wrap"><button class="pri" id="wdbres">Resume</button><button id="wdbm2">Map</button><button id="wdbstory">Story</button><button id="wdbtalk">Chat</button>${s.boss?'<button id="wdbflee">Run from the boss</button>':'<button id="wdbplz">Go to the plaza</button>'}</div>
   <div class="row" style="justify-content:center;flex-wrap:wrap"><button id="wdbpet" ${own.length<2?"disabled":""}>Companion: ${esc(pet?pet.n:"Wisp")}</button><button id="wdbauto">Auto zap: ${w.auto!==false?"on":"off"}</button><button id="wdbhome">Leave the world</button></div>
   ${own.length?'<p class="muted" style="margin:0;font-size:12.5px">Pricier pets zap harder and more often.</p>':'<p class="muted" style="margin:0;font-size:12.5px">Get a pet and it will fight beside you.</p>'}`);
-  tdOn("wdbres",()=>wdShow(null));tdOn("wdbm2",wdMap);tdOn("wdbstory",wdBook);tdOn("wdbplz",()=>{wdShow(null);wdWarp("plaza")});
+  tdOn("wdbres",()=>wdShow(null));tdOn("wdbtalk",wdChat);tdOn("wdbm2",wdMap);tdOn("wdbstory",wdBook);tdOn("wdbplz",()=>{wdShow(null);wdWarp("plaza")});
   tdOn("wdbflee",()=>{const b=s.boss;wdShow(null);s.boss=null;s.eshots=[];s.zones=[];s.beams=[];s.foes=s.foes.filter(f=>!f.add);wdWarp(b.id==="king"?"plaza":b.id)});
   tdOn("wdbpet",()=>{const o=wdPets(),cur=wdPet(),i=o.findIndex(p=>p===cur);w.pet=o[(i+1)%o.length].id;save();wdPause()});
   tdOn("wdbauto",()=>{w.auto=w.auto===false;save();wdPause()});tdOn("wdbhome",()=>go("home"))}
@@ -8794,7 +8794,78 @@ function wdHud(c,t,camx,camy){
   if(s.banner){const a=Math.min(1,s.banner.t*1.6,(2.6-s.banner.t)*3+.15);c.globalAlpha=wdClamp(a,0,1);c.textAlign="center";const by=H*(small?.28:.24);
     c.font="900 "+(small?30:44)+"px system-ui,sans-serif";c.lineWidth=7;c.strokeStyle="rgba(0,0,0,.65)";c.strokeText(s.banner.a,W/2,by);c.fillStyle="#fff";c.fillText(s.banner.a,W/2,by);
     c.font="700 "+(small?14:17)+"px system-ui,sans-serif";c.lineWidth=5;c.strokeText(s.banner.b,W/2,by+(small?28:36));c.fillStyle="#ffd23f";c.fillText(s.banner.b,W/2,by+(small?28:36));c.globalAlpha=1}
+  wdBubble(c,s,camx,camy);
   if(WD.stick){const k=WD.stick,dx=k.x-k.ox,dy=k.y-k.oy,l=Math.hypot(dx,dy),m=Math.min(l,54);c.globalAlpha=.4;c.strokeStyle="#fff";c.lineWidth=3;wdCirc(c,k.ox,k.oy,54);c.stroke();c.globalAlpha=.65;c.fillStyle="#fff";wdCirc(c,k.ox+(l?dx/l*m:0),k.oy+(l?dy/l*m:0),23);c.fill();c.globalAlpha=1}}
+
+/* ---- chat with friends without leaving the world (the same direct messages as the Chat screen) ---- */
+let WDFR=[];
+const wdUnread=()=>Object.keys(UNREAD).reduce((n,k)=>n+(k[0]==="d"?UNREAD[k]||0:0),0);
+function wdChatBadge(){const b=$("#wdbchat");if(b){const n=wdUnread();b.textContent=n?"Chat ("+n+")":"Chat"}}
+function wdChatNames(){const m=new Map();for(const k of Object.keys(CTH))if(k[0]==="d"&&CTH[k].length)m.set(k.slice(2),DN[k]||k.slice(2));for(const f of WDFR)m.set(lc(f),f);return[...m.values()]}
+function wdChat(){
+  const s=WD.s;if(!s||s.dead)return;
+  const pill=$("#wdmsg");if(pill)pill.hidden=true;
+  if(lc(myName())==="guest"){
+    wdShow('<h2 style="margin:0">Pick a chat name</h2><p class="muted" style="margin:0">Friends message you by this name.</p><input id="wdnm" maxlength="16" placeholder="Your name"><div class="row" style="justify-content:center"><button class="pri" id="wdnmgo">Save</button><button id="wdbx">Back to the world</button></div>',"chatname");
+    const go2=()=>{const n=$("#wdnm").value.replace(/[^A-Za-z0-9_ ]/g,"").trim().slice(0,16);if(!n||profane(n)||lc(n)==="guest")return;S.guestName=n;save();updateWho();connectChat(true);wdChat()};
+    tdOn("wdnmgo",go2);tdOn("wdbx",()=>wdShow(null));$("#wdnm").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")go2();if(e.key==="Escape")wdShow(null)};return}
+  connectChat();wdChatList();
+  if(API&&S.acct)frList().then(fr=>{WDFR=(fr||[]).map(f=>f.n);if(WD.s&&WD.s.ui==="chatlist"&&!$("#wdto").value)wdChatList()})}
+function wdChatList(){
+  const names=wdChatNames();
+  wdShow('<h2 style="margin:0">Chat with friends</h2><div id="wdfl" class="row" style="flex-wrap:wrap;justify-content:center"></div>'+(names.length?"":'<p class="muted" style="margin:0">No friends here yet. Type a player\'s name below, or add friends from Home.</p>')
+    +'<div class="row" style="flex-wrap:nowrap"><input id="wdto" maxlength="16" placeholder="Player name" style="flex:1;min-width:0"><button id="wdtogo">Open</button></div><span class="muted" style="font-size:12px">Chat uses a public relay. Names are not checked, so never share anything private.</span><div class="row" style="justify-content:center"><button class="pri" id="wdbx">Back to the world</button></div>',"chatlist");
+  const fl=$("#wdfl");
+  for(const n of names){const b=document.createElement("button"),u=UNREAD["d:"+lc(n)]||0;b.dataset.wdf=n;b.textContent=n+(u?" ("+u+")":"");if(u)b.className="sel";b.onclick=()=>wdThread(n);fl.appendChild(b)}
+  const open=()=>{const n=$("#wdto").value.replace(/[^A-Za-z0-9_ ]/g,"").trim().slice(0,16);if(!n||profane(n)||lc(n)==="guest"||lc(n)===lc(myName()))return;wdThread(n)};
+  tdOn("wdtogo",open);tdOn("wdbx",()=>wdShow(null));$("#wdto").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")open();if(e.key==="Escape")wdShow(null)}}
+function wdThread(name){
+  const s=WD.s;if(!s||s.dead)return;
+  if(lc(myName())==="guest"){wdChat();return}
+  const pill=$("#wdmsg");if(pill)pill.hidden=true;
+  const th="d:"+lc(name);DN[th]=DN[th]||name;UNREAD[th]=0;chSave();wdChatBadge();connectChat();
+  wdShow('<h2 style="margin:0;font-size:19px" id="wdwho"></h2><div id="wdlog" style="min-height:60px;max-height:min(180px,30vh);overflow:auto;text-align:left;display:flex;flex-direction:column;gap:3px"></div><div class="row" style="flex-wrap:wrap;justify-content:center;gap:6px">'
+    +["Hi!","Come to Pulse World!","GG","BRB"].map(q=>'<button data-wdq="'+q+'" style="min-height:0;padding:5px 10px">'+q+'</button>').join("")
+    +'</div><div class="row" style="flex-wrap:nowrap"><input id="wdin" maxlength="200" placeholder="Message" autocomplete="off" style="flex:1;min-width:0"><button class="pri" id="wdsend">Send</button></div><span class="muted" id="wdnote"></span><div class="row" style="justify-content:center"><button id="wdfr">Friends</button><button id="wdbx">Back to the world</button></div>',"chat:"+th);
+  $("#wdwho").textContent="Chat with "+DN[th];wdLog(th);
+  const send=async()=>{const i=$("#wdin"),t=i.value;i.value="";if(!(await wdSend(th,t))&&$("#wdin"))$("#wdin").value=t};
+  tdOn("wdsend",send);tdOn("wdfr",wdChat);tdOn("wdbx",()=>wdShow(null));
+  $$("[data-wdq]").forEach(b=>b.onclick=()=>wdSend(th,b.dataset.wdq));
+  $("#wdin").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();send()}if(e.key==="Escape")wdShow(null)}}
+function wdLog(th){
+  const log=$("#wdlog");if(!log)return;log.textContent="";
+  for(const m of (CTH[th]||[]).slice(-30)){const d=document.createElement("div"),b=document.createElement("b");b.textContent=(m.me?"You":m.name||"")+": ";
+    d.append(b,document.createTextNode(m.k==="msg"||m.k==="sys"?m.text:m.k==="img"?"sent a photo (open the Chat screen)":"sent you something (open the Chat screen)"));log.appendChild(d)}
+  if(!log.childNodes.length)log.textContent="No messages yet. Say hi!";
+  log.scrollTop=log.scrollHeight}
+async function wdSend(th,text){
+  const t=String(text||"").trim().slice(0,200),say=m=>{const n=$("#wdnote");if(n)n.textContent=m;return false};
+  if(!t)return true;
+  if(S.chatBan)return say("You are muted for bad language.");
+  if(profane(t)){S.chatBan=true;save();return say("You are muted for bad language.")}
+  if(MOD.mute>Date.now())return say("A moderator has muted you for now.");
+  if(!wsOK)return say("Still connecting. Try again in a moment.");
+  if(Date.now()-lastSend<1200)return say("Slow down a little.");
+  lastSend=Date.now();const fx=myFx();
+  try{await post(th,Object.assign({k:"msg",n:myName(),t,c:CID},fx?{x:fx}:{}))}catch(e){return say("Not sent. Try again.")}
+  say("");addMsg(th,Object.assign({k:"msg",name:myName(),text:t,me:true,ts:Date.now(),mid:"L"+rid(8)},fx?{fx}:{}));
+  if(WD.s)WD.s.say={text:t,until:performance.now()+6000};
+  bump("ms");checkChallenges();save();return true}
+/* called for every new message while you are in the world */
+function wdChatIn(th,msg){
+  const s=WD.s;if(!s||th[0]!=="d")return;
+  if(s.ui==="chat:"+th){UNREAD[th]=0;chSave();wdLog(th)}
+  else if(!msg.me&&Date.now()-msg.ts<60000){const p=$("#wdmsg");
+    if(p){const name=msg.name;p.textContent=name+": "+(msg.k==="msg"?msg.text.slice(0,60):"sent you something")+"  ·  Reply";p.hidden=false;p.onclick=()=>wdThread(name);clearTimeout(WD.msgT);WD.msgT=setTimeout(()=>{p.hidden=true},9000)}}
+  wdChatBadge()}
+/* what you just said floats over your head for a few seconds */
+function wdBubble(c,s,camx,camy){
+  if(!s.say||performance.now()>s.say.until)return;
+  const Z=WD.zoom,txt=s.say.text.length>36?s.say.text.slice(0,35)+"…":s.say.text;
+  c.save();c.font="700 14px system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";
+  const w=c.measureText(txt).width+18,x=wdClamp((s.x-camx)*Z,w/2+4,WD.W-w/2-4),y=Math.max(16,(s.y-camy)*Z-38*Z);
+  c.fillStyle="rgba(255,255,255,.95)";wdRR(c,x-w/2,y-13,w,26,10);c.fill();wdPoly(c,[[x-5,y+12],[x+5,y+12],[x,y+19]]);c.fill();
+  c.fillStyle="#15102e";c.fillText(txt,x,y);c.restore()}
 
 /* ---- the screen ---- */
 function wdLoop(ts){
@@ -8807,14 +8878,14 @@ function wdRender(){
   const box=$("#wdbox");if(!box)return;const w=wdS();
   if(!$("#wdcv")){
     box.innerHTML=`<div style="position:relative;max-width:1100px;margin:0 auto"><canvas id="wdcv" width="960" height="600" tabindex="0" aria-label="Pulse World"></canvas>
-    <div id="wdtouch" hidden><button id="wdzap" aria-label="Zap">Zap</button><button id="wduse" aria-label="Use">Use</button><button id="wddash" aria-label="Dash">Dash</button></div><div class="ov" id="wdov" hidden></div></div>
-    <div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:10px"><button id="wdbmap">Map</button><button id="wdbmenu">Menu</button></div>
-    <p class="muted" style="text-align:center;font-size:13px">Move: WASD or arrows · Dash: Space · Use: E · Map: M · Zapping is automatic, or hold the mouse to aim. On a phone, drag anywhere to walk.</p>`;
+    <div id="wdtouch" hidden><button id="wdzap" aria-label="Zap">Zap</button><button id="wduse" aria-label="Use">Use</button><button id="wddash" aria-label="Dash">Dash</button></div><div class="ov" id="wdov" hidden></div><button id="wdmsg" hidden style="position:absolute;left:50%;transform:translateX(-50%);top:64px;max-width:80%;z-index:3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(20,16,48,.94);border:1px solid #3ff0ff" aria-live="polite"></button></div>
+    <div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:10px"><button id="wdbmap">Map</button><button id="wdbchat">Chat</button><button id="wdbmenu">Menu</button></div>
+    <p class="muted" style="text-align:center;font-size:13px">Move: WASD or arrows · Dash: Space · Use: E · Map: M · Chat: T · Zapping is automatic, or hold the mouse to aim. On a phone, drag anywhere to walk.</p>`;
     WD.cv=$("#wdcv");WD.touch=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);wdWire()}
   if(!WD.s||WD.s.demon!==!!S.demon){const fresh=!WD.s;WD.s=wdNew();WD.s.demon=!!S.demon;if(fresh)WD.s.banner={a:"Pulse World",b:"Explore. Zap. Free the districts.",t:2.6}}
   const s=WD.s;s.hp=Math.min(s.hp,wdMaxHp());WD.keys={};WD.stick=null;WD.btn={};if(WD.mouse)WD.mouse.down=false;WD.from=false;WD.last=0;WD.acc=0;
   s.cores=wdItems();wdGrant();
-  wdMiniDirty();wdTouchUI();
+  wdMiniDirty();wdTouchUI();wdChatBadge();
   requestAnimationFrame(()=>{wdFit();try{WD.cv.focus({preventScroll:true});if(innerWidth<700){const r=WD.cv.getBoundingClientRect(),hd=document.querySelector(".wrap > header"),top=hd&&getComputedStyle(hd).position!=="static"?hd.getBoundingClientRect().bottom+6:4;if(r.bottom>innerHeight||r.top<top)window.scrollBy(0,r.top-top)}}catch(_){}});
   wdFit();
   if(!s.ui&&!w.intro){w.intro=1;save();wdDialog("Pip","This plaza used to have a heartbeat. Then the Static got in, and the five keepers who looked after the Pulse stopped being themselves. You still have your beat. Go wake them up.<br><br><span class=\"muted\">Walk with WASD or the arrows, or drag on a phone. Your zapper fires by itself. Dash with Space. Follow the yellow arrow, and press E or Use on a boss stone when you're ready.</span>",[["Let's go",null]])}
@@ -10120,11 +10191,12 @@ async function hashPw(pw,salt){
 function showLock(){
   const el=$("#lock");el.hidden=false;$("#lockpw").value="";$("#lockmsg").textContent="";setTimeout(()=>$("#lockpw").focus(),50);
   const go=async()=>{const pw=$("#lockpw").value;if(!pw)return;const h=await hashPw(pw,S.pw.salt);if(h===S.pw.h){el.hidden=true}else{$("#lockmsg").textContent="Wrong password.";$("#lockpw").select()}};
-  $("#lockgo").onclick=go;$("#lockpw").onkeydown=e=>{if(e.key==="Enter")go()};
+  $("#lockgo").onclick=go;
+  {const t=$("#locktid");t.hidden=!(S.pw.tid&&window.PublicKeyCredential);t.onclick=async()=>{$("#lockmsg").textContent="";try{await tidUnlock();el.hidden=true}catch(e){$("#lockmsg").textContent="Touch ID did not unlock it. Use your password."}}}$("#lockpw").onkeydown=e=>{if(e.key==="Enter")go()};
   $("#lockwipe").onclick=()=>{if($("#lockwipe").dataset.sure!=="1"){$("#lockwipe").dataset.sure="1";$("#lockwipe").textContent="Tap again to erase everything";return}try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
 }
 function pwCard(){
-  if(S.pw)return `<div class="card"><b>Password lock is on</b><span class="muted">The game asks for your password every time it opens.</span><div class="row"><button id="pwlock">Lock now</button></div><input type="password" id="pwcur" placeholder="Current password" aria-label="Current password"><input type="password" id="pwnew" placeholder="New password (leave empty to remove)" aria-label="New password"><div class="row"><button class="pri" id="pwchg">Change or remove</button></div><span class="muted" id="pwmsg"></span></div>`;
+  if(S.pw)return `<div class="card"><b>Password lock is on</b><span class="muted">The game asks for your password every time it opens.</span><div class="row" style="flex-wrap:wrap"><button id="pwlock">Lock now</button>${TID_OK?`<button id="pwtid">${S.pw.tid?"Stop using Touch ID for the lock":"Unlock with Touch ID too"}</button>`:""}</div><input type="password" id="pwcur" placeholder="Current password" aria-label="Current password"><input type="password" id="pwnew" placeholder="New password (leave empty to remove)" aria-label="New password"><div class="row"><button class="pri" id="pwchg">Change or remove</button></div><span class="muted" id="pwmsg"></span></div>`;
   return `<div class="card"><b>Password lock</b><span class="muted">Optional. Set a password and the game asks for it when it opens, so others on this device cannot use your save. It cannot be recovered if you forget it.</span><input type="password" id="pwnew" placeholder="Password (4+ characters)" aria-label="Password"><input type="password" id="pwnew2" placeholder="Repeat password" aria-label="Repeat password"><div class="row"><button class="pri" id="pwset">Turn on lock</button></div><span class="muted" id="pwmsg"></span></div>`;
 }
 function pwWire(){
@@ -10132,6 +10204,7 @@ function pwWire(){
   if($("#pwset"))$("#pwset").onclick=async()=>{const a=$("#pwnew").value,b2=$("#pwnew2").value;if(a.length<4){m.textContent="Use at least 4 characters.";return}if(a!==b2){m.textContent="The two passwords do not match.";return}
     const salt=Math.random().toString(36).slice(2,12);S.pw={salt,h:await hashPw(a,salt)};save();toast("Password lock on");renderAccount()};
   if($("#pwlock"))$("#pwlock").onclick=showLock;
+  tdOn("pwtid",async()=>{try{if(S.pw.tid){delete S.pw.tid;save()}else await tidLockOn();toast(S.pw.tid?"Touch ID can open the lock":"Touch ID removed from the lock");renderAccount()}catch(e){m.textContent=tidWhy(e)}});
   if($("#pwchg"))$("#pwchg").onclick=async()=>{const cur=$("#pwcur").value,nw=$("#pwnew").value;if(await hashPw(cur,S.pw.salt)!==S.pw.h){m.textContent="Current password is wrong.";return}
     if(!nw){S.pw=null;save();toast("Password removed");renderAccount();return}
     if(nw.length<4){m.textContent="Use at least 4 characters.";return}
@@ -10510,8 +10583,9 @@ function addMsg(th,msg){
   {const a=CTH[th]=CTH[th]||[];let i=a.length;while(i>0&&(a[i-1].ts||0)>(msg.ts||0))i--;a.splice(i,0,msg);if(a.length>1000)a.shift()}
   const viewing=screen==="chat"&&curTh===th;
   if(th==="g"&&msg.k==="msg"&&msg.bc&&!msg.me&&!(screen==="chat"&&curTh==="g")&&Date.now()-msg.ts<30000)globalPop(msg);
-  if(!viewing&&!msg.me&&msg.k!=="sys"){UNREAD[th]=(UNREAD[th]||0)+1;if(th[0]==="d"&&Date.now()-msg.ts<60000)toast("Message from "+msg.name)}
+  if(!viewing&&!msg.me&&msg.k!=="sys"){UNREAD[th]=(UNREAD[th]||0)+1;if(th[0]==="d"&&Date.now()-msg.ts<60000&&screen!=="world")toast("Message from "+msg.name)}
   chSave();
+  if(screen==="world")wdChatIn(th,msg);
   if(screen==="chat"){drawList();if(viewing)drawChat()}
 }
 function globalPop(msg){
@@ -14946,6 +15020,47 @@ async function chlBoot(){
   m.querySelector("#chlgo").onclick=()=>{m.remove();if(screen==="game")exitGame();go("home");startLevel(c.level,{link:c})}}
 addEventListener("hashchange",()=>chlBoot());
 
+/* ---------- Touch ID / Face ID (passkeys). Your fingerprint or face stays on the device; the server only keeps a public key. ---------- */
+const tidB64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const tidUn=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const tidRand=n=>crypto.getRandomValues(new Uint8Array(n));
+let TID_OK=false;
+async function tidProbe(){
+  try{TID_OK=/^https?:$/.test(location.protocol)&&!!window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){TID_OK=false}
+  if(TID_OK&&screen==="account")renderAccount()}
+const tidWhy=e=>e&&e.name==="NotAllowedError"?"Touch ID was cancelled or timed out.":(e&&e.status?e.message:"Touch ID did not work on this device.");
+async function tidEnable(){
+  const o=await api("pk/options","POST",{for:"register"});
+  const c=await navigator.credentials.create({publicKey:{challenge:tidUn(o.challenge),rp:{name:"Pulse Runner",id:o.rpId},user:{id:tidUn(o.userId),name:o.name,displayName:o.name},
+    pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",residentKey:"required",requireResidentKey:true,userVerification:"required"},timeout:60000,attestation:"none"}});
+  const r=c.response;
+  await api("pk/register","POST",{id:tidB64(c.rawId),publicKey:tidB64(r.getPublicKey()),alg:r.getPublicKeyAlgorithm(),clientDataJSON:tidB64(r.clientDataJSON),authenticatorData:tidB64(r.getAuthenticatorData())});
+  S.tid={id:tidB64(c.rawId),name:o.name};save()}
+async function tidLogin(){
+  const o=await api("pk/options","POST",{for:"login"});
+  const c=await navigator.credentials.get({publicKey:{challenge:tidUn(o.challenge),rpId:o.rpId,userVerification:"required",timeout:60000}});
+  const r=c.response;
+  return api("pk/login","POST",{id:tidB64(c.rawId),clientDataJSON:tidB64(r.clientDataJSON),authenticatorData:tidB64(r.authenticatorData),signature:tidB64(r.signature)})}
+/* the on-device password lock can open with Touch ID too; this never talks to the server */
+async function tidLockOn(){
+  const c=await navigator.credentials.create({publicKey:{challenge:tidRand(32),rp:{name:"Pulse Runner"},user:{id:tidRand(16),name:"Lock on this device",displayName:"Pulse Runner lock"},
+    pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",residentKey:"discouraged",userVerification:"required"},timeout:60000}});
+  S.pw.tid=tidB64(c.rawId);save()}
+async function tidUnlock(){
+  const c=await navigator.credentials.get({publicKey:{challenge:tidRand(32),allowCredentials:[{type:"public-key",id:tidUn(S.pw.tid)}],userVerification:"required",timeout:60000}});
+  const flags=new Uint8Array(c.response.authenticatorData)[32];
+  if(!(flags&4))throw new Error("not verified")}
+function tidCard(){
+  if(!TID_OK)return"";
+  if(!S.acct)return"";
+  const on=S.tid&&lc(S.tid.name)===lc(S.acct.name);
+  return '<div class="card"><b>Touch ID / Face ID</b><span class="muted">'+(on?"On for this device. Next time, tap Log in with Touch ID.":"Log in with your fingerprint or face instead of typing your password.")+'</span><div class="row" style="flex-wrap:wrap">'+(on?'<button id="tidoff">Turn off on all my devices</button>':'<button class="pri" id="tidon">Turn on Touch ID</button>')+'</div><span class="muted" id="tidmsg"></span></div>'}
+function tidWire(){
+  const say=t=>{const m=$("#tidmsg");if(m)m.textContent=t};
+  tdOn("tidon",async()=>{say("Waiting for Touch ID…");try{await tidEnable();toast("Touch ID is on");renderAccount()}catch(e){say(tidWhy(e))}});
+  tdOn("tidoff",async()=>{try{await api("pk/remove","POST",{});delete S.tid;save();toast("Touch ID turned off");renderAccount()}catch(e){say(e.message)}})}
+tidProbe();
+
 /* ---------- optional online accounts: work when hosted with the included Cloudflare worker ---------- */
 let API=false;
 async function api(path,method,body){
@@ -14957,7 +15072,7 @@ function apiProfile(){
   for(const l of LEVELS){const b=S.best[l.id]||0;best[l.id]=b;if(b>=100)cleared++;const c=(S.coins[l.id]||[]).length;lc[l.id]=c;coins+=c;const m=(S.minClicks||{})[l.id];if(m>0)mc[l.id]=m}
   return{score:cleared*100+coins*25+Object.keys(S.eggs).length*50,cleared,coins,best,lc,mc,tc:S.stats.clicks||0,sh:S.shards,ow:Object.keys(S.owned).length,eg:Object.keys(S.eggs).length,st:Object.keys((S.story||{}).done||{}).length,tw:Object.keys(advSt().cl).length,qc:Object.keys((window.pqSt?pqSt().cl:{})).length,ck:clkN(),ms:S.stats.ms||0,ln:(S.lane&&S.lane.best)||0,bd:badgeIds(),sel:{shape:S.sel.shape,c1:S.sel.c1,c2:S.sel.c2,face:S.sel.face,trail:S.sel.trail}};
 }
-const apiSaveStr=()=>JSON.stringify(S,(k,v)=>(k==="img"||k==="acct"||k==="pw"||k==="admin")?undefined:v);
+const apiSaveStr=()=>JSON.stringify(S,(k,v)=>(k==="img"||k==="acct"||k==="pw"||k==="admin"||k==="tid")?undefined:v);
 let apiT=null;
 function apiSched(){
   if(!API||!S.acct)return;clearTimeout(apiT);
@@ -14966,27 +15081,30 @@ function apiSched(){
 async function pullAcct(){
   try{const j=await api("save","GET");
     if(j&&j.d){const r=JSON.parse(j.d);
-      if(activity(r)>activity(S)){const k={mute:S.mute,acct:S.acct,pw:S.pw,admin:S.admin,img:S.bgc&&S.bgc.img};Object.assign(S,defSave(),r);if(!r.simple)delete S.simple;S.mute=k.mute;S.acct=k.acct;S.pw=k.pw;S.admin=k.admin;if(k.img&&S.bgc)S.bgc.img=k.img;save();toast("Progress restored from your account");return}}
+      if(activity(r)>activity(S)){const k={mute:S.mute,acct:S.acct,pw:S.pw,admin:S.admin,tid:S.tid,img:S.bgc&&S.bgc.img};Object.assign(S,defSave(),r);if(!r.simple)delete S.simple;S.mute=k.mute;S.acct=k.acct;S.pw=k.pw;S.admin=k.admin;if(k.tid)S.tid=k.tid;if(k.img&&S.bgc)S.bgc.img=k.img;save();toast("Progress restored from your account");return}}
     apiSched();
   }catch(e){if(e.status===401){S.acct=null;updateWho()}}
 }
+async function signedIn(j){
+  S.acct={name:j.name,token:j.token};S.guestName=j.name;if(String(j.name).toLowerCase()==="mac")grantAdmin();save();updateWho();await pullAcct();renderAccount()}
 function accountLocal(){
   if(!API)return false;
   const b=$("#accbox");
   if(S.acct){
-    b.innerHTML=`<div class="card"><b>Signed in as ${esc(S.acct.name)}</b><span class="muted">Your progress syncs to your account and shows on the Records board.</span><div class="row"><button class="pri" id="async">Sync now</button><button id="aout">Sign out</button></div><span class="muted" id="amsg"></span></div>`+pwCard()+adminCard();
+    b.innerHTML=`<div class="card"><b>Signed in as ${esc(S.acct.name)}</b><span class="muted">Your progress syncs to your account and shows on the Records board.</span><div class="row"><button class="pri" id="async">Sync now</button><button id="aout">Sign out</button></div><span class="muted" id="amsg"></span></div>`+tidCard()+pwCard()+adminCard();tidWire();
     $("#async").onclick=async()=>{try{await api("save","PUT",{d:apiSaveStr()});await api("score","POST",apiProfile());$("#amsg").textContent="Synced."}catch(e){$("#amsg").textContent="Could not sync: "+e.message}};
     $("#aout").onclick=()=>{S.acct=null;save();updateWho();renderAccount()};
   }else{
-    b.innerHTML=`<div class="card"><b>Account</b><span class="muted">Pick a username and a password. No email.</span><input type="text" id="auser" maxlength="16" placeholder="Username (3-16 letters, numbers or _)" autocomplete="username"><input type="password" id="apass" placeholder="Password (4+ characters)" autocomplete="current-password"><div class="row"><button class="pri" id="alogin">Log in</button><button id="areg">Create account</button></div><span class="muted" id="amsg"></span></div>`+pwCard()+adminCard();
+    b.innerHTML=`<div class="card"><b>Account</b><span class="muted">Pick a username and a password. No email.</span><input type="text" id="auser" maxlength="16" placeholder="Username (3-16 letters, numbers or _)" autocomplete="username"><input type="password" id="apass" placeholder="Password (4+ characters)" autocomplete="current-password"><div class="row" style="flex-wrap:wrap"><button class="pri" id="alogin">Log in</button><button id="areg">Create account</button>${TID_OK?'<button id="atid">Log in with Touch ID</button>':""}</div><span class="muted" id="amsg"></span></div>`+pwCard()+adminCard();
     const go=kind=>async()=>{
       const name=$("#auser").value.trim(),pw=$("#apass").value,m=$("#amsg");
       if(profane(name)){m.textContent="Pick a different username.";return}
       m.textContent="Working…";
-      try{const j=await api(kind,"POST",{name,pw});S.acct={name:j.name,token:j.token};S.guestName=j.name;if(String(j.name).toLowerCase()==="mac")grantAdmin();save();updateWho();await pullAcct();renderAccount()}
+      try{await signedIn(await api(kind,"POST",{name,pw}))}
       catch(e){m.textContent=e.message||"Could not do that."}
     };
     $("#alogin").onclick=go("login");$("#areg").onclick=go("register");
+    tdOn("atid",async()=>{const m=$("#amsg");m.textContent="Waiting for Touch ID…";try{const j=await tidLogin();await signedIn(j);S.tid={id:(S.tid||{}).id||"",name:j.name};save();renderAccount()}catch(e){m.textContent=tidWhy(e)}});
   }
   pwWire();adminWire();return true;
 }
