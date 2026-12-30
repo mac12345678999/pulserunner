@@ -945,3 +945,8 @@ it must be turned on again if you move the site to a new domain. The device pass
 === CHAT IN PULSE WORLD ===
 The Chat button (or T) opens your direct messages without leaving the world; new messages appear at the top.
 It is the same public relay as the Chat screen, so names are not verified and messages are not private.
+
+=== PULSE WORLD IN 3D ===
+Pulse World now opens in a 3D view with the camera behind you. W/S (or up/down) walk, A/D (or left/right) turn,
+dragging the mouse also turns. On a phone, drag up to walk and sideways to turn. The "2D view" button or V
+switches back to the flat map view; your choice is remembered.
