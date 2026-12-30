@@ -955,3 +955,8 @@ It is the same public relay as the Chat screen, so names are not verified and me
 Pulse World now opens in a 3D view with the camera behind you. W/S (or up/down) walk, A/D (or left/right) turn,
 dragging the mouse also turns. On a phone, drag up to walk and sideways to turn. The "2D view" button or V
 switches back to the flat map view; your choice is remembered.
+
+=== FIRST VISIT ===
+A first-time player on the online site is asked to create an account (or log in). "Play without an account" skips it
+and it is not asked again. People who have played on that device before do not see it. To see it yourself, open the
+site in a private window.

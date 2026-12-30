@@ -1500,7 +1500,7 @@ const defSave=()=>({shards:0,owned:{},sel:{shape:"square",c1:"#35e0ff",c2:"#ff4f
   study:{best:{},tot:{q:0,ok:0},day:"",earn:0,decks:[],tab:"math",calc:[],pomo:{w:25,b:5}},
   stats:{jumps:0,deaths:0,wins:0,coins:0,customWins:0,built:0,maxPct:0,clicks:0},hit:{show:false,size:0},view3d:true,groups:[],blocked:[],gifts:{},env:{},envDay:{d:"",n:0},react:true,ed:{auto:true,draft:null},mon:{},pw:null,admin:false,acct:null,sfxPack:"classic",sfxMap:{},minClicks:{},bgc:{top:"#1a1040",bot:"#5a1a8a",acc:"#35e0ff",deco:"stars",img:""},day:{k:"",jumps:0,deaths:0,coins:0,wins:0,claimed:{}},life:{},eggs:{},custom:[]});
 let S=defSave();
-try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S=Object.assign(defSave(),o);S.stats=Object.assign(defSave().stats,o.stats||{});S.sel=Object.assign(defSave().sel,o.sel||{});}else if(r===null)S.simple={on:true,base:{d:0,w:0,f:0},steps:{},told:{}}}catch(e){}
+try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S=Object.assign(defSave(),o);S.stats=Object.assign(defSave().stats,o.stats||{});S.sel=Object.assign(defSave().sel,o.sel||{});}else if(r===null){S.simple={on:true,base:{d:0,w:0,f:0},steps:{},told:{}};S.welcome=1}}catch(e){}
 if(S.admin&&S.adminV!==2)S.admin=false;
 const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 if(S.day.k!==dayKey()) S.day={k:dayKey(),jumps:0,deaths:0,coins:0,wins:0,claimed:{}};
@@ -4962,7 +4962,7 @@ function go(n){
   screen=n;if(n!=="home"&&favTile(n)){S.recent=[n].concat((S.recent||[]).filter(x=>x!==n)).slice(0,8)}if(NEWM.includes(n)){S.seen=S.seen||{};S.seen[n]=1;document.querySelectorAll('#s-home .menu button[data-go="'+n+'"] .newtag').forEach(x=>x.remove())}if(n!=="browser")brSuspend();document.body.classList.remove("mgplay");setTimeout(portraitHint,0);if(n!=="game"){G.active=false;G.paused=false;G.held=false;if(G.pf){G.pf=null;pfHud(false)}}
   $$(".scr").forEach(s=>s.hidden=s.id!=="s-"+n);
   ({levels:renderLevels,custom:renderCustom,shop:renderShop,chal:renderChal,eggs:renderEggs,editor:editorOpen,board:renderBoard,account:renderAccount,chat:renderChat,admin:renderAdmin,daily:renderDaily,story:renderStory,bots:renderBots,hatch:renderHatch,gamble:renderGamble,adventure:renderAdv,gauntlet:renderGnt,clicker:renderClicker,arcade:renderArcade,trial:renderTrial,speedrun:renderSR,records:renderRecords,quest:renderQuest,trade:renderTradeScr,lane:renderLane,surge:renderSurge,orbit:renderOrbit,trivia:renderTrivia,defense:renderDefense,wires:renderWires,survive:renderSurvive,golf:renderGolf,fishing:renderFishing,cards:renderCards,racers:renderRacers,brawl:renderBrawl,sleigh:renderSleigh,trophies:renderTrophies,browser:renderBrowser,galaxy:renderGalaxy,depths:renderDepths,beat:renderBeat,xmas:renderXmas,pets:renderPets,arena:renderArena,replays:renderReplays,spectate:renderSpectate,codes:renderCodes,friends:renderFriends,season:renderSeason,community:renderCommunity,access:renderAccess,study:renderStudy,mini:renderMini,...akRoutes(),world:wdRender,hall:renderHall,rewind:renderRewind,home:homeFx})[n]?.();
-  demonSync();try{if(S.simple&&S.simple.on){if(n==="custom")S.simple.steps.look=1;if(n==="home")simpleSync()}}catch(e){console.error(e)}try{wdPill(n)}catch(e){console.error(e)}xmasSub();fpsSync();rpBar();pupSync();favSync();newsSync();troSub();save();window.scrollTo(0,0);try{xgSync();xsnSync()}catch(e){console.error(e)}
+  demonSync();try{if(S.simple&&S.simple.on){if(n==="custom")S.simple.steps.look=1;if(n==="home")simpleSync()}}catch(e){console.error(e)}if(n==="home")try{welcomeMaybe()}catch(e){}try{wdPill(n)}catch(e){console.error(e)}xmasSub();fpsSync();rpBar();pupSync();favSync();newsSync();troSub();save();window.scrollTo(0,0);try{xgSync();xsnSync()}catch(e){console.error(e)}
 }
 $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 $("#home").onclick=()=>go("home");
@@ -6106,7 +6106,7 @@ function simpleSync(){
 function simpleNote(){const m=S.simple;if(!m||!m.on||!simpleOn())return;const st=simpleSteps();m.told=m.told||{};
   const fresh=st.filter(x=>x.ok&&!m.told[x.k]);if(!fresh.length)return;fresh.forEach(x=>m.told[x.k]=1);
   if(screen!=="home")toast(st.every(x=>x.ok)?"All three done! Press Home.":"Step done! Press Home for the next one.")}
-function simplePreview(){S.simple={on:true,preview:true,base:simpleNow(),steps:{},told:{}};save();go("home")}
+function simplePreview(){S.simple={on:true,preview:true,base:simpleNow(),steps:{},told:{}};save();go("home");welcomeMaybe(true)}
 try{simpleSync()}catch(e){console.error(e)}
 /* ---------- Pulse Fishing ---------- */
 const FSH={s:null,raf:0,last:0,wired:false,hold:false};
@@ -15247,7 +15247,7 @@ async function pullAcct(){
   }catch(e){if(e.status===401){S.acct=null;updateWho()}}
 }
 async function signedIn(j){
-  S.acct={name:j.name,token:j.token};S.guestName=j.name;if(String(j.name).toLowerCase()==="mac")grantAdmin();save();updateWho();await pullAcct();renderAccount()}
+  S.acct={name:j.name,token:j.token};delete S.welcome;S.guestName=j.name;if(String(j.name).toLowerCase()==="mac")grantAdmin();save();updateWho();await pullAcct();renderAccount()}
 function accountLocal(){
   if(!API)return false;
   const b=$("#accbox");
@@ -15272,6 +15272,26 @@ function accountLocal(){
   }
   pwWire();adminWire();return true;
 }
+/* the first visit: ask for an account before anything else (only where accounts work) */
+function welcomeMaybe(preview){
+  if($("#welcome")||screen!=="home")return;
+  if(!preview&&(!S.welcome||S.acct||!API||location.hash.startsWith("#beat=")))return;
+  const m=document.createElement("div");m.id="welcome";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-labelledby","wlh");
+  m.style.cssText="position:fixed;inset:0;z-index:150;background:rgba(5,4,16,.86);display:flex;padding:16px;overflow:auto";
+  m.innerHTML='<div class="card" style="max-width:400px;width:100%;margin:auto;text-align:center"><h2 id="wlh" style="margin:0">Create your account</h2><span class="muted">Welcome to Pulse Runner! An account keeps your progress and puts you on the leaderboards. No email needed.</span><input type="text" id="wluser" maxlength="16" placeholder="Username (3-16 letters, numbers or _)" autocomplete="username" aria-label="Username"><input type="password" id="wlpass" placeholder="Password (4+ characters)" autocomplete="new-password" aria-label="Password"><button class="pri" id="wlreg" style="min-height:48px">Create account</button><button id="wllog">I have an account: log in</button><span class="muted" id="wlmsg" aria-live="polite"></span><button id="wlskip" style="background:none;border:0;box-shadow:none;text-decoration:underline;font-size:13px">Play without an account</button></div>';
+  document.body.appendChild(m);
+  const say=t=>{$("#wlmsg").textContent=t};let busy=false;
+  const send=async kind=>{
+    const name=$("#wluser").value.trim(),pw=$("#wlpass").value;
+    if(preview){say("This is only a preview.");return}
+    if(busy)return;if(!name||!pw){say("Type a username and a password first.");return}
+    if(profane(name)){say("Pick a different username.");return}
+    busy=true;say("Working…");
+    try{const j=await api(kind,"POST",{name,pw});await signedIn(j);m.remove();go("home");toast(kind==="register"?"Account created. Hi, "+j.name+"!":"Welcome back, "+j.name+"!")}
+    catch(e){busy=false;say(e.message||"Could not do that.")}};
+  $("#wlreg").onclick=()=>send("register");$("#wllog").onclick=()=>send("login");
+  $("#wlskip").onclick=()=>{if(!preview){delete S.welcome;save()}m.remove()};
+  m.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter"&&e.target.tagName==="INPUT")send("register")}}
 let API_WHY="";
 function apiWhyCard(){
   if(API)return"";
@@ -15286,7 +15306,7 @@ function apiWhyWire(){const b=$("#apire");if(b)b.onclick=async()=>{b.textContent
 async function apiProbe(){
   if(!/^https?:$/.test(location.protocol))return;
   try{const r=await fetch("/api/ping",{cache:"no-store"});let j=null;try{j=await r.json()}catch(e){}API=!!(j&&j.ok);API_WHY=API?"":(j&&j.ok===false?"nokv":"noworker")}catch(e){API=false;API_WHY="net"}
-  if(API){updateWho();if(S.acct){pullAcct();setTimeout(socNotify,2500)}setTimeout(modPoll,3000);setInterval(modPoll,120000);if(screen==="account")renderAccount()}
+  if(API){updateWho();if(S.acct){pullAcct();setTimeout(socNotify,2500)}setTimeout(modPoll,3000);setInterval(modPoll,120000);if(screen==="account")renderAccount();welcomeMaybe()}
 }
 applyAcc();
 $("#introbtn").onclick=()=>theater();$("#pwabtn").onclick=pwaInstall;pwaBtn();
