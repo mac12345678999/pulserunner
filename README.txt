@@ -936,8 +936,10 @@ Also
 and your score inside it. Opening it shows the challenge and starts that level. Needs the online site.
 Nothing is stored on the server. Scores in a link are not verified, so someone could edit one.
 
-=== TOUCH ID SIGN-IN ===
-Profile > Account: log in with your password once, then "Turn on Touch ID". Next time use "Log in with Touch ID".
+=== FACE ID / TOUCH ID SIGN-IN ===
+Profile > Account: log in with your password once, then the "Turn on" button. Next time use the "Log in with" button.
+The buttons are named after your device
+(Face ID on an iPhone, Touch ID on a Mac, Windows Hello on a PC).
 Works with Face ID, fingerprint readers and Windows Hello, on the online (https) site only. Your fingerprint or face
 never leaves your device; the server keeps a public key (KV keys pk:* and pkl:*). Each web address is separate, so
 it must be turned on again if you move the site to a new domain. The device password lock can open with it too.

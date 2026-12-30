@@ -10345,11 +10345,11 @@ function showLock(){
   const el=$("#lock");el.hidden=false;$("#lockpw").value="";$("#lockmsg").textContent="";setTimeout(()=>$("#lockpw").focus(),50);
   const go=async()=>{const pw=$("#lockpw").value;if(!pw)return;const h=await hashPw(pw,S.pw.salt);if(h===S.pw.h){el.hidden=true}else{$("#lockmsg").textContent="Wrong password.";$("#lockpw").select()}};
   $("#lockgo").onclick=go;
-  {const t=$("#locktid");t.hidden=!(S.pw.tid&&window.PublicKeyCredential);t.onclick=async()=>{$("#lockmsg").textContent="";try{await tidUnlock();el.hidden=true}catch(e){$("#lockmsg").textContent="Touch ID did not unlock it. Use your password."}}}$("#lockpw").onkeydown=e=>{if(e.key==="Enter")go()};
+  {const t=$("#locktid");t.hidden=!(S.pw.tid&&window.PublicKeyCredential);t.textContent="Use "+tidName();t.onclick=async()=>{$("#lockmsg").textContent="";try{await tidUnlock();el.hidden=true}catch(e){$("#lockmsg").textContent=tidCap()+" did not unlock it. Use your password."}}}$("#lockpw").onkeydown=e=>{if(e.key==="Enter")go()};
   $("#lockwipe").onclick=()=>{if($("#lockwipe").dataset.sure!=="1"){$("#lockwipe").dataset.sure="1";$("#lockwipe").textContent="Tap again to erase everything";return}try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
 }
 function pwCard(){
-  if(S.pw)return `<div class="card"><b>Password lock is on</b><span class="muted">The game asks for your password every time it opens.</span><div class="row" style="flex-wrap:wrap"><button id="pwlock">Lock now</button>${TID_OK?`<button id="pwtid">${S.pw.tid?"Stop using Touch ID for the lock":"Unlock with Touch ID too"}</button>`:""}</div><input type="password" id="pwcur" placeholder="Current password" aria-label="Current password"><input type="password" id="pwnew" placeholder="New password (leave empty to remove)" aria-label="New password"><div class="row"><button class="pri" id="pwchg">Change or remove</button></div><span class="muted" id="pwmsg"></span></div>`;
+  if(S.pw)return `<div class="card"><b>Password lock is on</b><span class="muted">The game asks for your password every time it opens.</span><div class="row" style="flex-wrap:wrap"><button id="pwlock">Lock now</button>${TID_OK?`<button id="pwtid">${S.pw.tid?"Stop using "+tidName()+" for the lock":"Unlock with "+tidName()+" too"}</button>`:""}</div><input type="password" id="pwcur" placeholder="Current password" aria-label="Current password"><input type="password" id="pwnew" placeholder="New password (leave empty to remove)" aria-label="New password"><div class="row"><button class="pri" id="pwchg">Change or remove</button></div><span class="muted" id="pwmsg"></span></div>`;
   return `<div class="card"><b>Password lock</b><span class="muted">Optional. Set a password and the game asks for it when it opens, so others on this device cannot use your save. It cannot be recovered if you forget it.</span><input type="password" id="pwnew" placeholder="Password (4+ characters)" aria-label="Password"><input type="password" id="pwnew2" placeholder="Repeat password" aria-label="Repeat password"><div class="row"><button class="pri" id="pwset">Turn on lock</button></div><span class="muted" id="pwmsg"></span></div>`;
 }
 function pwWire(){
@@ -10357,7 +10357,7 @@ function pwWire(){
   if($("#pwset"))$("#pwset").onclick=async()=>{const a=$("#pwnew").value,b2=$("#pwnew2").value;if(a.length<4){m.textContent="Use at least 4 characters.";return}if(a!==b2){m.textContent="The two passwords do not match.";return}
     const salt=Math.random().toString(36).slice(2,12);S.pw={salt,h:await hashPw(a,salt)};save();toast("Password lock on");renderAccount()};
   if($("#pwlock"))$("#pwlock").onclick=showLock;
-  tdOn("pwtid",async()=>{try{if(S.pw.tid){delete S.pw.tid;save()}else await tidLockOn();toast(S.pw.tid?"Touch ID can open the lock":"Touch ID removed from the lock");renderAccount()}catch(e){m.textContent=tidWhy(e)}});
+  tdOn("pwtid",async()=>{try{if(S.pw.tid){delete S.pw.tid;save()}else await tidLockOn();toast(S.pw.tid?tidCap()+" can open the lock":tidCap()+" removed from the lock");renderAccount()}catch(e){m.textContent=tidWhy(e)}});
   if($("#pwchg"))$("#pwchg").onclick=async()=>{const cur=$("#pwcur").value,nw=$("#pwnew").value;if(await hashPw(cur,S.pw.salt)!==S.pw.h){m.textContent="Current password is wrong.";return}
     if(!nw){S.pw=null;save();toast("Password removed");renderAccount();return}
     if(nw.length<4){m.textContent="Use at least 4 characters.";return}
@@ -15178,10 +15178,16 @@ const tidB64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-
 const tidUn=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
 const tidRand=n=>crypto.getRandomValues(new Uint8Array(n));
 let TID_OK=false;
+/* what this device calls it. A web page cannot ask for face or finger: the device picks. */
+function tidName(){const u=navigator.userAgent,z=window.screen,tall=Math.max(z.width,z.height)/Math.min(z.width,z.height)>2;
+  if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return"Face ID or Touch ID";
+  if(/iPhone|iPod/.test(u))return tall?"Face ID":"Touch ID";
+  return/Macintosh/.test(u)?"Touch ID":/Windows/.test(u)?"Windows Hello":"face or fingerprint"}
+const tidCap=()=>{const n=tidName();return n[0].toUpperCase()+n.slice(1)};
 async function tidProbe(){
   try{TID_OK=/^https?:$/.test(location.protocol)&&!!window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){TID_OK=false}
   if(TID_OK&&screen==="account")renderAccount()}
-const tidWhy=e=>e&&e.name==="NotAllowedError"?"Touch ID was cancelled or timed out.":(e&&e.status?e.message:"Touch ID did not work on this device.");
+const tidWhy=e=>e&&e.name==="NotAllowedError"?tidCap()+" was cancelled or timed out.":(e&&e.status?e.message.replace(/Touch ID/g,tidName()):tidCap()+" did not work on this device.");
 async function tidEnable(){
   const o=await api("pk/options","POST",{for:"register"});
   const c=await navigator.credentials.create({publicKey:{challenge:tidUn(o.challenge),rp:{name:"Pulse Runner",id:o.rpId},user:{id:tidUn(o.userId),name:o.name,displayName:o.name},
@@ -15207,11 +15213,11 @@ function tidCard(){
   if(!TID_OK)return"";
   if(!S.acct)return"";
   const on=S.tid&&lc(S.tid.name)===lc(S.acct.name);
-  return '<div class="card"><b>Touch ID / Face ID</b><span class="muted">'+(on?"On for this device. Next time, tap Log in with Touch ID.":"Log in with your fingerprint or face instead of typing your password.")+'</span><div class="row" style="flex-wrap:wrap">'+(on?'<button id="tidoff">Turn off on all my devices</button>':'<button class="pri" id="tidon">Turn on Touch ID</button>')+'</div><span class="muted" id="tidmsg"></span></div>'}
+  return '<div class="card"><b>'+tidCap()+'</b><span class="muted">'+(on?"On for this device. Next time, tap Log in with "+tidName()+".":"Log in with "+tidName()+" instead of typing your password.")+'</span><div class="row" style="flex-wrap:wrap">'+(on?'<button id="tidoff">Turn off on all my devices</button>':'<button class="pri" id="tidon">Turn on '+tidName()+'</button>')+'</div><span class="muted" id="tidmsg"></span></div>'}
 function tidWire(){
   const say=t=>{const m=$("#tidmsg");if(m)m.textContent=t};
-  tdOn("tidon",async()=>{say("Waiting for Touch ID…");try{await tidEnable();toast("Touch ID is on");renderAccount()}catch(e){say(tidWhy(e))}});
-  tdOn("tidoff",async()=>{try{await api("pk/remove","POST",{});delete S.tid;save();toast("Touch ID turned off");renderAccount()}catch(e){say(e.message)}})}
+  tdOn("tidon",async()=>{say("Waiting for "+tidName()+"…");try{await tidEnable();toast(tidCap()+" is on");renderAccount()}catch(e){say(tidWhy(e))}});
+  tdOn("tidoff",async()=>{try{await api("pk/remove","POST",{});delete S.tid;save();toast(tidCap()+" turned off");renderAccount()}catch(e){say(e.message.replace(/Touch ID/g,tidName()))}})}
 tidProbe();
 
 /* ---------- optional online accounts: work when hosted with the included Cloudflare worker ---------- */
@@ -15248,7 +15254,7 @@ function accountLocal(){
     $("#async").onclick=async()=>{try{await api("save","PUT",{d:apiSaveStr()});await api("score","POST",apiProfile());$("#amsg").textContent="Synced."}catch(e){$("#amsg").textContent="Could not sync: "+e.message}};
     $("#aout").onclick=()=>{S.acct=null;save();updateWho();renderAccount()};
   }else{
-    b.innerHTML=`<div class="card"><b>Account</b><span class="muted">Pick a username and a password. No email.</span><input type="text" id="auser" maxlength="16" placeholder="Username (3-16 letters, numbers or _)" autocomplete="username"><input type="password" id="apass" placeholder="Password (4+ characters)" autocomplete="current-password"><div class="row" style="flex-wrap:wrap"><button class="pri" id="alogin">Log in</button><button id="areg">Create account</button>${TID_OK?'<button id="atid">Log in with Touch ID</button>':""}</div><span class="muted" id="amsg"></span></div>`+pwCard()+adminCard();
+    b.innerHTML=`<div class="card"><b>Account</b><span class="muted">Pick a username and a password. No email.</span><input type="text" id="auser" maxlength="16" placeholder="Username (3-16 letters, numbers or _)" autocomplete="username"><input type="password" id="apass" placeholder="Password (4+ characters)" autocomplete="current-password"><div class="row" style="flex-wrap:wrap"><button class="pri" id="alogin">Log in</button><button id="areg">Create account</button>${TID_OK?'<button id="atid">Log in with '+tidName()+'</button>':""}</div><span class="muted" id="amsg"></span></div>`+pwCard()+adminCard();
     const go=kind=>async()=>{
       const name=$("#auser").value.trim(),pw=$("#apass").value,m=$("#amsg");
       if(profane(name)){m.textContent="Pick a different username.";return}
@@ -15257,7 +15263,7 @@ function accountLocal(){
       catch(e){m.textContent=e.message||"Could not do that."}
     };
     $("#alogin").onclick=go("login");$("#areg").onclick=go("register");
-    tdOn("atid",async()=>{const m=$("#amsg");m.textContent="Waiting for Touch ID…";try{const j=await tidLogin();await signedIn(j);S.tid={id:(S.tid||{}).id||"",name:j.name};save();renderAccount()}catch(e){m.textContent=tidWhy(e)}});
+    tdOn("atid",async()=>{const m=$("#amsg");m.textContent="Waiting for "+tidName()+"…";try{const j=await tidLogin();await signedIn(j);S.tid={id:(S.tid||{}).id||"",name:j.name};save();renderAccount()}catch(e){m.textContent=tidWhy(e)}});
   }
   pwWire();adminWire();return true;
 }
