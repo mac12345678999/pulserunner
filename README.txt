@@ -966,3 +966,7 @@ admin password. To see it yourself, open the site in a private window.
 The opening, the seven endings and the five chapter movies star the player's own character, with a moving camera,
 mirrored floors, word-by-word captions and a score made in the browser. With "calm" turned on, the camera stays
 still and there is no shaking or flashing.
+
+=== GAME HUB ===
+Home -> Game Hub lists every game, including each mini-game on its own, with search, categories,
+favorites (the same stars as on Home), recently played and a Surprise me button.
