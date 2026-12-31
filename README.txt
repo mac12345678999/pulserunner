@@ -961,3 +961,8 @@ A first-time player on the online site must create an account (or log in) before
 that device before are not asked. If the account server is down or says "too many tries", a "Play for now" link
 appears so nobody is locked out; they are asked again next time. The admin logs in here with the name mac and the
 admin password. To see it yourself, open the site in a private window.
+
+=== MOVIES ===
+The opening, the seven endings and the five chapter movies star the player's own character, with a moving camera,
+mirrored floors, word-by-word captions and a score made in the browser. With "calm" turned on, the camera stays
+still and there is no shaking or flashing.
