@@ -804,8 +804,8 @@ body.calm .menu button[data-go] .newtag{animation:none}
 
 /* Customize: tabs, sticky preview, summary */
 #s-custom .split{grid-template-columns:minmax(0,340px) minmax(0,1fr)}
-.cprev{position:sticky;top:12px;align-self:start;display:flex;flex-direction:column;gap:10px}
-.ctabs{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:5;padding:8px 0 10px;margin-bottom:4px;background:linear-gradient(var(--bg,#0b0a1a) 70%,transparent)}
+.cprev{position:sticky;top:calc(var(--hdr,64px) + 10px);align-self:start;display:flex;flex-direction:column;gap:10px}
+.ctabs{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:var(--hdr,64px);z-index:5;padding:8px 0 10px;margin-bottom:4px;background:linear-gradient(var(--bg,#0b0a1a) 70%,transparent)}
 .ctabs button{border-radius:999px;padding:8px 16px;min-height:38px}
 .cpane{animation:cpin .22s ease both}.cpane[hidden]{display:none!important}
 @keyframes cpin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -827,7 +827,7 @@ button.lk{opacity:.5}button.lk::after{content:" \1F512";font-size:11px}
 .ptt b{font:800 22px var(--display,system-ui)}.ptk{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
 .ptpot{border-color:rgba(255,210,63,.35);background:linear-gradient(160deg,rgba(255,210,63,.12),rgba(255,255,255,.02))}.ptpot button{margin-top:4px}
 .ptbar{height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:2px}.ptbar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#35e0ff,#ff4fa3);transition:width .4s}.ptpot .ptbar i{background:linear-gradient(90deg,#ffd23f,#ff8a3d)}
-.pttool{position:sticky;top:0;z-index:4;display:flex;flex-direction:column;gap:8px;margin:14px 0 0;padding:10px 0;background:linear-gradient(var(--bg,#0b0a1a) 80%,transparent)}
+.pttool{position:sticky;top:var(--hdr,64px);z-index:4;display:flex;flex-direction:column;gap:8px;margin:14px 0 0;padding:10px 0;background:linear-gradient(var(--bg,#0b0a1a) 80%,transparent)}
 .ptrar{position:relative;overflow:hidden;padding-bottom:9px}.ptrar i{position:absolute;left:0;bottom:0;height:3px;background:var(--rc);opacity:.85;border-radius:0 3px 3px 0}
 .pips{display:flex;gap:3px}.pips i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.12)}.pips i.on{background:var(--rc,#35e0ff);box-shadow:0 0 6px var(--rc,#35e0ff)}
 .pet{background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--rc,#fff) 14%,transparent),transparent 70%),var(--card,rgba(255,255,255,.04))}
@@ -2612,6 +2612,8 @@ document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.c
 /* ---------- game engine ---------- */
 const SPEED=380, DT=1/120;
 const G={cv:$("#gc"),active:false,paused:false,lvl:null,opts:null,r:null,held:false,acc:0,last:0,att:1,t:0};
+/* the top bar's height, for anything that sticks below it */
+(function(){const hd=document.querySelector("header");if(hd&&window.ResizeObserver)new ResizeObserver(()=>document.documentElement.style.setProperty("--hdr",hd.offsetHeight+"px")).observe(hd)})();
 /* HD for small preview canvases: draw at 2-3x pixels, keep the same logical coordinates */
 (function(){const g=HTMLCanvasElement.prototype.getContext,K=Math.max(1,Math.min(3,Math.ceil(window.devicePixelRatio||1)));
  HTMLCanvasElement.prototype.getContext=function(t,a){const c=g.call(this,t,a);
@@ -9987,9 +9989,9 @@ function drawPreview(t){
   const ph=(PV.tk*3.2)%Math.PI,py=show?6+Math.sin(PV.tk*1.7)*5:Math.sin(ph)*58,x=PV.px+SZ/2-6,y=py+SZ/2;
   if(Math.floor(PV.tk*60)!==Math.floor((PV.tk-dt)*60))trailTick(trailFor(PVM.mode),PV,x,y,PV.tk,S.sel.c1,S.sel.c2,PVM.mode);
   for(const p of PV.parts)stepPart(p,dt);PV.parts=PV.parts.filter(p=>p.l>0);
-  const cam=PV.px-50,gy=140;
-  const k=$("#pv").width/186,pm=PVM.mode,sx=50+SZ/2,sy=gy-py-SZ/2;c.save();c.scale(k,k);c.beginPath();c.rect(0,0,186,186);c.clip();
-  if(show){c.translate(116,102);c.scale(1.75,1.75);c.translate(-sx,-sy)}
+  const cam=PV.px-(93-SZ/2),gy=140;
+  const cv=$("#pv"),W=cv.width/(c.getTransform().a||1),k=W/186,pm=PVM.mode,sx=93,sy=gy-py-SZ/2;c.save();c.scale(k,k);c.beginPath();c.rect(0,0,186,186);c.clip();
+  if(show){c.translate(93,93);c.scale(1.75,1.75);c.translate(-sx,-sy)}
   BGLV={th:["city"],k:0};
   drawBG(c,186,186,gy,cam,200,PV.tk,S.sel.bg);
   if(RIBBON[trailFor(pm)])drawRibbon(c,PV.hist,cam,gy,trailFor(pm),S.sel.c1,S.sel.c2,PV.tk);
@@ -9999,7 +10001,7 @@ function drawPreview(t){
   glitchGhost(c,trailFor(pm),sx,sy);
   drawPlayer(c,sx,sy,show?(pm==="spider"?0:pm==="wave"?-.45:Math.sin(PV.tk*1.7)*.1):pm==="cube"?ph/Math.PI*(Math.PI/2):pm==="wave"?-Math.cos(ph*2)*.6:pm==="spider"?0:-Math.cos(ph*2)*.18,appearance(),pm);
   c.restore();
-  if(show){const W=$("#pv").width,v=c.createRadialGradient(W/2,W/2,W*.32,W/2,W/2,W*.78);v.addColorStop(0,"rgba(5,4,20,0)");v.addColorStop(1,"rgba(5,4,20,.6)");c.fillStyle=v;c.fillRect(0,0,W,W)}
+  if(show){const v=c.createRadialGradient(W/2,W/2,W*.32,W/2,W/2,W*.78);v.addColorStop(0,"rgba(5,4,20,0)");v.addColorStop(1,"rgba(5,4,20,.6)");c.fillStyle=v;c.fillRect(0,0,W,W)}
 }
 
 /* ---------- shop ---------- */
