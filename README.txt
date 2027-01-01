@@ -979,3 +979,7 @@ The admin password is only changed in Cloudflare (the ADMIN_PASSWORD secret).
 === PHOTO MODE ===
 Home -> Photo Mode (or "Take a photo" in Customize): pick a shape, scene, form and pet, drag them into place,
 add a frame and caption, then save the picture.
+
+=== TAP A BEAT ===
+Home -> Tap a Beat: tap any rhythm (screen or Space). It becomes a level where your taps are the jumps or flips.
+It is saved with your own levels under Play, and its level code can be sent to a friend.
