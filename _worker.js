@@ -113,9 +113,11 @@ async function limited(KV, req) {
   await KV.put(key, String(n), { expirationTtl: 900 });
   return n > 30;
 }
-async function newToken(KV, lname) {
+// "pv:<name>" changes with every password change or reset, so sessions made before it stop working
+async function newToken(KV, lname, pv) {
+  if (pv === undefined) pv = await KV.get("pv:" + lname);
   const t = hex(crypto.getRandomValues(new Uint8Array(32)));
-  await KV.put("t:" + t, lname, { expirationTtl: 60 * 60 * 24 * 60 });
+  await KV.put("t:" + t, pv ? lname + "#" + pv : lname, { expirationTtl: 60 * 60 * 24 * 60 });
   return t;
 }
 async function who(KV, env, req) {
@@ -124,8 +126,23 @@ async function who(KV, env, req) {
   if (!v) return null;
   if (v === ADMIN_NAME) return null; // made with the old built-in password
   if (v.startsWith(ADMIN_NAME + "#")) return adminPw(env) && same(v, ADMIN_NAME + "#" + await adminTag(env, m[1])) ? ADMIN_NAME : null;
-  return v;
+  const cut = v.indexOf("#"), ln = cut < 0 ? v : v.slice(0, cut);
+  return (cut < 0 ? "" : v.slice(cut + 1)) === ((await KV.get("pv:" + ln)) || "") ? ln : null;
 }
+async function setPassword(KV, ln, u, pw, temp) {
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16))), pv = hex(crypto.getRandomValues(new Uint8Array(6)));
+  const rec = { name: u.name, salt, h: await pbkdf2(pw, salt), t: u.t || Date.now() };
+  if (temp) rec.tmp = 1;
+  await KV.put("u:" + ln, JSON.stringify(rec));
+  await KV.put("pv:" + ln, pv);
+  return pv;
+}
+async function dropPasskeys(KV, ln) {
+  for (const id of (await KV.get("pkl:" + ln, "json")) || []) await KV.delete("pk:" + id);
+  await KV.delete("pkl:" + ln);
+}
+const TEMP_ABC = "abcdefghjkmnpqrstuvwxyz23456789"; // no look-alike letters
+const tempPassword = () => [...crypto.getRandomValues(new Uint8Array(10))].map((x) => TEMP_ABC[x % TEMP_ABC.length]).join("");
 
 const banOf = async (KV, ln) => { const b = await KV.get("bn:" + ln, "json"); if (!b) return null; if (b.until && b.until < Date.now()) { await KV.delete("bn:" + ln); return null; } return b; };
 const banText = (b) => "This account is banned" + (b.until ? " until " + new Date(b.until).toISOString().slice(0, 16).replace("T", " ") + " UTC" : "") + (b.why ? ": " + b.why : ".");
@@ -297,7 +314,7 @@ export default {
       const u = JSON.parse(raw);
       if (!same(await pbkdf2(pw, u.salt), u.h)) return J({ error: "Wrong username or password" }, 401);
       { const bn = await banOf(KV, ln); if (bn) return J({ error: banText(bn) }, 403); }
-      return J({ name: u.name, token: await newToken(KV, ln) });
+      return J({ name: u.name, token: await newToken(KV, ln), temp: !!u.tmp });
     }
 
     // checks the admin password for the "skip the start page" and "admin login" buttons, without signing in
@@ -418,9 +435,20 @@ export default {
     }
     if (route === "pk/register" && req.method === "POST") return pkRegister(env, KV, url, body, me);
     if (route === "pk/remove" && req.method === "POST") {
-      for (const id of (await KV.get("pkl:" + me, "json")) || []) await KV.delete("pk:" + id);
-      await KV.delete("pkl:" + me);
+      await dropPasskeys(KV, me);
       return J({ ok: true });
+    }
+
+    if (route === "password" && req.method === "POST") {
+      if (me === ADMIN_NAME) return J({ error: "The admin password is changed in Cloudflare, not here." }, 400);
+      if (await limited(KV, req)) return J({ error: "Too many tries. Wait a few minutes." }, 429);
+      const old = String(body.old || ""), pw = String(body.pw || ""), u = await KV.get("u:" + me, "json");
+      // 403, not 401: a wrong current password must not sign the player out
+      if (!u || !u.h || old.length > 100 || !same(await pbkdf2(old, u.salt), u.h)) return J({ error: "Your current password is wrong" }, 403);
+      if (pw.length < 4 || pw.length > 100) return J({ error: "Password must be 4 or more characters" }, 400);
+      if (pw === old) return J({ error: "Pick a password that is different from the old one" }, 400);
+      const pv = await setPassword(KV, me, u, pw, false);
+      return J({ name: u.name, token: await newToken(KV, me, pv) });
     }
 
     if (route === "mystatus" && req.method === "GET") {
@@ -454,6 +482,12 @@ export default {
         if (op === "disband") { const k = nm.replace(/[^a-z0-9]/g, ""), t = await KV.get("tm:" + k, "json"); if (!t) return J({ error: "No such team" }, 404); for (const m of t.members) await KV.delete("ut:" + m); await KV.delete("tm:" + k); await KV.put("tmi", JSON.stringify(((await KV.get("tmi", "json")) || []).filter((x) => x !== k))); return J({ ok: true }); }
         if (!NAME_RE.test(nm) || nm === ADMIN_NAME) return J({ error: "Bad name" }, 400);
         if (!(await KV.get("u:" + nm))) return J({ error: "No player with that name" }, 404);
+        if (op === "resetpw") {
+          const temp = tempPassword(), u = await KV.get("u:" + nm, "json");
+          await setPassword(KV, nm, u, temp, true);
+          await dropPasskeys(KV, nm); // whoever added a Face ID or Touch ID key has to add it again
+          return J({ ok: true, name: u.name, temp });
+        }
         if (op === "mute") { await idxSet(KV, "mdi", nm, until); return J({ ok: true }); }
         if (op === "unmute") { await idxSet(KV, "mdi", nm, null); return J({ ok: true }); }
         if (op === "ban") { await KV.put("bn:" + nm, JSON.stringify({ until, why: cleanTxt(body.why, 60) })); await idxSet(KV, "bni", nm, until); return J({ ok: true }); }

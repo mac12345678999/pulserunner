@@ -970,3 +970,8 @@ still and there is no shaking or flashing.
 === GAME HUB ===
 Home -> Game Hub lists every game, including each mini-game on its own, with search, categories,
 favorites (the same stars as on Home), recently played and a Surprise me button.
+
+=== PASSWORDS ===
+Players change their password on the account screen. If one is forgotten: sign in as admin, open Admin,
+and under "Forgotten password" type the player's name. Tell them the temporary password it shows.
+The admin password is only changed in Cloudflare (the ADMIN_PASSWORD secret).

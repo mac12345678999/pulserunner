@@ -13957,7 +13957,8 @@ async function modPanel(b){
   const R=j.reports;
   d.innerHTML=`<h3>Moderation</h3><div class="card" style="max-width:720px"><b>Reports (${R.length})</b>${R.map((r,i)=>`<div class="fl"><div class="mid"><b>${esc(r.type)}: ${esc(r.who)}</b><span class="muted">${esc(r.why)} · by ${esc(r.by)}${r.text?' · "'+esc(r.text)+'"':""}</span></div>${r.type==="level"?`<button data-mdl="${i}">Delete level</button>`:`<button data-mm="${i}">Mute 1h</button><button data-mb="${i}">Ban 24h</button>`}<button data-md="${i}">Dismiss</button></div>`).join("")||'<span class="muted">No reports.</span>'}</div>
    <div class="card" style="max-width:720px"><b>Active</b>${[...j.muted.map(x=>["unmute",x,"Muted"]),...j.banned.map(x=>["unban",x,"Banned"])].map(([op,x,lab])=>`<div class="fl"><div class="mid"><b>${lab}: ${esc(x.name)}</b><span class="muted">${x.until?"until "+new Date(x.until).toLocaleString():"no end date"}</span></div><button data-mu="${op}:${esc(x.name)}">${op==="unmute"?"Unmute":"Unban"}</button></div>`).join("")||'<span class="muted">Nobody is muted or banned.</span>'}</div>
-   <div class="card" style="max-width:720px"><b>Manual action</b><input id="mdn" maxlength="16" placeholder="Player name" autocomplete="off"><input id="mdm" inputmode="numeric" placeholder="Minutes (0 = no end)" value="60"><div class="row"><button id="mdmute">Mute</button><button id="mdban">Ban</button></div><input id="mdt" maxlength="16" placeholder="Team name to disband" autocomplete="off"><div class="row"><button id="mdis">Disband team</button></div></div>`;
+   <div class="card" style="max-width:720px"><b>Manual action</b><input id="mdn" maxlength="16" placeholder="Player name" autocomplete="off"><input id="mdm" inputmode="numeric" placeholder="Minutes (0 = no end)" value="60"><div class="row"><button id="mdmute">Mute</button><button id="mdban">Ban</button></div><input id="mdt" maxlength="16" placeholder="Team name to disband" autocomplete="off"><div class="row"><button id="mdis">Disband team</button></div></div>
+   <div class="card" style="max-width:720px"><b>Forgotten password</b><span class="muted">Gives the player a temporary password and signs them out everywhere. Only do this for someone you know owns the account.</span><input id="mdp" maxlength="16" placeholder="Player name" autocomplete="off"><div class="row"><button id="mdpgo">Reset password</button></div><span id="mdpmsg" aria-live="polite" style="user-select:all"></span></div>`;
   const act=async(op,x)=>{try{await api("mod","POST",Object.assign({op},x));toast("Done")}catch(e){toast(e.message);return}d.remove();modPanel(b)};
   d.querySelectorAll("input").forEach(i=>i.onkeydown=e=>e.stopPropagation());
   d.querySelectorAll("[data-mdl]").forEach(x=>x.onclick=()=>act("delclv",{id:R[+x.dataset.mdl].ref}));
@@ -13967,7 +13968,12 @@ async function modPanel(b){
   d.querySelectorAll("[data-mu]").forEach(x=>x.onclick=()=>{const [op,n]=x.dataset.mu.split(":");act(op,{name:n})});
   $("#mdmute").onclick=()=>act("mute",{name:$("#mdn").value.trim(),min:+$("#mdm").value||0});
   $("#mdban").onclick=()=>act("ban",{name:$("#mdn").value.trim(),min:+$("#mdm").value||0,why:"Moderator action"});
-  $("#mdis").onclick=()=>act("disband",{name:$("#mdt").value.trim()})}
+  $("#mdis").onclick=()=>act("disband",{name:$("#mdt").value.trim()});
+  let sure="";$("#mdpgo").onclick=async function(){const name=$("#mdp").value.trim(),m=$("#mdpmsg");
+    if(!name){m.textContent="Type the player's name first.";return}
+    if(sure!==name){sure=name;this.textContent="Sure? Reset "+name;return}
+    sure="";this.textContent="Reset password";m.textContent="Working…";
+    try{const j=await api("mod","POST",{op:"resetpw",name});m.textContent="Temporary password for "+j.name+": "+j.temp}catch(e){m.textContent=e.message}}}
 
 /* ---------- community: levels, weekly tournament, teams ---------- */
 let CMT="lv",CMS="top";
@@ -15579,8 +15585,9 @@ tidProbe();
 /* ---------- optional online accounts: work when hosted with the included Cloudflare worker ---------- */
 let API=false;
 async function api(path,method,body){
-  const r=await fetch("/api/"+path,{method,headers:Object.assign({"content-type":"application/json"},S.acct?{authorization:"Bearer "+S.acct.token}:{}),body:body?JSON.stringify(body):undefined});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||"Request failed"),{status:r.status});return j;
+  const tok=S.acct&&S.acct.token;
+  const r=await fetch("/api/"+path,{method,headers:Object.assign({"content-type":"application/json"},tok?{authorization:"Bearer "+tok}:{}),body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||"Request failed"),{status:r.status===401&&tok&&S.acct&&S.acct.token!==tok?0:r.status});return j;
 }
 function apiProfile(){
   const best={},lc={},mc={};let cleared=0,coins=0;
@@ -15601,16 +15608,31 @@ async function pullAcct(){
   }catch(e){if(e.status===401){S.acct=null;updateWho()}}
 }
 async function signedIn(j){
-  S.acct={name:j.name,token:j.token};delete S.welcome;S.guestName=j.name;if(String(j.name).toLowerCase()==="mac")grantAdmin();save();updateWho();await pullAcct();renderAccount()}
+  S.acct={name:j.name,token:j.token};if(j.temp)S.acct.temp=1;delete S.welcome;S.guestName=j.name;if(String(j.name).toLowerCase()==="mac")grantAdmin();save();updateWho();await pullAcct();renderAccount()}
+/* change your own password */
+function chgCard(){
+  if(!S.acct||lc(S.acct.name)==="mac")return"";
+  return '<div class="card" id="chgcard"><b>Change password</b>'+(S.acct.temp?'<span style="color:var(--gold)">You are using a temporary password. Choose your own now.</span>':'<span class="muted">Your other devices will be signed out.</span>')+'<input type="password" id="chgold" placeholder="'+(S.acct.temp?"Temporary password":"Current password")+'" autocomplete="current-password" aria-label="Current password"><input type="password" id="chgnew" placeholder="New password (4+ characters)" autocomplete="new-password" aria-label="New password"><input type="password" id="chgnew2" placeholder="Repeat new password" autocomplete="new-password" aria-label="Repeat new password"><div class="row"><button class="pri" id="chggo">Change password</button></div><span class="muted" id="chgmsg" aria-live="polite"></span></div>'}
+function chgWire(){
+  const b=$("#chggo");if(!b)return;const say=t=>{const m=$("#chgmsg");if(m)m.textContent=t};
+  const send=async()=>{const old=$("#chgold").value,nw=$("#chgnew").value;
+    if(!old||!nw){say("Fill in your current and new password.");return}
+    if(nw.length<4){say("Use at least 4 characters.");return}
+    if(nw!==$("#chgnew2").value){say("The two new passwords do not match.");return}
+    b.disabled=true;say("Working…");
+    try{const j=await api("password","POST",{old,pw:nw});S.acct={name:j.name,token:j.token};save();renderAccount();toast("Password changed")}
+    catch(e){b.disabled=false;say(e.message||"Could not do that.")}};
+  b.onclick=send;$$("#chgcard input").forEach(i=>i.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")send()})}
+const FORGOT='<span class="muted" style="font-size:13px">Forgot your password? Ask the game\'s admin to reset it.</span>';
 function accountLocal(){
   if(!API)return false;
   const b=$("#accbox");
   if(S.acct){
-    b.innerHTML=`<div class="card"><b>Signed in as ${esc(S.acct.name)}</b><span class="muted">Your progress syncs to your account and shows on the Records board.</span><div class="row"><button class="pri" id="async">Sync now</button><button id="aout">Sign out</button></div><span class="muted" id="amsg"></span></div>`+tidCard()+pwCard()+adminCard();tidWire();
+    b.innerHTML=`<div class="card"><b>Signed in as ${esc(S.acct.name)}</b><span class="muted">Your progress syncs to your account and shows on the Records board.</span><div class="row"><button class="pri" id="async">Sync now</button><button id="aout">Sign out</button></div><span class="muted" id="amsg"></span></div>`+chgCard()+tidCard()+pwCard()+adminCard();tidWire();chgWire();
     $("#async").onclick=async()=>{try{await api("save","PUT",{d:apiSaveStr()});await api("score","POST",apiProfile());$("#amsg").textContent="Synced."}catch(e){$("#amsg").textContent="Could not sync: "+e.message}};
     $("#aout").onclick=()=>{S.acct=null;save();updateWho();renderAccount()};
   }else{
-    b.innerHTML=`<div class="card"><b>Account</b><span class="muted">Pick a username and a password. No email.</span><input type="text" id="auser" maxlength="16" placeholder="Username (3-16 letters, numbers or _)" autocomplete="username"><input type="password" id="apass" placeholder="Password (4+ characters)" autocomplete="current-password"><div class="row" style="flex-wrap:wrap"><button class="pri" id="alogin">Log in</button><button id="areg">Create account</button>${TID_OK?'<button id="atid">Log in with '+tidName()+'</button>':""}${tidPc()?'<button id="aphone">Use my phone\'s Face ID</button>':""}</div>${tidPc()?'<span class="muted" style="font-size:13px">For the phone button: first turn on Face ID on your phone, on this same website, and keep Bluetooth on for both.</span>':""}<span class="muted" id="amsg"></span></div>`+pwCard()+adminCard();
+    b.innerHTML=`<div class="card"><b>Account</b><span class="muted">Pick a username and a password. No email.</span><input type="text" id="auser" maxlength="16" placeholder="Username (3-16 letters, numbers or _)" autocomplete="username"><input type="password" id="apass" placeholder="Password (4+ characters)" autocomplete="current-password"><div class="row" style="flex-wrap:wrap"><button class="pri" id="alogin">Log in</button><button id="areg">Create account</button>${TID_OK?'<button id="atid">Log in with '+tidName()+'</button>':""}${tidPc()?'<button id="aphone">Use my phone\'s Face ID</button>':""}</div>${tidPc()?'<span class="muted" style="font-size:13px">For the phone button: first turn on Face ID on your phone, on this same website, and keep Bluetooth on for both.</span>':""}<span class="muted" id="amsg"></span>${FORGOT}</div>`+pwCard()+adminCard();
     const go=kind=>async()=>{
       const name=$("#auser").value.trim(),pw=$("#apass").value,m=$("#amsg");
       if(profane(name)){m.textContent="Pick a different username.";return}
@@ -15635,11 +15657,11 @@ function welcomeMaybe(preview){
   if(!preview&&(!S.welcome||S.acct||S.admin||!API||WL_LATER))return;
   const m=document.createElement("div");m.id="welcome";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-labelledby","wlh");
   m.style.cssText="position:fixed;inset:0;z-index:150;background:rgba(5,4,16,.93);display:flex;padding:16px;overflow:auto";
-  m.innerHTML='<div class="card" style="max-width:400px;width:100%;margin:auto;text-align:center"><h2 id="wlh" style="margin:0">Create your account</h2><span class="muted">Welcome to Pulse Runner! Make an account to start playing. No email needed.</span><input type="text" id="wluser" maxlength="16" placeholder="Username (3-16 letters, numbers or _)" autocomplete="username" aria-label="Username"><input type="password" id="wlpass" placeholder="Password (4+ characters)" autocomplete="new-password" aria-label="Password"><button class="pri" id="wlreg" style="min-height:48px">Create account</button><button id="wllog">I have an account: log in</button><button id="wltid" hidden></button>'+(tidPc()?'<button id="wlphone">Use my phone\'s Face ID</button>':"")+'<span class="muted" id="wlmsg" aria-live="polite"></span><button id="wlskip" '+(preview?"":"hidden ")+'style="background:none;border:0;box-shadow:none;text-decoration:underline;font-size:13px">'+(preview?"Close preview":"Play for now, sign up later")+'</button></div>';
+  m.innerHTML='<div class="card" style="max-width:400px;width:100%;margin:auto;text-align:center"><h2 id="wlh" style="margin:0">Create your account</h2><span class="muted">Welcome to Pulse Runner! Make an account to start playing. No email needed.</span><input type="text" id="wluser" maxlength="16" placeholder="Username (3-16 letters, numbers or _)" autocomplete="username" aria-label="Username"><input type="password" id="wlpass" placeholder="Password (4+ characters)" autocomplete="new-password" aria-label="Password"><button class="pri" id="wlreg" style="min-height:48px">Create account</button><button id="wllog">I have an account: log in</button><button id="wltid" hidden></button>'+(tidPc()?'<button id="wlphone">Use my phone\'s Face ID</button>':"")+'<span class="muted" id="wlmsg" aria-live="polite"></span>'+FORGOT+'<button id="wlskip" '+(preview?"":"hidden ")+'style="background:none;border:0;box-shadow:none;text-decoration:underline;font-size:13px">'+(preview?"Close preview":"Play for now, sign up later")+'</button></div>';
   [...document.body.children].forEach(e=>{if(!e.inert&&!/^(intro|movie|lock)$/.test(e.id)&&e.tagName!=="SCRIPT"){e.inert=true;e.setAttribute("data-wlinert","")}});
   document.body.appendChild(m);welcomeTid();
   const say=t=>{const e=$("#wlmsg");if(e)e.textContent=t};let busy=false;
-  const done=hi=>{welcomeClose();go("home");toast(hi)};
+  const done=hi=>{welcomeClose();go(S.acct&&S.acct.temp?"account":"home");toast(hi)};
   /* only a broken or swamped server opens a way round; a wrong password does not */
   const failed=(e,text)=>{busy=false;say(text);if(!preview&&(!e.status||e.status>=500||e.status===429))$("#wlskip").hidden=false};
   const run=async(wait,job,hello,why)=>{if(preview){say("This is only a preview.");return}if(busy)return;busy=true;say(wait);
