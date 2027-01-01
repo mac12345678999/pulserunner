@@ -975,3 +975,7 @@ favorites (the same stars as on Home), recently played and a Surprise me button.
 Players change their password on the account screen. If one is forgotten: sign in as admin, open Admin,
 and under "Forgotten password" type the player's name. Tell them the temporary password it shows.
 The admin password is only changed in Cloudflare (the ADMIN_PASSWORD secret).
+
+=== PHOTO MODE ===
+Home -> Photo Mode (or "Take a photo" in Customize): pick a shape, scene, form and pet, drag them into place,
+add a frame and caption, then save the picture.
